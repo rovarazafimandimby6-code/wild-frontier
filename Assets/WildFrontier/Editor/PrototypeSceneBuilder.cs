@@ -25,6 +25,7 @@ namespace WildFrontier.EditorTools
             CreateWorld();
             CreateMalagasyLandmarks();
             CreateMalagasyMarketAndLivestock();
+            CreateMalagasyRoadsAndTerraces();
             CreateFortressLife();
             GameObject player = CreatePlayer();
             CreateCompanions(player.transform);
@@ -320,6 +321,97 @@ namespace WildFrontier.EditorTools
                 new Vector3(12f, 0.55f, -16f), new Vector3(0.28f, 0.55f, 0.28f), lightWood);
             CreateBlock("Market Bench", new Vector3(-11f, 0.45f, -18f),
                 new Vector3(2.2f, 0.18f, 0.55f), wood);
+        }
+
+
+        private static void CreateMalagasyRoadsAndTerraces()
+        {
+            Material laterite = CreateEnemyMaterial(new Color(0.48f, 0.27f, 0.16f));
+            Material compactEarth = CreateEnemyMaterial(new Color(0.36f, 0.27f, 0.19f));
+            Material stone = CreateEnemyMaterial(new Color(0.55f, 0.52f, 0.44f));
+            Material grass = CreateEnemyMaterial(new Color(0.22f, 0.38f, 0.19f));
+            Material paddyWater = CreateEnemyMaterial(new Color(0.16f, 0.34f, 0.32f));
+
+            // Compact laterite paths link the starting area, market, Rova and lake.
+            CreateRoadSegment("Laterite Road - Spawn to Market", new Vector3(0f, 0.035f, -2f),
+                new Vector3(0f, 0.035f, -14f), 4.2f, laterite);
+            CreateRoadSegment("Laterite Road - Market to Village", new Vector3(0f, 0.035f, -18f),
+                new Vector3(3f, 0.035f, -37f), 3.4f, laterite);
+            CreateRoadSegment("Laterite Road - Rova Branch", new Vector3(-2f, 0.04f, -17f),
+                new Vector3(-25f, 0.04f, -27f), 3.2f, compactEarth);
+            CreateRoadSegment("Laterite Road - Lake Branch", new Vector3(3f, 0.04f, -17f),
+                new Vector3(25f, 0.04f, -27f), 3.2f, compactEarth);
+            CreateRoadSegment("Lake Shore Path", new Vector3(16f, 0.045f, -39f),
+                new Vector3(39f, 0.045f, -38f), 2.4f, compactEarth);
+
+            // Stone stairway climbs the Rova hill towards the palace terrace.
+            for (int i = 0; i < 7; i++)
+            {
+                float step = i + 1;
+                CreateBlock("Rova Approach Step " + (i + 1),
+                    new Vector3(-29f, 0.12f + step * 0.48f, -17.5f - step * 0.82f),
+                    new Vector3(4.2f, 0.24f + step * 0.08f, 1.05f), stone);
+            }
+            CreateRoadSegment("Rova Upper Walkway", new Vector3(-29f, 3.85f, -23.2f),
+                new Vector3(-29f, 3.85f, -25.2f), 3.2f, stone);
+
+            // A shallow stream and a simple timber crossing add a recognizable rural route.
+            CreateBodyPart("Highland Stream", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(43f, 0.025f, 5f), new Vector3(28f, 0.045f, 2.2f), paddyWater);
+            CreateBodyPart("Stream North Bank", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(43f, 0.08f, 6.25f), new Vector3(28f, 0.12f, 0.55f), grass);
+            CreateBodyPart("Stream South Bank", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(43f, 0.08f, 3.75f), new Vector3(28f, 0.12f, 0.55f), grass);
+            GameObject bridge = new GameObject("Small Highland Timber Bridge");
+            bridge.transform.position = new Vector3(39f, 0f, 5f);
+            CreateBlock("Bridge Deck", new Vector3(39f, 0.32f, 5f),
+                new Vector3(5.5f, 0.35f, 3.6f), laterite);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateBlock("Bridge Rail", new Vector3(39f, 0.82f, 5f + side * 1.55f),
+                    new Vector3(5.5f, 0.16f, 0.16f), stone);
+                for (int post = -2; post <= 2; post += 2)
+                {
+                    CreateBlock("Bridge Rail Post", new Vector3(39f + post * 1.05f, 0.62f, 5f + side * 1.55f),
+                        new Vector3(0.18f, 0.75f, 0.18f), stone);
+                }
+            }
+
+            // Small stepped rice plots on the edge of the playable area.
+            for (int row = 0; row < 3; row++)
+            {
+                float z = -47f + row * 3.1f;
+                float x = 34f + row * 1.1f;
+                CreateBodyPart("Rice Terrace Earth", PrimitiveType.Cube, transformForWorld(),
+                    new Vector3(x, 0.08f + row * 0.12f, z),
+                    new Vector3(12f - row * 1.2f, 0.16f, 2.5f), laterite);
+                CreateBodyPart("Rice Terrace Water", PrimitiveType.Cube, transformForWorld(),
+                    new Vector3(x, 0.18f + row * 0.12f, z),
+                    new Vector3(10.8f - row * 1.2f, 0.035f, 1.55f), paddyWater);
+                CreateBodyPart("Rice Terrace Grass Edge", PrimitiveType.Cube, transformForWorld(),
+                    new Vector3(x, 0.28f + row * 0.12f, z + 1.15f),
+                    new Vector3(11.5f - row * 1.2f, 0.25f, 0.28f), grass);
+            }
+
+            CreateRavinala("Ravinala Roadside A", new Vector3(20f, 0f, -12f), grass);
+            CreateRavinala("Ravinala Roadside B", new Vector3(45f, 0f, -27f), grass);
+        }
+
+        private static void CreateRoadSegment(string name, Vector3 start, Vector3 end,
+            float width, Material material)
+        {
+            Vector3 flatStart = new Vector3(start.x, start.y, start.z);
+            Vector3 flatEnd = new Vector3(end.x, end.y, end.z);
+            Vector3 delta = flatEnd - flatStart;
+            GameObject road = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            road.name = name;
+            road.transform.position = (flatStart + flatEnd) * 0.5f;
+            road.transform.position += Vector3.up * 0.025f;
+            road.transform.rotation = Quaternion.LookRotation(delta.normalized, Vector3.up);
+            road.transform.localScale = new Vector3(width, 0.06f, delta.magnitude);
+            Renderer renderer = road.GetComponent<Renderer>();
+            if (renderer != null) renderer.sharedMaterial = material;
+            road.isStatic = true;
         }
 
         private static void CreateMarketStall(string name, Vector3 position,
