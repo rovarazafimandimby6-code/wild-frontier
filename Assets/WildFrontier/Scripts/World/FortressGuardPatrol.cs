@@ -10,12 +10,18 @@ namespace WildFrontier.World
         [SerializeField, Min(0.1f)] private float turnSpeed = 4f;
         [SerializeField, Min(0f)] private float pauseAtWaypoint = 1.8f;
         [SerializeField] private bool patrolEnabled = true;
+        [SerializeField, Min(1f)] private float threatDetectionRange = 14f;
+        [SerializeField, Min(0.1f)] private float threatScanInterval = 0.45f;
+        [SerializeField, Min(0.1f)] private float alertHoldDuration = 2.5f;
 
         private Vector3 homePosition;
         private Vector3[] waypoints;
         private int waypointIndex;
         private float pauseRemaining;
         private float watchBaseYaw;
+        private Transform alertTarget;
+        private float nextThreatScan;
+        private float alertRemaining;
 
         public void Configure(float radius, float speed, bool patrol = true)
         {
@@ -41,6 +47,23 @@ namespace WildFrontier.World
 
         private void Update()
         {
+            ScanForThreats();
+            if (alertRemaining > 0f)
+            {
+                alertRemaining -= Time.deltaTime;
+                if (alertTarget != null)
+                {
+                    Vector3 threatDirection = alertTarget.position - transform.position;
+                    threatDirection.y = 0f;
+                    if (threatDirection.sqrMagnitude > 0.01f)
+                    {
+                        Quaternion alertRotation = Quaternion.LookRotation(threatDirection, Vector3.up);
+                        transform.rotation = Quaternion.Slerp(transform.rotation, alertRotation, turnSpeed * Time.deltaTime);
+                    }
+                }
+                return;
+            }
+
             if (!patrolEnabled)
             {
                 ScanFromPost();
@@ -68,6 +91,23 @@ namespace WildFrontier.World
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
             transform.position = Vector3.MoveTowards(transform.position,
                 waypoints[waypointIndex], moveSpeed * Time.deltaTime);
+        }
+
+        private void ScanForThreats()
+        {
+            if (Time.time < nextThreatScan) return;
+            nextThreatScan = Time.time + threatScanInterval;
+
+            BasicEnemyAI threat = BasicEnemyAI.FindNearestAlive(transform.position, threatDetectionRange);
+            if (threat != null)
+            {
+                alertTarget = threat.transform;
+                alertRemaining = alertHoldDuration;
+            }
+            else if (alertTarget == null)
+            {
+                alertRemaining = 0f;
+            }
         }
 
         private void ScanFromPost()
