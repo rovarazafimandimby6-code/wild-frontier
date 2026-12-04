@@ -88,6 +88,7 @@ namespace WildFrontier.EditorTools
             GameObject player = new GameObject("Player");
             player.transform.position = Vector3.zero;
             player.tag = "Player";
+            player.layer = 8; // Dedicated Player layer so camera collision keeps the Default world layer.
 
             Transform visual = CreateHumanoidVisual(player.transform, 1.8f, 1f,
                 new Color(0.12f, 0.34f, 0.62f), new Color(0.78f, 0.58f, 0.42f),
