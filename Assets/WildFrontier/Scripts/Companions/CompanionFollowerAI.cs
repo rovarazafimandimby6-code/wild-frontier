@@ -106,12 +106,30 @@ namespace WildFrontier.Companions
             if (Time.time < nextAttackTime) return;
             nextAttackTime = Time.time + attackCooldown;
 
+            if (!HasLineOfSightToEnemy()) return;
+
             HealthComponent targetHealth = enemyTarget.GetComponent<HealthComponent>();
-            if (targetHealth != null)
+            if (targetHealth != null && targetHealth.IsAlive)
             {
                 targetHealth.ApplyDamage(attackDamage);
                 enemyTarget.PlayHitFeedback();
             }
+        }
+
+        private bool HasLineOfSightToEnemy()
+        {
+            Vector3 origin = transform.position + Vector3.up * 1.1f;
+            Vector3 destination = enemyTarget.transform.position + Vector3.up * 1f;
+            Vector3 ray = destination - origin;
+            float distance = ray.magnitude;
+            if (distance <= 0.01f) return true;
+
+            if (!Physics.Raycast(origin, ray / distance, out RaycastHit hit,
+                distance, ~0, QueryTriggerInteraction.Ignore))
+                return true;
+
+            BasicEnemyAI hitEnemy = hit.collider.GetComponentInParent<BasicEnemyAI>();
+            return hitEnemy == enemyTarget;
         }
 
         private void Move(Vector3 direction, float speed)
