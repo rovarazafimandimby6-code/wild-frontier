@@ -66,25 +66,7 @@ namespace WildFrontier.Companions
 
         private void FindEnemyTarget()
         {
-            BasicEnemyAI[] enemies = FindObjectsOfType<BasicEnemyAI>();
-            BasicEnemyAI nearest = null;
-            float bestDistance = assistRange;
-
-            foreach (BasicEnemyAI enemy in enemies)
-            {
-                if (enemy == null) continue;
-                HealthComponent enemyHealth = enemy.GetComponent<HealthComponent>();
-                if (enemyHealth == null || !enemyHealth.IsAlive) continue;
-
-                float distance = Vector3.Distance(player.position, enemy.transform.position);
-                if (distance < bestDistance)
-                {
-                    bestDistance = distance;
-                    nearest = enemy;
-                }
-            }
-
-            enemyTarget = nearest;
+            enemyTarget = BasicEnemyAI.FindNearestAlive(player.position, assistRange);
         }
 
         private void FollowPlayer()
