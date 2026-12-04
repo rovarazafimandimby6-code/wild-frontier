@@ -514,7 +514,7 @@ namespace WildFrontier.EditorTools
                 new Vector3(0.045f * scale, 0.3f * scale, 0.045f * scale), dark);
 
             WildFrontier.World.FortressNPCWander wander = zebu.AddComponent<WildFrontier.World.FortressNPCWander>();
-            wander.Configure(1.8f, 0.32f);
+            wander.Configure(1.8f, 0.32f, WildFrontier.World.FortressNPCWander.NPCActivity.Livestock);
         }
 
         private static void CreateZebuCart(Vector3 position, Material wood, Material lightWood)
@@ -711,7 +711,8 @@ namespace WildFrontier.EditorTools
 
             WildFrontier.World.FortressNPCWander wander =
                 animal.AddComponent<WildFrontier.World.FortressNPCWander>();
-            wander.Configure(woolly ? 2.2f : 1.4f, woolly ? 0.45f : 0.7f);
+            wander.Configure(woolly ? 2.2f : 1.4f, woolly ? 0.45f : 0.7f,
+                WildFrontier.World.FortressNPCWander.NPCActivity.Livestock);
         }
 
         private static void CreateTorch(string name, Vector3 position, Material wood)
