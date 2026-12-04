@@ -132,16 +132,20 @@ namespace WildFrontier.EditorTools
 
         private static void CreateCompanions(Transform player)
         {
-            CreateCompanion(player, "Compagnon 1", new Vector3(-2f, 0f, -2f),
-                new Color(0.12f, 0.48f, 0.58f), 0);
-            CreateCompanion(player, "Compagnon 2", new Vector3(2f, 0f, -2f),
-                new Color(0.18f, 0.38f, 0.68f), 1);
-            CreateCompanion(player, "Compagnon 3", new Vector3(0f, 0f, -4f),
-                new Color(0.22f, 0.55f, 0.42f), 2);
+            CreateCompanion(player, "Compagnon - Gardien", new Vector3(-2f, 0f, -2f),
+                new Color(0.12f, 0.48f, 0.58f), 0,
+                WildFrontier.Companions.CompanionFollowerAI.CompanionRole.Guardian);
+            CreateCompanion(player, "Compagnon - Assaut", new Vector3(2f, 0f, -2f),
+                new Color(0.18f, 0.38f, 0.68f), 1,
+                WildFrontier.Companions.CompanionFollowerAI.CompanionRole.Assault);
+            CreateCompanion(player, "Compagnon - Éclaireur", new Vector3(0f, 0f, -4f),
+                new Color(0.22f, 0.55f, 0.42f), 2,
+                WildFrontier.Companions.CompanionFollowerAI.CompanionRole.Scout);
         }
 
         private static void CreateCompanion(Transform player, string companionName,
-            Vector3 position, Color color, int slot)
+            Vector3 position, Color color, int slot,
+            WildFrontier.Companions.CompanionFollowerAI.CompanionRole role)
         {
             GameObject companion = new GameObject(companionName);
             companion.transform.position = position;
@@ -160,7 +164,7 @@ namespace WildFrontier.EditorTools
 
             WildFrontier.Companions.CompanionFollowerAI ai =
                 companion.AddComponent<WildFrontier.Companions.CompanionFollowerAI>();
-            ai.Configure(player, slot);
+            ai.Configure(player, slot, role);
         }
 
         private static void CreateEnemy(Transform player, string enemyName, Vector3 position,
