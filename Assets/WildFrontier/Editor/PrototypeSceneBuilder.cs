@@ -85,7 +85,7 @@ namespace WildFrontier.EditorTools
             player.transform.position = Vector3.zero;
             player.tag = "Player";
 
-            Transform visual = CreateHumanoidVisual(player.transform, 1f, 1f,
+            Transform visual = CreateHumanoidVisual(player.transform, 1.8f, 1f,
                 new Color(0.12f, 0.34f, 0.62f), new Color(0.78f, 0.58f, 0.42f),
                 new Color(0.82f, 0.68f, 0.22f), "Player");
             AttachProceduralMotion(player, visual);
@@ -120,7 +120,7 @@ namespace WildFrontier.EditorTools
             GameObject companion = new GameObject(companionName);
             companion.transform.position = position;
 
-            Transform visual = CreateHumanoidVisual(companion.transform, 0.96f, 0.94f,
+            Transform visual = CreateHumanoidVisual(companion.transform, 1.72f, 0.94f,
                 color, new Color(0.72f, 0.52f, 0.38f), new Color(0.32f, 0.34f, 0.38f),
                 companionName);
             AttachProceduralMotion(companion, visual);
@@ -146,7 +146,7 @@ namespace WildFrontier.EditorTools
             GameObject enemy = new GameObject("Enemy - " + enemyName);
             enemy.transform.position = position;
 
-            Transform visual = CreateHumanoidVisual(enemy.transform, heightScale, widthScale,
+            Transform visual = CreateHumanoidVisual(enemy.transform, heightScale * 2f, widthScale,
                 enemyColor, new Color(0.66f, 0.48f, 0.34f),
                 Color.Lerp(enemyColor, Color.black, 0.28f), enemyName);
             AttachProceduralMotion(enemy, visual);
@@ -154,7 +154,7 @@ namespace WildFrontier.EditorTools
             CharacterController controller = enemy.AddComponent<CharacterController>();
             controller.height = 2f * heightScale;
             controller.radius = 0.42f * widthScale;
-            controller.center = Vector3.zero;
+            controller.center = Vector3.up * heightScale;
             controller.slopeLimit = 45f;
             controller.stepOffset = Mathf.Min(0.3f, controller.height * 0.2f);
 
