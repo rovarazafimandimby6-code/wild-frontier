@@ -187,11 +187,11 @@ namespace WildFrontier.EditorTools
             Material grass = CreateEnemyMaterial(new Color(0.24f, 0.38f, 0.18f));
 
             // First compact stone fortress beyond the starting approach.
-            CreateBlock("Fortress Front Wall Left", new Vector3(-10f, 2f, 24f), new Vector3(16f, 4f, 1.5f));
-            CreateBlock("Fortress Front Wall Right", new Vector3(10f, 2f, 24f), new Vector3(16f, 4f, 1.5f));
-            CreateBlock("Fortress Rear Wall", new Vector3(0f, 2f, 52f), new Vector3(36f, 4f, 1.5f));
-            CreateBlock("Fortress Left Wall", new Vector3(-18f, 2f, 38f), new Vector3(1.5f, 4f, 28f));
-            CreateBlock("Fortress Right Wall", new Vector3(18f, 2f, 38f), new Vector3(1.5f, 4f, 28f));
+            CreateBlock("Fortress Front Wall Left", new Vector3(-10f, 2f, 24f), new Vector3(16f, 4f, 1.5f), stone);
+            CreateBlock("Fortress Front Wall Right", new Vector3(10f, 2f, 24f), new Vector3(16f, 4f, 1.5f), stone);
+            CreateBlock("Fortress Rear Wall", new Vector3(0f, 2f, 52f), new Vector3(36f, 4f, 1.5f), stone);
+            CreateBlock("Fortress Left Wall", new Vector3(-18f, 2f, 38f), new Vector3(1.5f, 4f, 28f), stone);
+            CreateBlock("Fortress Right Wall", new Vector3(18f, 2f, 38f), new Vector3(1.5f, 4f, 28f), stone);
 
             CreateBlock("Gate Left Pillar", new Vector3(-3.5f, 2.5f, 24f), new Vector3(1.3f, 5f, 2f));
             CreateBlock("Gate Right Pillar", new Vector3(3.5f, 2.5f, 24f), new Vector3(1.3f, 5f, 2f));
@@ -241,9 +241,9 @@ namespace WildFrontier.EditorTools
 
         private static void CreateWatchTower(string name, Vector3 position, Material stone, Material wood)
         {
-            CreateBlock(name + " Base", position + new Vector3(0f, 1.5f, 0f), new Vector3(4f, 3f, 4f));
-            CreateBlock(name + " Platform", position + new Vector3(0f, 4f, 0f), new Vector3(5f, 0.5f, 5f));
-            CreateBlock(name + " Roof", position + new Vector3(0f, 6.5f, 0f), new Vector3(5.5f, 0.6f, 5.5f));
+            CreateBlock(name + " Base", position + new Vector3(0f, 1.5f, 0f), new Vector3(4f, 3f, 4f), stone);
+            CreateBlock(name + " Platform", position + new Vector3(0f, 4f, 0f), new Vector3(5f, 0.5f, 5f), wood);
+            CreateBlock(name + " Roof", position + new Vector3(0f, 6.5f, 0f), new Vector3(5.5f, 0.6f, 5.5f), roof);
             CreateBlock(name + " Post A", position + new Vector3(-2f, 5.2f, -2f), new Vector3(0.25f, 2f, 0.25f));
             CreateBlock(name + " Post B", position + new Vector3(2f, 5.2f, -2f), new Vector3(0.25f, 2f, 0.25f));
             CreateBlock(name + " Post C", position + new Vector3(-2f, 5.2f, 2f), new Vector3(0.25f, 2f, 0.25f));
@@ -325,7 +325,6 @@ namespace WildFrontier.EditorTools
                     new Vector3(0.34f * scale, 0.29f * scale, 0.48f * scale), coatMaterial);
             }
 
-            animal.transform.localScale = Vector3.one * scale;
             WildFrontier.World.FortressNPCWander wander =
                 animal.AddComponent<WildFrontier.World.FortressNPCWander>();
             wander.Configure(woolly ? 2.2f : 1.4f, woolly ? 0.45f : 0.7f);
@@ -572,6 +571,17 @@ namespace WildFrontier.EditorTools
             block.name = name;
             block.transform.position = position;
             block.transform.localScale = scale;
+            block.isStatic = true;
+        }
+
+        private static void CreateBlock(string name, Vector3 position, Vector3 scale, Material material)
+        {
+            GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            block.name = name;
+            block.transform.position = position;
+            block.transform.localScale = scale;
+            Renderer renderer = block.GetComponent<Renderer>();
+            if (renderer != null) renderer.sharedMaterial = material;
             block.isStatic = true;
         }
 
