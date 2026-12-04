@@ -24,9 +24,15 @@ namespace WildFrontier.EditorTools
 
             CreateWorld();
             GameObject player = CreatePlayer();
-            CreateEnemy(player.transform, "Raider léger", new Vector3(0f, 0f, 10f), 0.82f, 0.86f);
-            CreateEnemy(player.transform, "Raider", new Vector3(-9f, 0f, 16f), 1f, 1f);
-            CreateEnemy(player.transform, "Brute", new Vector3(10f, 0f, 17f), 1.24f, 1.16f);
+            CreateEnemy(player.transform, "Raider léger", new Vector3(0f, 0f, 10f),
+                0.82f, 0.86f, new Color(0.72f, 0.48f, 0.16f),
+                65f, 11f, 2.1f, 4.2f, 7f, 0.85f, 1.5f, 4.5f, 105f);
+            CreateEnemy(player.transform, "Raider", new Vector3(-9f, 0f, 16f),
+                1f, 1f, new Color(0.55f, 0.12f, 0.1f),
+                100f, 14f, 1.5f, 3f, 12f, 1.4f, 1.8f, 5f, 120f);
+            CreateEnemy(player.transform, "Brute", new Vector3(10f, 0f, 17f),
+                1.24f, 1.16f, new Color(0.28f, 0.16f, 0.22f),
+                190f, 17f, 1f, 2.2f, 24f, 2f, 2.2f, 6f, 140f);
             Camera camera = CreateCamera(player.transform);
             CreateTouchUI(player, camera);
 
@@ -94,7 +100,9 @@ namespace WildFrontier.EditorTools
         }
 
         private static void CreateEnemy(Transform player, string enemyName, Vector3 position,
-            float heightScale, float widthScale)
+            float heightScale, float widthScale, Color enemyColor, float maxHealth,
+            float detectionRange, float patrolSpeed, float chaseSpeed, float attackDamage,
+            float attackCooldown, float attackRange, float patrolRadius, float fieldOfView)
         {
             GameObject enemy = new GameObject("Enemy - " + enemyName);
             enemy.transform.position = position + Vector3.up * heightScale;
@@ -104,7 +112,7 @@ namespace WildFrontier.EditorTools
             visual.transform.SetParent(enemy.transform, false);
             visual.transform.localPosition = Vector3.zero;
             visual.transform.localScale = new Vector3(widthScale, heightScale, widthScale);
-            visual.GetComponent<Renderer>().sharedMaterial = CreateEnemyMaterial();
+            visual.GetComponent<Renderer>().sharedMaterial = CreateEnemyMaterial(enemyColor);
             Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
 
             CharacterController controller = enemy.AddComponent<CharacterController>();
@@ -114,15 +122,26 @@ namespace WildFrontier.EditorTools
             controller.slopeLimit = 45f;
             controller.stepOffset = Mathf.Min(0.3f, controller.height * 0.2f);
 
-            enemy.AddComponent<WildFrontier.Combat.HealthComponent>();
+            WildFrontier.Combat.HealthComponent health =
+                enemy.AddComponent<WildFrontier.Combat.HealthComponent>();
+            SetFloat(health, "maxHealth", maxHealth);
+
             BasicEnemyAI ai = enemy.AddComponent<BasicEnemyAI>();
             SetObjectReference(ai, "target", player);
+            SetFloat(ai, "detectionRange", detectionRange);
+            SetFloat(ai, "patrolSpeed", patrolSpeed);
+            SetFloat(ai, "chaseSpeed", chaseSpeed);
+            SetFloat(ai, "attackDamage", attackDamage);
+            SetFloat(ai, "attackCooldown", attackCooldown);
+            SetFloat(ai, "attackRange", attackRange);
+            SetFloat(ai, "patrolRadius", patrolRadius);
+            SetFloat(ai, "fieldOfView", fieldOfView);
         }
 
-        private static Material CreateEnemyMaterial()
+        private static Material CreateEnemyMaterial(Color color)
         {
             Material material = new Material(Shader.Find("Standard"));
-            material.color = new Color(0.55f, 0.12f, 0.1f);
+            material.color = color;
             return material;
         }
 
