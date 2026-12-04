@@ -13,6 +13,7 @@ namespace WildFrontier.Animation
         private CharacterController controller;
         private Vector3 baseLocalPosition;
         private Quaternion baseLocalRotation;
+        private Vector3 lastPosition;
         private float phase;
 
         public void Initialize(Transform visual)
@@ -25,11 +26,13 @@ namespace WildFrontier.Animation
         {
             controller = GetComponent<CharacterController>();
             CacheVisual();
+            lastPosition = transform.position;
         }
 
         private void Start()
         {
             if (controller == null) controller = GetComponent<CharacterController>();
+            lastPosition = transform.position;
         }
 
         private void CacheVisual()
@@ -41,10 +44,21 @@ namespace WildFrontier.Animation
 
         private void LateUpdate()
         {
-            if (visualRoot == null || controller == null) return;
+            if (visualRoot == null) return;
 
-            Vector3 horizontalVelocity = controller.velocity;
+            Vector3 horizontalVelocity;
+            if (controller != null)
+            {
+                horizontalVelocity = controller.velocity;
+            }
+            else
+            {
+                float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
+                horizontalVelocity = (transform.position - lastPosition) / deltaTime;
+            }
+            lastPosition = transform.position;
             horizontalVelocity.y = 0f;
+
             float speed = horizontalVelocity.magnitude;
             float normalizedSpeed = Mathf.Clamp01(speed / 5.2f);
 
@@ -57,7 +71,7 @@ namespace WildFrontier.Animation
             float bob = speed > 0.12f ? Mathf.Abs(Mathf.Sin(phase * 2f)) * bobAmount : 0f;
             visualRoot.localPosition = baseLocalPosition + Vector3.up * bob;
 
-            float sideLean = Mathf.Clamp(Vector3.Dot(transform.InverseTransformDirection(horizontalVelocity), Vector3.right) * 1.5f, -leanAngle, leanAngle);
+            float sideLean = Mathf.Clamp(Vector3.Dot(transform.InverseTransformDirection(horizontalVelocity) * 1.5f, Vector3.right), -leanAngle, leanAngle);
             float forwardLean = -normalizedSpeed * leanAngle;
             visualRoot.localRotation = baseLocalRotation * Quaternion.Euler(forwardLean, 0f, -sideLean);
         }
