@@ -181,6 +181,23 @@ namespace WildFrontier.EditorTools
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
+            GameObject healthBackground = CreateImage("Player Health Background", canvasObject.transform,
+                new Vector2(0.17f, 0.91f), new Vector2(0.17f, 0.91f), Vector2.zero,
+                new Vector2(300f, 24f), new Color(0.035f, 0.045f, 0.05f, 0.82f));
+            GameObject healthFillObject = CreateImage("Player Health Fill", healthBackground.transform,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                new Color(0.2f, 0.72f, 0.32f, 1f));
+            RectTransform healthFillRect = healthFillObject.GetComponent<RectTransform>();
+            healthFillRect.offsetMin = new Vector2(3f, 3f);
+            healthFillRect.offsetMax = new Vector2(-3f, -3f);
+            Image healthFill = healthFillObject.GetComponent<Image>();
+            healthFill.type = Image.Type.Filled;
+            healthFill.fillMethod = Image.FillMethod.Horizontal;
+            healthFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            WildFrontier.UI.PlayerHealthBar healthBar =
+                canvasObject.AddComponent<WildFrontier.UI.PlayerHealthBar>();
+            healthBar.Initialize(player.GetComponent<WildFrontier.Combat.HealthComponent>(), healthFill);
+
             GameObject joystick = CreateImage("Movement Joystick", canvasObject.transform,
                 new Vector2(0.14f, 0.17f), new Vector2(0.14f, 0.17f), Vector2.zero,
                 new Vector2(190f, 190f), new Color(0.08f, 0.1f, 0.12f, 0.45f));
