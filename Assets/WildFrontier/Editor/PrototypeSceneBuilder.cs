@@ -127,6 +127,7 @@ namespace WildFrontier.EditorTools
             player.AddComponent<WildFrontier.Combat.HealthComponent>();
             player.AddComponent<WildFrontier.Combat.PlayerCombatController>();
             player.AddComponent<WildFrontier.Combat.PlayerRespawnController>();
+            player.AddComponent<WildFrontier.Companions.SquadCommandController>();
             return player;
         }
 
@@ -888,6 +889,18 @@ namespace WildFrontier.EditorTools
             SetObjectReference(adapter, "playerMotor", player.GetComponent<ThirdPersonPlayerMotor>());
             SetObjectReference(adapter, "cameraRig", camera.GetComponent<ThirdPersonCameraRig>());
 
+            WildFrontier.Companions.SquadCommandController squadCommands =
+                player.GetComponent<WildFrontier.Companions.SquadCommandController>();
+            CreateSquadCommandButton("Order Follow", "SUIVRE", canvasObject.transform,
+                new Vector2(0.42f, 0.92f), squadCommands, squadCommands.OrderFollow,
+                new Color(0.12f, 0.32f, 0.48f, 0.88f));
+            CreateSquadCommandButton("Order Defend", "DEFENDRE", canvasObject.transform,
+                new Vector2(0.52f, 0.92f), squadCommands, squadCommands.OrderDefend,
+                new Color(0.42f, 0.34f, 0.12f, 0.88f));
+            CreateSquadCommandButton("Order Attack", "ATTAQUER", canvasObject.transform,
+                new Vector2(0.62f, 0.92f), squadCommands, squadCommands.OrderAttack,
+                new Color(0.52f, 0.16f, 0.12f, 0.88f));
+
             GameObject attack = CreateImage("Attack Button", canvasObject.transform,
                 new Vector2(0.72f, 0.18f), new Vector2(0.72f, 0.18f), Vector2.zero,
                 new Vector2(150f, 110f), new Color(0.62f, 0.16f, 0.12f, 0.88f));
@@ -902,6 +915,18 @@ namespace WildFrontier.EditorTools
             sprint.AddComponent<SprintHoldButton>();
             SetObjectReference(sprint.GetComponent<SprintHoldButton>(), "inputAdapter", adapter);
             AddButtonLabel(sprint.transform, "SPRINT");
+        }
+
+        private static void CreateSquadCommandButton(string name, string label, Transform parent,
+            Vector2 anchor, WildFrontier.Companions.SquadCommandController controller,
+            UnityEngine.Events.UnityAction action, Color color)
+        {
+            GameObject buttonObject = CreateImage(name, parent, anchor, anchor, Vector2.zero,
+                new Vector2(150f, 64f), color);
+            Button button = buttonObject.AddComponent<Button>();
+            button.targetGraphic = buttonObject.GetComponent<Image>();
+            button.onClick.AddListener(action);
+            AddButtonLabel(buttonObject.transform, label);
         }
 
         private static GameObject CreateImage(string name, Transform parent, Vector2 anchorMin,
