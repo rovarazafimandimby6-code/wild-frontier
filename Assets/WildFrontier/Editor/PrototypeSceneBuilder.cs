@@ -23,6 +23,7 @@ namespace WildFrontier.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             CreateWorld();
+            CreateMalagasyLandmarks();
             CreateFortressLife();
             GameObject player = CreatePlayer();
             CreateCompanions(player.transform);
@@ -177,6 +178,107 @@ namespace WildFrontier.EditorTools
         }
 
 
+
+
+        private static void CreateMalagasyLandmarks()
+        {
+            Material redBrick = CreateEnemyMaterial(new Color(0.55f, 0.22f, 0.14f));
+            Material paleStone = CreateEnemyMaterial(new Color(0.66f, 0.62f, 0.52f));
+            Material darkTimber = CreateEnemyMaterial(new Color(0.22f, 0.13f, 0.075f));
+            Material roofTile = CreateEnemyMaterial(new Color(0.42f, 0.12f, 0.09f));
+            Material lakeWater = CreateEnemyMaterial(new Color(0.10f, 0.38f, 0.48f));
+            Material islandGreen = CreateEnemyMaterial(new Color(0.20f, 0.36f, 0.18f));
+            Material leafGreen = CreateEnemyMaterial(new Color(0.18f, 0.42f, 0.22f));
+
+            // Stylized Rova of Antananarivo on a compact hill, inspired by the
+            // historic royal complex and its tall wooden palace silhouette.
+            CreateBodyPart("Rova Hill", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(-29f, 1.5f, -28f), new Vector3(23f, 5f, 19f), islandGreen);
+            CreateBlock("Rova Stone Terrace", new Vector3(-29f, 4.1f, -28f),
+                new Vector3(17f, 1.1f, 13f), paleStone);
+            CreateBlock("Rova Palace Main Hall", new Vector3(-29f, 7.2f, -28f),
+                new Vector3(8f, 6f, 6f), darkTimber);
+            CreateBlock("Rova Palace Upper Gallery", new Vector3(-29f, 10.1f, -28f),
+                new Vector3(9f, 1.2f, 6.8f), redBrick);
+            CreateBodyPart("Rova Palace Roof", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-29f, 11.2f, -28f), new Vector3(10f, 1.2f, 8f), roofTile);
+            CreateBlock("Rova Palace Front Veranda", new Vector3(-29f, 6.2f, -23.8f),
+                new Vector3(10f, 0.35f, 2.2f), darkTimber);
+            CreateBlock("Rova Palace Left Wing", new Vector3(-35.5f, 5.5f, -28f),
+                new Vector3(3f, 3.5f, 4f), redBrick);
+            CreateBlock("Rova Palace Right Wing", new Vector3(-22.5f, 5.5f, -28f),
+                new Vector3(3f, 3.5f, 4f), redBrick);
+            CreateBodyPart("Rova Flag Pole", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-29f, 14.2f, -28f), new Vector3(0.07f, 2.2f, 0.07f), darkTimber);
+            CreateBodyPart("Rova Flag", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-27.8f, 15.2f, -28f), new Vector3(2.1f, 0.9f, 0.05f),
+                CreateEnemyMaterial(new Color(0.78f, 0.16f, 0.12f)));
+
+            // Lake Anosy: a calm blue oval with a small central island and
+            // memorial column, placed to the east of the Rova hill.
+            CreateBodyPart("Lake Anosy Water", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(27f, 0.08f, -30f), new Vector3(23f, 0.12f, 16f), lakeWater);
+            CreateBodyPart("Lake Anosy Island", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(27f, 0.28f, -30f), new Vector3(3.2f, 0.32f, 2.8f), islandGreen);
+            CreateBodyPart("Lake Anosy Memorial Base", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(27f, 1.1f, -30f), new Vector3(0.85f, 0.8f, 0.85f), paleStone);
+            CreateBodyPart("Lake Anosy Memorial", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(27f, 3.2f, -30f), new Vector3(0.38f, 2.2f, 0.38f), paleStone);
+            CreateBodyPart("Lake Anosy Memorial Top", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(27f, 5.5f, -30f), new Vector3(0.65f, 0.65f, 0.65f), roofTile);
+
+            // Brick highland houses with red tiled roofs, small courtyards,
+            // and native-looking palms/jacaranda-style trees.
+            CreateHighlandHouse("Tana House A", new Vector3(-7f, 0f, -38f), redBrick, roofTile, darkTimber);
+            CreateHighlandHouse("Tana House B", new Vector3(2f, 0f, -43f), redBrick, roofTile, darkTimber);
+            CreateHighlandHouse("Tana House C", new Vector3(13f, 0f, -40f), redBrick, roofTile, darkTimber);
+            CreateRavinala("Ravinala A", new Vector3(-15f, 0f, -40f), leafGreen);
+            CreateRavinala("Ravinala B", new Vector3(17f, 0f, -17f), leafGreen);
+            CreateRavinala("Ravinala C", new Vector3(38f, 0f, -17f), leafGreen);
+            CreateRavinala("Ravinala D", new Vector3(-42f, 0f, -12f), leafGreen);
+        }
+
+        private static Transform transformForWorld()
+        {
+            GameObject root = GameObject.Find("Malagasy Landmark Scenery");
+            if (root == null) root = new GameObject("Malagasy Landmark Scenery");
+            return root.transform;
+        }
+
+        private static void CreateHighlandHouse(string name, Vector3 position,
+            Material wall, Material roof, Material timber)
+        {
+            GameObject house = new GameObject(name);
+            house.transform.position = position;
+            CreateBodyPart("House Walls", PrimitiveType.Cube, house.transform,
+                new Vector3(0f, 1.5f, 0f), new Vector3(5f, 3f, 4f), wall);
+            CreateBodyPart("House Roof", PrimitiveType.Cube, house.transform,
+                new Vector3(0f, 3.25f, 0f), new Vector3(5.8f, 0.65f, 4.8f), roof);
+            CreateBodyPart("House Door", PrimitiveType.Cube, house.transform,
+                new Vector3(0f, 0.95f, -2.03f), new Vector3(0.85f, 1.9f, 0.08f), timber);
+            CreateBodyPart("House Window Left", PrimitiveType.Cube, house.transform,
+                new Vector3(-1.55f, 1.8f, -2.05f), new Vector3(0.72f, 0.72f, 0.08f), timber);
+            CreateBodyPart("House Window Right", PrimitiveType.Cube, house.transform,
+                new Vector3(1.55f, 1.8f, -2.05f), new Vector3(0.72f, 0.72f, 0.08f), timber);
+        }
+
+        private static void CreateRavinala(string name, Vector3 position, Material leaves)
+        {
+            GameObject tree = new GameObject(name);
+            tree.transform.position = position;
+            CreateBodyPart("Ravinala Trunk", PrimitiveType.Cylinder, tree.transform,
+                new Vector3(0f, 2f, 0f), new Vector3(0.22f, 2f, 0.22f),
+                CreateEnemyMaterial(new Color(0.34f, 0.22f, 0.12f)));
+            for (int i = 0; i < 6; i++)
+            {
+                float angle = i * 60f;
+                GameObject leaf = CreateBodyPart("Ravinala Leaf", PrimitiveType.Cube, tree.transform,
+                    new Vector3(Mathf.Cos(angle * Mathf.Deg2Rad) * 1.1f, 4.1f,
+                        Mathf.Sin(angle * Mathf.Deg2Rad) * 1.1f),
+                    new Vector3(0.35f, 0.12f, 2.4f), leaves);
+                leaf.transform.localRotation = Quaternion.Euler(0f, angle, -18f);
+            }
+        }
 
         private static void CreateFortressLife()
         {
