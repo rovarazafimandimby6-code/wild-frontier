@@ -201,11 +201,11 @@ namespace WildFrontier.EditorTools
                 new Vector3(0.44f * width, 0.07f * height, 0.32f * width), armor);
 
             Transform leftArm = CreateLimb("Left Arm", root, new Vector3(-0.27f * width, height * 0.76f, 0f),
-                new Vector3(0.13f * width, 0.34f * height, 0.13f * width), clothing);
+                new Vector3(0.13f * width, 0.17f * height, 0.13f * width), clothing);
             Transform rightArm = CreateLimb("Right Arm", root, new Vector3(0.27f * width, height * 0.76f, 0f),
                 new Vector3(0.13f * width, 0.34f * height, 0.13f * width), clothing);
             Transform leftLeg = CreateLimb("Left Leg", root, new Vector3(-0.12f * width, height * 0.34f, 0f),
-                new Vector3(0.16f * width, 0.36f * height, 0.17f * width), armor);
+                new Vector3(0.16f * width, 0.18f * height, 0.17f * width), armor);
             Transform rightLeg = CreateLimb("Right Leg", root, new Vector3(0.12f * width, height * 0.34f, 0f),
                 new Vector3(0.16f * width, 0.36f * height, 0.17f * width), armor);
 
@@ -229,7 +229,7 @@ namespace WildFrontier.EditorTools
             pivot.transform.SetParent(parent, false);
             pivot.transform.localPosition = position;
             CreateBodyPart(name, PrimitiveType.Capsule, pivot.transform,
-                new Vector3(0f, -scale.y * 0.48f, 0f), scale, material);
+                new Vector3(0f, -scale.y, 0f), scale, material);
             return pivot.transform;
         }
 
