@@ -46,11 +46,19 @@ namespace WildFrontier.Enemies
         private float attackWindupRemaining;
         private int strafeDirection = 1;
         private float nextStrafeSwitchTime;
+        private Material visualMaterial;
+        private Color originalVisualColor;
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
             health = GetComponent<HealthComponent>();
+            Renderer visualRenderer = GetComponentInChildren<Renderer>();
+            if (visualRenderer != null)
+            {
+                visualMaterial = visualRenderer.material;
+                originalVisualColor = visualMaterial.color;
+            }
             homePosition = transform.position;
             ChoosePatrolPoint();
             health.Died += HandleDeath;
@@ -192,6 +200,8 @@ namespace WildFrontier.Enemies
             attackWindupActive = true;
             attackWindupRemaining = attackWindup;
             nextAttackTime = Time.time + attackCooldown;
+            if (combatStyle == CombatStyle.Heavy && visualMaterial != null)
+                visualMaterial.color = new Color(1f, 0.48f, 0.12f, 1f);
             FaceTarget();
             if (attackWindupRemaining <= 0f)
                 ResolveAttack();
@@ -214,6 +224,7 @@ namespace WildFrontier.Enemies
         private void ResolveAttack()
         {
             attackWindupActive = false;
+            if (visualMaterial != null) visualMaterial.color = originalVisualColor;
             if (target == null || FlatDistance(transform.position, target.position) > attackRange + 0.35f)
                 return;
 
