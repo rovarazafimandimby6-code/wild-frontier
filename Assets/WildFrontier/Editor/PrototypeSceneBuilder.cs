@@ -24,6 +24,7 @@ namespace WildFrontier.EditorTools
 
             CreateWorld();
             CreateMalagasyLandmarks();
+            CreateMalagasyMarketAndLivestock();
             CreateFortressLife();
             GameObject player = CreatePlayer();
             CreateCompanions(player.transform);
@@ -277,6 +278,133 @@ namespace WildFrontier.EditorTools
                         Mathf.Sin(angle * Mathf.Deg2Rad) * 1.1f),
                     new Vector3(0.35f, 0.12f, 2.4f), leaves);
                 leaf.transform.localRotation = Quaternion.Euler(0f, angle, -18f);
+            }
+        }
+
+
+        private static void CreateMalagasyMarketAndLivestock()
+        {
+            Material wood = CreateEnemyMaterial(new Color(0.38f, 0.23f, 0.12f));
+            Material lightWood = CreateEnemyMaterial(new Color(0.58f, 0.39f, 0.21f));
+            Material thatch = CreateEnemyMaterial(new Color(0.62f, 0.48f, 0.25f));
+            Material redCloth = CreateEnemyMaterial(new Color(0.62f, 0.16f, 0.13f));
+            Material greenCloth = CreateEnemyMaterial(new Color(0.20f, 0.40f, 0.22f));
+            Material basket = CreateEnemyMaterial(new Color(0.58f, 0.42f, 0.22f));
+
+            // Small highland market square between the residential quarter and the lake.
+            CreateMarketStall("Analakely Style Market Stall A", new Vector3(-7f, 0f, -16f),
+                wood, thatch, redCloth, basket);
+            CreateMarketStall("Analakely Style Market Stall B", new Vector3(0f, 0f, -16f),
+                wood, thatch, greenCloth, basket);
+            CreateMarketStall("Analakely Style Market Stall C", new Vector3(7f, 0f, -16f),
+                wood, thatch, redCloth, basket);
+
+            CreateCivilian("Market Seller A", new Vector3(-6f, 0f, -18f),
+                new Color(0.50f, 0.24f, 0.16f), 0f);
+            CreateCivilian("Market Seller B", new Vector3(1f, 0f, -18f),
+                new Color(0.30f, 0.38f, 0.22f), 180f);
+            CreateCivilian("Market Customer", new Vector3(8f, 0f, -19f),
+                new Color(0.42f, 0.28f, 0.38f), 90f);
+
+            // Two zebu with shoulder humps, curved horns and a simple wooden cart.
+            CreateZebu("Zebu Brown", new Vector3(-18f, 0f, -8f),
+                new Color(0.36f, 0.19f, 0.10f), 0.95f);
+            CreateZebu("Zebu Light", new Vector3(-22f, 0f, -10f),
+                new Color(0.62f, 0.48f, 0.32f), 0.9f);
+            CreateZebuCart(new Vector3(-20f, 0f, -13f), wood, lightWood);
+
+            // A few low-cost street details to make the settlement feel inhabited.
+            CreateBodyPart("Market Water Jar A", PrimitiveType.Capsule, transformForWorld(),
+                new Vector3(11f, 0.65f, -17f), new Vector3(0.35f, 0.65f, 0.35f), basket);
+            CreateBodyPart("Market Water Jar B", PrimitiveType.Capsule, transformForWorld(),
+                new Vector3(12f, 0.55f, -16f), new Vector3(0.28f, 0.55f, 0.28f), lightWood);
+            CreateBlock("Market Bench", new Vector3(-11f, 0.45f, -18f),
+                new Vector3(2.2f, 0.18f, 0.55f), wood);
+        }
+
+        private static void CreateMarketStall(string name, Vector3 position,
+            Material wood, Material thatch, Material cloth, Material goods)
+        {
+            GameObject stall = new GameObject(name);
+            stall.transform.position = position;
+            CreateBodyPart("Stall Counter", PrimitiveType.Cube, stall.transform,
+                new Vector3(0f, 0.72f, 0f), new Vector3(3.8f, 0.9f, 1.35f), wood);
+            CreateBodyPart("Stall Canopy", PrimitiveType.Cube, stall.transform,
+                new Vector3(0f, 2.35f, 0f), new Vector3(4.3f, 0.18f, 2f), cloth);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateBodyPart("Stall Support", PrimitiveType.Cylinder, stall.transform,
+                    new Vector3(side * 1.85f, 1.55f, 0.72f),
+                    new Vector3(0.07f, 0.9f, 0.07f), wood);
+            }
+            CreateBodyPart("Thatch Canopy Trim", PrimitiveType.Cube, stall.transform,
+                new Vector3(0f, 2.2f, 0.96f), new Vector3(4.15f, 0.35f, 0.12f), thatch);
+            for (int i = 0; i < 4; i++)
+            {
+                CreateBodyPart("Market Goods Basket", PrimitiveType.Cylinder, stall.transform,
+                    new Vector3(-1.25f + i * 0.82f, 1.28f, -0.18f),
+                    new Vector3(0.26f, 0.22f, 0.26f), goods);
+            }
+        }
+
+        private static void CreateZebu(string name, Vector3 position, Color coat, float scale)
+        {
+            GameObject zebu = new GameObject(name);
+            zebu.transform.position = position;
+            Material coatMaterial = CreateEnemyMaterial(coat);
+            Material dark = CreateEnemyMaterial(new Color(0.16f, 0.12f, 0.09f));
+            Material horn = CreateEnemyMaterial(new Color(0.82f, 0.75f, 0.58f));
+
+            CreateBodyPart("Zebu Body", PrimitiveType.Capsule, zebu.transform,
+                new Vector3(0f, 0.9f * scale, 0f),
+                new Vector3(0.48f * scale, 0.52f * scale, 0.92f * scale), coatMaterial);
+            CreateBodyPart("Zebu Shoulder Hump", PrimitiveType.Sphere, zebu.transform,
+                new Vector3(0f, 1.42f * scale, 0.42f * scale),
+                new Vector3(0.42f * scale, 0.45f * scale, 0.42f * scale), coatMaterial);
+            CreateBodyPart("Zebu Head", PrimitiveType.Sphere, zebu.transform,
+                new Vector3(0f, 1.25f * scale, 0.88f * scale),
+                new Vector3(0.30f * scale, 0.32f * scale, 0.34f * scale), coatMaterial);
+            CreateBodyPart("Zebu Muzzle", PrimitiveType.Sphere, zebu.transform,
+                new Vector3(0f, 1.08f * scale, 1.14f * scale),
+                new Vector3(0.22f * scale, 0.16f * scale, 0.18f * scale), dark);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateBodyPart("Zebu Horn", PrimitiveType.Capsule, zebu.transform,
+                    new Vector3(side * 0.25f * scale, 1.55f * scale, 0.82f * scale),
+                    new Vector3(0.055f * scale, 0.24f * scale, 0.055f * scale), horn);
+                CreateBodyPart("Zebu Ear", PrimitiveType.Cube, zebu.transform,
+                    new Vector3(side * 0.34f * scale, 1.38f * scale, 0.72f * scale),
+                    new Vector3(0.18f * scale, 0.07f * scale, 0.22f * scale), dark);
+                for (int front = -1; front <= 1; front += 2)
+                {
+                    CreateBodyPart("Zebu Leg", PrimitiveType.Cylinder, zebu.transform,
+                        new Vector3(side * 0.28f * scale, 0.36f * scale, front * 0.56f * scale),
+                        new Vector3(0.075f * scale, 0.36f * scale, 0.075f * scale), dark);
+                }
+            }
+            CreateBodyPart("Zebu Tail", PrimitiveType.Capsule, zebu.transform,
+                new Vector3(0f, 0.9f * scale, -0.92f * scale),
+                new Vector3(0.045f * scale, 0.3f * scale, 0.045f * scale), dark);
+
+            FortressNPCWander wander = zebu.AddComponent<FortressNPCWander>();
+            wander.Configure(1.8f, 0.32f);
+        }
+
+        private static void CreateZebuCart(Vector3 position, Material wood, Material lightWood)
+        {
+            GameObject cart = new GameObject("Zebu Wooden Cart");
+            cart.transform.position = position;
+            CreateBodyPart("Cart Bed", PrimitiveType.Cube, cart.transform,
+                new Vector3(0f, 0.72f, 0f), new Vector3(2.8f, 0.22f, 1.7f), wood);
+            CreateBodyPart("Cart Front Board", PrimitiveType.Cube, cart.transform,
+                new Vector3(0f, 1.12f, 0.78f), new Vector3(2.8f, 0.65f, 0.12f), lightWood);
+            CreateBodyPart("Cart Back Board", PrimitiveType.Cube, cart.transform,
+                new Vector3(0f, 1.12f, -0.78f), new Vector3(2.8f, 0.65f, 0.12f), lightWood);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateBodyPart("Cart Wheel", PrimitiveType.Cylinder, cart.transform,
+                    new Vector3(side * 1.35f, 0.55f, 0f), new Vector3(0.62f, 0.12f, 0.62f), wood)
+                    .transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             }
         }
 
