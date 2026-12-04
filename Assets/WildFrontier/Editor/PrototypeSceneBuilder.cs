@@ -300,12 +300,19 @@ namespace WildFrontier.EditorTools
             CreateMarketStall("Analakely Style Market Stall C", new Vector3(7f, 0f, -16f),
                 wood, thatch, redCloth, basket);
 
+            // Sellers remain close to their stalls; the customer walks around the square.
             CreateCivilian("Market Seller A", new Vector3(-6f, 0f, -18f),
-                new Color(0.50f, 0.24f, 0.16f), 0f);
+                new Color(0.50f, 0.24f, 0.16f), 0f, 0.45f, 0.18f);
             CreateCivilian("Market Seller B", new Vector3(1f, 0f, -18f),
-                new Color(0.30f, 0.38f, 0.22f), 180f);
+                new Color(0.30f, 0.38f, 0.22f), 180f, 0.45f, 0.18f);
             CreateCivilian("Market Customer", new Vector3(8f, 0f, -19f),
-                new Color(0.42f, 0.28f, 0.38f), 90f);
+                new Color(0.42f, 0.28f, 0.38f), 90f, 4.2f, 0.48f);
+
+            // Two village residents move gently between the homes and the road.
+            CreateCivilian("Village Resident A", new Vector3(-3f, 0f, -35f),
+                new Color(0.36f, 0.28f, 0.18f), 35f, 2.4f, 0.34f);
+            CreateCivilian("Village Resident B", new Vector3(10f, 0f, -44f),
+                new Color(0.24f, 0.34f, 0.30f), 210f, 2.8f, 0.32f);
 
             // Two zebu with shoulder humps, curved horns and a simple wooden cart.
             CreateZebu("Zebu Brown", new Vector3(-18f, 0f, -8f),
@@ -597,16 +604,19 @@ namespace WildFrontier.EditorTools
             }
         }
 
-        private static void CreateCivilian(string name, Vector3 position, Color clothing, float yaw)
+        private static void CreateCivilian(string name, Vector3 position, Color clothing,
+            float yaw, float wanderRadius = 1.25f, float moveSpeed = 0.55f)
         {
             GameObject npc = new GameObject(name);
             npc.transform.position = position;
             npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
-            CreateHumanoidVisual(npc.transform, 1.68f, 0.94f, clothing,
+            Transform visual = CreateHumanoidVisual(npc.transform, 1.68f, 0.94f, clothing,
                 new Color(0.70f, 0.50f, 0.36f), new Color(0.30f, 0.24f, 0.18f), name);
+            AttachProceduralMotion(npc, visual);
+
             WildFrontier.World.FortressNPCWander wander =
                 npc.AddComponent<WildFrontier.World.FortressNPCWander>();
-            wander.Configure(1.25f, 0.55f);
+            wander.Configure(wanderRadius, moveSpeed);
         }
 
         private static void CreateAnimal(string name, Vector3 position, Color coat, float scale, bool woolly)
