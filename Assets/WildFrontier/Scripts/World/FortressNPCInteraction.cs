@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace WildFrontier.World
@@ -6,10 +7,14 @@ namespace WildFrontier.World
 
     public sealed class FortressNPCInteraction : MonoBehaviour
     {
+        public static readonly List<FortressNPCInteraction> ActiveNPCs = new List<FortressNPCInteraction>();
         [SerializeField] private string displayName = "Habitant";
         [SerializeField] private NPCDialogueType dialogueType = NPCDialogueType.Resident;
 
         public string DisplayName { get { return displayName; } }
+
+        private void OnEnable() { if (!ActiveNPCs.Contains(this)) ActiveNPCs.Add(this); }
+        private void OnDisable() { ActiveNPCs.Remove(this); }
 
         public void Configure(string npcName, NPCDialogueType type)
         {
