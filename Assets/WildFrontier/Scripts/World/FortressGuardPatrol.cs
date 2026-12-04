@@ -1,4 +1,5 @@
 using UnityEngine;
+using WildFrontier.Enemies;
 
 namespace WildFrontier.World
 {
