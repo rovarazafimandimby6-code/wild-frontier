@@ -16,6 +16,7 @@ namespace WildFrontier.World
         private Text buttonText;
         private GameObject dialoguePanel;
         private Text dialogueText;
+        private Text questStatusText;
 
         private void Start()
         {
@@ -28,6 +29,7 @@ namespace WildFrontier.World
             }
 
             CreateInterface(canvas.transform);
+            CreateQuestStatus(canvas.transform);
         }
 
         private void Update()
@@ -86,7 +88,11 @@ namespace WildFrontier.World
 
             if (nearestNPC == null) return;
             dialogueNPC = nearestNPC;
-            dialogueText.text = dialogueNPC.DisplayName + "\n\n" + dialogueNPC.GetDialogue();
+            string message = FortressQuestManager.Instance != null
+                ? FortressQuestManager.Instance.InteractWith(dialogueNPC)
+                : dialogueNPC.GetDialogue();
+            dialogueText.text = dialogueNPC.DisplayName + "\n\n" + message;
+            RefreshQuestStatus();
             dialoguePanel.SetActive(true);
             buttonText.text = "FERMER";
         }
@@ -96,6 +102,31 @@ namespace WildFrontier.World
             dialogueNPC = null;
             if (dialoguePanel != null) dialoguePanel.SetActive(false);
             FindNearestNPC();
+        }
+
+
+        private void CreateQuestStatus(Transform parent)
+        {
+            GameObject statusObject = new GameObject("Quest Status",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            statusObject.transform.SetParent(parent, false);
+            RectTransform rect = statusObject.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 0.94f);
+            rect.anchorMax = new Vector2(0.5f, 0.94f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(620f, 72f);
+            Image background = statusObject.GetComponent<Image>();
+            background.color = new Color(0.035f, 0.045f, 0.055f, 0.78f);
+            questStatusText = CreateText("Quest Status Text", statusObject.transform, 18, TextAnchor.MiddleCenter);
+            RefreshQuestStatus();
+        }
+
+        private void RefreshQuestStatus()
+        {
+            if (questStatusText == null) return;
+            questStatusText.text = FortressQuestManager.Instance != null
+                ? FortressQuestManager.Instance.GetQuestStatus()
+                : "MISSIONS";
         }
 
         private void CreateInterface(Transform parent)
