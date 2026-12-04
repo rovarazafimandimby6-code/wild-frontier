@@ -52,6 +52,21 @@ namespace WildFrontier.Enemies
             if (health != null) health.Died -= HandleDeath;
         }
 
+        public void Configure(float newDetectionRange, float newPatrolSpeed, float newChaseSpeed,
+            float newAttackDamage, float newAttackCooldown, float newAttackRange,
+            float newPatrolRadius, float newFieldOfView)
+        {
+            detectionRange = Mathf.Max(1f, newDetectionRange);
+            patrolSpeed = Mathf.Max(0f, newPatrolSpeed);
+            chaseSpeed = Mathf.Max(0f, newChaseSpeed);
+            attackDamage = Mathf.Max(0f, newAttackDamage);
+            attackCooldown = Mathf.Max(0.1f, newAttackCooldown);
+            attackRange = Mathf.Max(0.1f, newAttackRange);
+            patrolRadius = Mathf.Max(1f, newPatrolRadius);
+            fieldOfView = Mathf.Clamp(newFieldOfView, 30f, 180f);
+            ChoosePatrolPoint();
+        }
+
         private void Update()
         {
             if (state == EnemyState.Dead) return;
