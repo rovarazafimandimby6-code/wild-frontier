@@ -14,11 +14,13 @@ namespace WildFrontier.InputSystem
         public bool IsPressed { get; private set; }
 
         private Vector2 originalPosition;
+        private Vector2 originalBackgroundPosition;
 
         private void Awake()
         {
             if (background == null) background = transform as RectTransform;
             if (handle != null) originalPosition = handle.anchoredPosition;
+            if (background != null) originalBackgroundPosition = background.anchoredPosition;
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -58,6 +60,7 @@ namespace WildFrontier.InputSystem
             IsPressed = false;
             Value = Vector2.zero;
             if (handle != null) handle.anchoredPosition = originalPosition;
+            if (background != null) background.anchoredPosition = originalBackgroundPosition;
         }
     }
 }
