@@ -24,7 +24,9 @@ namespace WildFrontier.EditorTools
 
             CreateWorld();
             GameObject player = CreatePlayer();
-            CreateEnemy(player.transform);
+            CreateEnemy(player.transform, "Raider léger", new Vector3(0f, 0f, 10f), 0.82f, 0.86f);
+            CreateEnemy(player.transform, "Raider", new Vector3(-9f, 0f, 16f), 1f, 1f);
+            CreateEnemy(player.transform, "Brute", new Vector3(10f, 0f, 17f), 1.24f, 1.16f);
             Camera camera = CreateCamera(player.transform);
             CreateTouchUI(player, camera);
 
@@ -91,21 +93,26 @@ namespace WildFrontier.EditorTools
             return player;
         }
 
-        private static void CreateEnemy(Transform player)
+        private static void CreateEnemy(Transform player, string enemyName, Vector3 position,
+            float heightScale, float widthScale)
         {
-            GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            enemy.name = "Enemy - Raider";
-            enemy.transform.position = new Vector3(0f, 1f, 10f);
-            enemy.transform.localScale = new Vector3(0.9f, 1f, 0.9f);
-            enemy.GetComponent<Renderer>().sharedMaterial = CreateEnemyMaterial();
+            GameObject enemy = new GameObject("Enemy - " + enemyName);
+            enemy.transform.position = position + Vector3.up * heightScale;
 
-            CapsuleCollider oldCollider = enemy.GetComponent<CapsuleCollider>();
-            Object.DestroyImmediate(oldCollider);
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            visual.name = "Enemy Visual";
+            visual.transform.SetParent(enemy.transform, false);
+            visual.transform.localPosition = Vector3.zero;
+            visual.transform.localScale = new Vector3(widthScale, heightScale, widthScale);
+            visual.GetComponent<Renderer>().sharedMaterial = CreateEnemyMaterial();
+            Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
 
             CharacterController controller = enemy.AddComponent<CharacterController>();
-            controller.height = 2f;
-            controller.radius = 0.42f;
+            controller.height = 2f * heightScale;
+            controller.radius = 0.42f * widthScale;
             controller.center = Vector3.zero;
+            controller.slopeLimit = 45f;
+            controller.stepOffset = Mathf.Min(0.3f, controller.height * 0.2f);
 
             enemy.AddComponent<WildFrontier.Combat.HealthComponent>();
             BasicEnemyAI ai = enemy.AddComponent<BasicEnemyAI>();
