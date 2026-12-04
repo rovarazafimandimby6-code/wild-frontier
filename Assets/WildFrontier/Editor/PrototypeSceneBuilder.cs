@@ -99,6 +99,7 @@ namespace WildFrontier.EditorTools
 
             player.AddComponent<ThirdPersonPlayerMotor>();
             player.AddComponent<WildFrontier.Combat.HealthComponent>();
+            player.AddComponent<WildFrontier.Combat.PlayerCombatController>();
             return player;
         }
 
@@ -202,6 +203,14 @@ namespace WildFrontier.EditorTools
             SetObjectReference(adapter, "lookArea", lookArea.GetComponent<MobileLookArea>());
             SetObjectReference(adapter, "playerMotor", player.GetComponent<ThirdPersonPlayerMotor>());
             SetObjectReference(adapter, "cameraRig", camera.GetComponent<ThirdPersonCameraRig>());
+
+            GameObject attack = CreateImage("Attack Button", canvasObject.transform,
+                new Vector2(0.72f, 0.18f), new Vector2(0.72f, 0.18f), Vector2.zero,
+                new Vector2(150f, 110f), new Color(0.62f, 0.16f, 0.12f, 0.88f));
+            WildFrontier.InputSystem.PlayerAttackButton attackButton =
+                attack.AddComponent<WildFrontier.InputSystem.PlayerAttackButton>();
+            attackButton.SetController(player.GetComponent<WildFrontier.Combat.PlayerCombatController>());
+            AddButtonLabel(attack.transform, "ATTACK");
 
             GameObject sprint = CreateImage("Sprint Button", canvasObject.transform,
                 new Vector2(0.87f, 0.18f), new Vector2(0.87f, 0.18f), Vector2.zero,
