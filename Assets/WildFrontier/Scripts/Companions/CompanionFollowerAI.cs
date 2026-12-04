@@ -100,23 +100,23 @@ namespace WildFrontier.Companions
 
         private void FindEnemyTarget()
         {
-            switch (role)
+            SquadCommandController.SquadCommand command = SquadCommandController.CurrentCommand;
+            if (command == SquadCommandController.SquadCommand.Follow)
             {
-                case CompanionRole.Guardian:
-                    // Prioritise enemies that have reached the player's immediate perimeter.
-                    enemyTarget = BasicEnemyAI.FindNearestThreat(player.position, assistRange);
-                    break;
-
-                case CompanionRole.Assault:
-                    // Engage the closest available enemy from the assault unit's position.
-                    enemyTarget = BasicEnemyAI.FindNearestAlive(transform.position, assistRange);
-                    break;
-
-                case CompanionRole.Scout:
-                    // Scan a wider perimeter while remaining tethered to the player.
-                    enemyTarget = BasicEnemyAI.FindNearestAlive(player.position, assistRange);
-                    break;
+                enemyTarget = role == CompanionRole.Guardian
+                    ? BasicEnemyAI.FindNearestThreat(player.position, assistRange)
+                    : BasicEnemyAI.FindNearestAlive(role == CompanionRole.Assault ? transform.position : player.position, assistRange);
+                return;
             }
+
+            if (command == SquadCommandController.SquadCommand.Defend)
+            {
+                enemyTarget = BasicEnemyAI.FindNearestThreat(player.position, 5.5f);
+                return;
+            }
+
+            // Attack order: all companions focus on enemies around the player's position.
+            enemyTarget = BasicEnemyAI.FindNearestAlive(player.position, assistRange + 3f);
         }
 
         private void FollowPlayer()
