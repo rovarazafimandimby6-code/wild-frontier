@@ -7,6 +7,7 @@ namespace WildFrontier.Enemies
     [RequireComponent(typeof(HealthComponent))]
     public sealed class BasicEnemyAI : MonoBehaviour
     {
+        public enum CombatStyle { Agile, Balanced, Heavy }
         private enum EnemyState { Patrol, Chase, Return, Dead }
 
         [Header("Target")]
@@ -27,6 +28,10 @@ namespace WildFrontier.Enemies
         [SerializeField, Min(0f)] private float attackRange = 1.8f;
         [SerializeField, Min(0f)] private float attackDamage = 12f;
         [SerializeField, Min(0.1f)] private float attackCooldown = 1.4f;
+        [SerializeField] private CombatStyle combatStyle = CombatStyle.Balanced;
+        [SerializeField, Min(0f)] private float attackWindup = 0.18f;
+        [SerializeField, Min(0f)] private float agileStrafeSpeed = 2.4f;
+        [SerializeField, Min(0f)] private float agileStrafeDistance = 4.8f;
 
         private CharacterController controller;
         private HealthComponent health;
@@ -37,6 +42,10 @@ namespace WildFrontier.Enemies
         private float verticalVelocity;
         private float lostTargetTimer;
         private float nextAttackTime;
+        private bool attackWindupActive;
+        private float attackWindupRemaining;
+        private int strafeDirection = 1;
+        private float nextStrafeSwitchTime;
 
         private void Awake()
         {
@@ -54,7 +63,7 @@ namespace WildFrontier.Enemies
 
         public void Configure(float newDetectionRange, float newPatrolSpeed, float newChaseSpeed,
             float newAttackDamage, float newAttackCooldown, float newAttackRange,
-            float newPatrolRadius, float newFieldOfView)
+            float newPatrolRadius, float newFieldOfView, CombatStyle newCombatStyle, float newAttackWindup)
         {
             detectionRange = Mathf.Max(1f, newDetectionRange);
             patrolSpeed = Mathf.Max(0f, newPatrolSpeed);
@@ -64,6 +73,8 @@ namespace WildFrontier.Enemies
             attackRange = Mathf.Max(0.1f, newAttackRange);
             patrolRadius = Mathf.Max(1f, newPatrolRadius);
             fieldOfView = Mathf.Clamp(newFieldOfView, 30f, 180f);
+            combatStyle = newCombatStyle;
+            attackWindup = Mathf.Max(0f, newAttackWindup);
             ChoosePatrolPoint();
         }
 
@@ -102,11 +113,20 @@ namespace WildFrontier.Enemies
                 case EnemyState.Chase:
                     if (target != null)
                     {
-                        float distance = FlatDistance(transform.position, target.position);
-                        if (distance <= attackRange)
-                            TryAttack();
+                        if (attackWindupActive)
+                        {
+                            UpdateAttackWindup();
+                        }
                         else
-                            MoveTowards(target.position, chaseSpeed);
+                        {
+                            float distance = FlatDistance(transform.position, target.position);
+                            if (distance <= attackRange)
+                                TryStartAttack();
+                            else if (combatStyle == CombatStyle.Agile && distance <= agileStrafeDistance)
+                                MoveAgileAroundTarget();
+                            else
+                                MoveTowards(target.position, chaseSpeed);
+                        }
                     }
                     break;
 
@@ -165,23 +185,75 @@ namespace WildFrontier.Enemies
             controller.Move(velocity * Time.deltaTime);
         }
 
-        private void TryAttack()
+        private void TryStartAttack()
         {
             if (target == null || Time.time < nextAttackTime) return;
 
-            Vector3 direction = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up);
-            if (direction.sqrMagnitude > 0.01f)
+            attackWindupActive = true;
+            attackWindupRemaining = attackWindup;
+            nextAttackTime = Time.time + attackCooldown;
+            FaceTarget();
+            if (attackWindupRemaining <= 0f)
+                ResolveAttack();
+        }
+
+        private void UpdateAttackWindup()
+        {
+            if (target == null)
             {
-                Quaternion facing = Quaternion.LookRotation(direction.normalized, Vector3.up);
-                transform.rotation = Quaternion.Slerp(transform.rotation, facing, rotationSpeed * Time.deltaTime);
+                attackWindupActive = false;
+                return;
             }
+
+            FaceTarget();
+            attackWindupRemaining -= Time.deltaTime;
+            if (attackWindupRemaining <= 0f)
+                ResolveAttack();
+        }
+
+        private void ResolveAttack()
+        {
+            attackWindupActive = false;
+            if (target == null || FlatDistance(transform.position, target.position) > attackRange + 0.35f)
+                return;
 
             HealthComponent playerHealth = target.GetComponent<HealthComponent>();
             if (playerHealth == null) playerHealth = target.GetComponentInParent<HealthComponent>();
             if (playerHealth != null)
                 playerHealth.ApplyDamage(attackDamage);
+        }
 
-            nextAttackTime = Time.time + attackCooldown;
+        private void FaceTarget()
+        {
+            if (target == null) return;
+            Vector3 direction = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up);
+            if (direction.sqrMagnitude < 0.01f) return;
+            Quaternion facing = Quaternion.LookRotation(direction.normalized, Vector3.up);
+            transform.rotation = Quaternion.Slerp(transform.rotation, facing, rotationSpeed * Time.deltaTime);
+        }
+
+        private void MoveAgileAroundTarget()
+        {
+            if (target == null) return;
+
+            if (Time.time >= nextStrafeSwitchTime)
+            {
+                strafeDirection *= -1;
+                nextStrafeSwitchTime = Time.time + Random.Range(0.8f, 1.5f);
+            }
+
+            Vector3 towardTarget = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up).normalized;
+            Vector3 lateral = Vector3.Cross(Vector3.up, towardTarget) * strafeDirection;
+            Vector3 movement = (lateral + towardTarget * 0.22f).normalized;
+            Quaternion facing = Quaternion.LookRotation(towardTarget, Vector3.up);
+            transform.rotation = Quaternion.Slerp(transform.rotation, facing, rotationSpeed * Time.deltaTime);
+
+            if (controller.isGrounded && verticalVelocity < 0f)
+                verticalVelocity = -2f;
+            verticalVelocity -= gravity * Time.deltaTime;
+            Vector3 velocity = movement * agileStrafeSpeed;
+            velocity.y = verticalVelocity;
+            controller.Move(velocity * Time.deltaTime);
         }
 
         private void ChoosePatrolPoint()
