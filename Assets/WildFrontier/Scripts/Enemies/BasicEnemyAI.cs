@@ -1,0 +1,194 @@
+using UnityEngine;
+using WildFrontier.Combat;
+
+namespace WildFrontier.Enemies
+{
+    [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(HealthComponent))]
+    public sealed class BasicEnemyAI : MonoBehaviour
+    {
+        private enum EnemyState { Patrol, Chase, Return, Dead }
+
+        [Header("Target")]
+        [SerializeField] private Transform target;
+        [SerializeField, Min(1f)] private float detectionRange = 14f;
+        [SerializeField, Range(30f, 180f)] private float fieldOfView = 120f;
+        [SerializeField, Min(1f)] private float loseTargetAfter = 4f;
+
+        [Header("Movement")]
+        [SerializeField, Min(0f)] private float patrolSpeed = 1.5f;
+        [SerializeField, Min(0f)] private float chaseSpeed = 3f;
+        [SerializeField, Min(0f)] private float rotationSpeed = 8f;
+        [SerializeField, Min(0f)] private float gravity = 20f;
+        [SerializeField, Min(1f)] private float patrolRadius = 5f;
+        [SerializeField, Min(0.1f)] private float stoppingDistance = 1.4f;
+
+        [Header("Combat")]
+        [SerializeField, Min(0f)] private float attackRange = 1.8f;
+        [SerializeField, Min(0f)] private float attackDamage = 12f;
+        [SerializeField, Min(0.1f)] private float attackCooldown = 1.4f;
+
+        private CharacterController controller;
+        private HealthComponent health;
+        private EnemyState state;
+        private Vector3 homePosition;
+        private Vector3 patrolPoint;
+        private Vector3 lastKnownTargetPosition;
+        private float verticalVelocity;
+        private float lostTargetTimer;
+        private float nextAttackTime;
+
+        private void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            health = GetComponent<HealthComponent>();
+            homePosition = transform.position;
+            ChoosePatrolPoint();
+            health.Died += HandleDeath;
+        }
+
+        private void OnDestroy()
+        {
+            if (health != null) health.Died -= HandleDeath;
+        }
+
+        private void Update()
+        {
+            if (state == EnemyState.Dead) return;
+
+            if (target == null)
+            {
+                GameObject player = GameObject.FindGameObjectWithTag("Player");
+                if (player != null) target = player.transform;
+            }
+
+            bool seesTarget = CanSeeTarget();
+            if (seesTarget)
+            {
+                state = EnemyState.Chase;
+                lastKnownTargetPosition = target.position;
+                lostTargetTimer = 0f;
+            }
+            else if (state == EnemyState.Chase)
+            {
+                lostTargetTimer += Time.deltaTime;
+                if (lostTargetTimer >= loseTargetAfter)
+                    state = EnemyState.Return;
+            }
+
+            switch (state)
+            {
+                case EnemyState.Patrol:
+                    MoveTowards(patrolPoint, patrolSpeed);
+                    if (FlatDistance(transform.position, patrolPoint) < 0.7f)
+                        ChoosePatrolPoint();
+                    break;
+
+                case EnemyState.Chase:
+                    if (target != null)
+                    {
+                        float distance = FlatDistance(transform.position, target.position);
+                        if (distance <= attackRange)
+                            TryAttack();
+                        else
+                            MoveTowards(target.position, chaseSpeed);
+                    }
+                    break;
+
+                case EnemyState.Return:
+                    MoveTowards(homePosition, patrolSpeed);
+                    if (FlatDistance(transform.position, homePosition) < 0.8f)
+                    {
+                        state = EnemyState.Patrol;
+                        ChoosePatrolPoint();
+                    }
+                    else if (FlatDistance(transform.position, lastKnownTargetPosition) < 1f)
+                    {
+                        MoveTowards(homePosition, patrolSpeed);
+                    }
+                    break;
+            }
+        }
+
+        private bool CanSeeTarget()
+        {
+            if (target == null) return false;
+
+            Vector3 toTarget = target.position - transform.position;
+            float distance = toTarget.magnitude;
+            if (distance > detectionRange || distance < 0.01f) return false;
+
+            Vector3 flatDirection = Vector3.ProjectOnPlane(toTarget, Vector3.up).normalized;
+            if (Vector3.Angle(transform.forward, flatDirection) > fieldOfView * 0.5f)
+                return false;
+
+            Vector3 origin = transform.position + Vector3.up * 1.2f;
+            Vector3 destination = target.position + Vector3.up * 0.9f;
+            Vector3 rayDirection = destination - origin;
+            if (Physics.Raycast(origin, rayDirection.normalized, out RaycastHit hit, rayDirection.magnitude))
+                return hit.transform == target || hit.transform.IsChildOf(target);
+
+            return true;
+        }
+
+        private void MoveTowards(Vector3 destination, float speed)
+        {
+            Vector3 direction = Vector3.ProjectOnPlane(destination - transform.position, Vector3.up);
+            if (direction.sqrMagnitude > 0.04f)
+            {
+                direction.Normalize();
+                Quaternion facing = Quaternion.LookRotation(direction, Vector3.up);
+                transform.rotation = Quaternion.Slerp(transform.rotation, facing, rotationSpeed * Time.deltaTime);
+            }
+
+            if (controller.isGrounded && verticalVelocity < 0f)
+                verticalVelocity = -2f;
+
+            verticalVelocity -= gravity * Time.deltaTime;
+            Vector3 velocity = direction.sqrMagnitude > 0.04f ? direction * speed : Vector3.zero;
+            velocity.y = verticalVelocity;
+            controller.Move(velocity * Time.deltaTime);
+        }
+
+        private void TryAttack()
+        {
+            if (target == null || Time.time < nextAttackTime) return;
+
+            Vector3 direction = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up);
+            if (direction.sqrMagnitude > 0.01f)
+            {
+                Quaternion facing = Quaternion.LookRotation(direction.normalized, Vector3.up);
+                transform.rotation = Quaternion.Slerp(transform.rotation, facing, rotationSpeed * Time.deltaTime);
+            }
+
+            HealthComponent playerHealth = target.GetComponent<HealthComponent>();
+            if (playerHealth == null) playerHealth = target.GetComponentInParent<HealthComponent>();
+            if (playerHealth != null)
+                playerHealth.ApplyDamage(attackDamage);
+
+            nextAttackTime = Time.time + attackCooldown;
+        }
+
+        private void ChoosePatrolPoint()
+        {
+            Vector2 offset = Random.insideUnitCircle * patrolRadius;
+            patrolPoint = homePosition + new Vector3(offset.x, 0f, offset.y);
+        }
+
+        private void HandleDeath()
+        {
+            state = EnemyState.Dead;
+            controller.enabled = false;
+            foreach (Collider item in GetComponentsInChildren<Collider>())
+                item.enabled = false;
+            Destroy(gameObject, 2f);
+        }
+
+        private static float FlatDistance(Vector3 a, Vector3 b)
+        {
+            a.y = 0f;
+            b.y = 0f;
+            return Vector3.Distance(a, b);
+        }
+    }
+}
