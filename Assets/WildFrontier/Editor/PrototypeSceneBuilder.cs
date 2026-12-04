@@ -578,9 +578,9 @@ namespace WildFrontier.EditorTools
             CreateGuard("West Tower Guard", new Vector3(-16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), 35f, false, 0f);
             CreateGuard("East Tower Guard", new Vector3(16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), -35f, false, 0f);
 
-            CreateCivilian("Fortress Merchant", new Vector3(2f, 0f, 34f), new Color(0.52f, 0.30f, 0.14f), 210f);
-            CreateCivilian("Fortress Resident A", new Vector3(-5f, 0f, 34f), new Color(0.36f, 0.43f, 0.24f), 20f);
-            CreateCivilian("Fortress Resident B", new Vector3(10f, 0f, 39f), new Color(0.46f, 0.24f, 0.28f), 140f);
+            CreateCivilian("Fortress Merchant", new Vector3(2f, 0f, 34f), new Color(0.52f, 0.30f, 0.14f), 210f, 0.25f, 0.08f, WildFrontier.World.FortressNPCWander.NPCActivity.Merchant);
+            CreateCivilian("Fortress Resident A", new Vector3(-5f, 0f, 34f), new Color(0.36f, 0.43f, 0.24f), 20f, 2.8f, 0.36f);
+            CreateCivilian("Fortress Resident B", new Vector3(10f, 0f, 39f), new Color(0.46f, 0.24f, 0.28f), 140f, 3.2f, 0.32f);
 
             CreateAnimal("Horse Chestnut", new Vector3(11f, 0f, 34f), new Color(0.38f, 0.20f, 0.10f), 1.15f, false);
             CreateAnimal("Horse Grey", new Vector3(13.5f, 0f, 35f), new Color(0.48f, 0.50f, 0.52f), 1.08f, false);
@@ -626,12 +626,19 @@ namespace WildFrontier.EditorTools
             {
                 WildFrontier.World.FortressGuardPatrol guardPatrol =
                     guard.AddComponent<WildFrontier.World.FortressGuardPatrol>();
-                guardPatrol.Configure(patrolRadius, 0.65f);
+                guardPatrol.Configure(patrolRadius, 0.65f, true);
+            }
+            else
+            {
+                WildFrontier.World.FortressGuardPatrol watch =
+                    guard.AddComponent<WildFrontier.World.FortressGuardPatrol>();
+                watch.Configure(0.1f, 0.1f, false);
             }
         }
 
         private static void CreateCivilian(string name, Vector3 position, Color clothing,
-            float yaw, float wanderRadius = 1.25f, float moveSpeed = 0.55f)
+            float yaw, float wanderRadius = 1.25f, float moveSpeed = 0.55f,
+            WildFrontier.World.FortressNPCWander.NPCActivity activity = WildFrontier.World.FortressNPCWander.NPCActivity.Resident)
         {
             GameObject npc = new GameObject(name);
             npc.transform.position = position;
@@ -642,7 +649,7 @@ namespace WildFrontier.EditorTools
 
             WildFrontier.World.FortressNPCWander wander =
                 npc.AddComponent<WildFrontier.World.FortressNPCWander>();
-            wander.Configure(wanderRadius, moveSpeed);
+            wander.Configure(wanderRadius, moveSpeed, activity);
         }
 
         private static void CreateAnimal(string name, Vector3 position, Color coat, float scale, bool woolly)
