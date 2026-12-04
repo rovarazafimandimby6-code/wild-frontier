@@ -18,6 +18,7 @@ namespace WildFrontier.Animation
         private Quaternion rightArmRest;
         private Quaternion leftLegRest;
         private Quaternion rightLegRest;
+        private Vector3 lastPosition;
         private float phase;
 
         public void Initialize(Transform leftArmPivot, Transform rightArmPivot,
@@ -33,12 +34,14 @@ namespace WildFrontier.Animation
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            lastPosition = transform.position;
         }
 
         private void Start()
         {
             if (controller == null) controller = GetComponent<CharacterController>();
             CacheRestPose();
+            lastPosition = transform.position;
         }
 
         private void CacheRestPose()
@@ -51,10 +54,21 @@ namespace WildFrontier.Animation
 
         private void LateUpdate()
         {
-            if (controller == null || leftArm == null || rightArm == null ||
-                leftLeg == null || rightLeg == null) return;
+            if (leftArm == null || rightArm == null || leftLeg == null || rightLeg == null)
+                return;
 
-            Vector3 velocity = controller.velocity;
+            Vector3 velocity;
+            if (controller != null)
+            {
+                velocity = controller.velocity;
+            }
+            else
+            {
+                float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
+                velocity = (transform.position - lastPosition) / deltaTime;
+            }
+            lastPosition = transform.position;
+
             velocity.y = 0f;
             float speed = velocity.magnitude;
             float movement = Mathf.Clamp01(speed / 4.8f);
