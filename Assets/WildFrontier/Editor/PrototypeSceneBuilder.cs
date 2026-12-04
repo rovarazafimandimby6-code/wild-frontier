@@ -334,26 +334,26 @@ namespace WildFrontier.EditorTools
 
             // Compact laterite paths link the starting area, market, Rova and lake.
             CreateRoadSegment("Laterite Road - Spawn to Market", new Vector3(0f, 0.035f, -2f),
-                new Vector3(0f, 0.035f, -14f), 4.2f, laterite);
-            CreateRoadSegment("Laterite Road - Market to Village", new Vector3(0f, 0.035f, -18f),
-                new Vector3(3f, 0.035f, -37f), 3.4f, laterite);
-            CreateRoadSegment("Laterite Road - Rova Branch", new Vector3(-2f, 0.04f, -17f),
+                new Vector3(0f, 0.035f, -12f), 4.2f, laterite);
+            CreateRoadSegment("Laterite Road - Market to Village", new Vector3(10f, 0.035f, -21f),
+                new Vector3(13f, 0.035f, -37f), 3.4f, laterite);
+            CreateRoadSegment("Laterite Road - Rova Branch", new Vector3(-11f, 0.04f, -20f),
                 new Vector3(-25f, 0.04f, -27f), 3.2f, compactEarth);
-            CreateRoadSegment("Laterite Road - Lake Branch", new Vector3(3f, 0.04f, -17f),
+            CreateRoadSegment("Laterite Road - Lake Branch", new Vector3(11f, 0.04f, -20f),
                 new Vector3(25f, 0.04f, -27f), 3.2f, compactEarth);
             CreateRoadSegment("Lake Shore Path", new Vector3(16f, 0.045f, -39f),
                 new Vector3(39f, 0.045f, -38f), 2.4f, compactEarth);
 
             // Stone stairway climbs the Rova hill towards the palace terrace.
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 8; i++)
             {
                 float step = i + 1;
                 CreateBlock("Rova Approach Step " + (i + 1),
                     new Vector3(-29f, 0.12f + step * 0.48f, -17.5f - step * 0.82f),
                     new Vector3(4.2f, 0.24f + step * 0.08f, 1.05f), stone);
             }
-            CreateRoadSegment("Rova Upper Walkway", new Vector3(-29f, 3.85f, -23.2f),
-                new Vector3(-29f, 3.85f, -25.2f), 3.2f, stone);
+            CreateRoadSegment("Rova Upper Walkway", new Vector3(-29f, 4.55f, -23.2f),
+                new Vector3(-29f, 4.55f, -25.2f), 3.2f, stone);
 
             // A shallow stream and a simple timber crossing add a recognizable rural route.
             CreateBodyPart("Highland Stream", PrimitiveType.Cube, transformForWorld(),
