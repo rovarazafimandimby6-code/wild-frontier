@@ -15,7 +15,7 @@ namespace WildFrontier.World
         private Vector3[] waypoints;
         private int waypointIndex;
         private float pauseRemaining;
-        private float watchDirection = 1f;
+        private float watchBaseYaw;
 
         public void Configure(float radius, float speed, bool patrol = true)
         {
@@ -27,6 +27,7 @@ namespace WildFrontier.World
         private void Start()
         {
             homePosition = transform.position;
+            watchBaseYaw = transform.eulerAngles.y;
             waypoints = new[]
             {
                 homePosition + new Vector3(-patrolRadius, 0f, -patrolRadius),
@@ -72,7 +73,7 @@ namespace WildFrontier.World
         private void ScanFromPost()
         {
             float sweep = Mathf.Sin(Time.time * 0.55f) * 28f;
-            Quaternion desired = Quaternion.Euler(0f, transform.eulerAngles.y + watchDirection * sweep * Time.deltaTime, 0f);
+            Quaternion desired = Quaternion.Euler(0f, watchBaseYaw + sweep, 0f);
             transform.rotation = Quaternion.Slerp(transform.rotation, desired, turnSpeed * Time.deltaTime);
         }
     }
