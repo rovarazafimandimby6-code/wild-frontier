@@ -105,7 +105,7 @@ namespace WildFrontier.EditorTools
             CharacterController controller = enemy.AddComponent<CharacterController>();
             controller.height = 2f;
             controller.radius = 0.42f;
-            controller.center = new Vector3(0f, 1f, 0f);
+            controller.center = Vector3.zero;
 
             enemy.AddComponent<WildFrontier.Combat.HealthComponent>();
             BasicEnemyAI ai = enemy.AddComponent<BasicEnemyAI>();
