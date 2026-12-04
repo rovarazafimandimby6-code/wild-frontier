@@ -1,0 +1,65 @@
+using UnityEngine;
+
+namespace WildFrontier.World
+{
+    public sealed class FortressNPCWander : MonoBehaviour
+    {
+        [SerializeField, Min(0f)] private float wanderRadius = 1.5f;
+        [SerializeField, Min(0f)] private float moveSpeed = 0.6f;
+        [SerializeField, Min(0.2f)] private float pauseMin = 1.5f;
+        [SerializeField, Min(0.2f)] private float pauseMax = 4f;
+        [SerializeField, Min(0.1f)] private float turnSpeed = 4f;
+
+        private Vector3 homePosition;
+        private Vector3 destination;
+        private float pauseRemaining;
+        private bool moving;
+
+        public void Configure(float radius, float speed)
+        {
+            wanderRadius = Mathf.Max(0f, radius);
+            moveSpeed = Mathf.Max(0f, speed);
+        }
+
+        private void Start()
+        {
+            homePosition = transform.position;
+            ChooseNextDestination();
+        }
+
+        private void Update()
+        {
+            if (!moving)
+            {
+                pauseRemaining -= Time.deltaTime;
+                if (pauseRemaining <= 0f)
+                    ChooseNextDestination();
+                return;
+            }
+
+            Vector3 flatDestination = new Vector3(destination.x, transform.position.y, destination.z);
+            Vector3 direction = flatDestination - transform.position;
+            if (direction.magnitude <= 0.12f)
+            {
+                moving = false;
+                pauseRemaining = Random.Range(pauseMin, pauseMax);
+                return;
+            }
+
+            direction.Normalize();
+            Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
+                turnSpeed * Time.deltaTime);
+            transform.position += direction * (moveSpeed * Time.deltaTime);
+        }
+
+        private void ChooseNextDestination()
+        {
+            Vector2 offset = Random.insideUnitCircle * wanderRadius;
+            destination = homePosition + new Vector3(offset.x, 0f, offset.y);
+            moving = moveSpeed > 0.01f && wanderRadius > 0.05f;
+            if (!moving)
+                pauseRemaining = Random.Range(pauseMin, pauseMax);
+        }
+    }
+}
