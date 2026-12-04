@@ -100,6 +100,7 @@ namespace WildFrontier.EditorTools
             player.AddComponent<ThirdPersonPlayerMotor>();
             player.AddComponent<WildFrontier.Combat.HealthComponent>();
             player.AddComponent<WildFrontier.Combat.PlayerCombatController>();
+            player.AddComponent<WildFrontier.Combat.PlayerRespawnController>();
             return player;
         }
 
