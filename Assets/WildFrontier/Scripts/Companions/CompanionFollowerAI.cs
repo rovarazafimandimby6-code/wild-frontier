@@ -7,7 +7,10 @@ namespace WildFrontier.Companions
     [RequireComponent(typeof(CharacterController))]
     public sealed class CompanionFollowerAI : MonoBehaviour
     {
+        public enum CompanionRole { Guardian, Assault, Scout }
+
         [SerializeField] private Transform player;
+        [SerializeField] private CompanionRole role = CompanionRole.Assault;
         [SerializeField, Range(0, 2)] private int formationSlot;
         [SerializeField, Min(0f)] private float followSpeed = 3.1f;
         [SerializeField, Min(0f)] private float followDistance = 2.2f;
@@ -29,10 +32,41 @@ namespace WildFrontier.Companions
             controller = GetComponent<CharacterController>();
         }
 
-        public void Configure(Transform playerTransform, int slot)
+        public void Configure(Transform playerTransform, int slot, CompanionRole assignedRole)
         {
             player = playerTransform;
             formationSlot = Mathf.Clamp(slot, 0, 2);
+            role = assignedRole;
+
+            switch (role)
+            {
+                case CompanionRole.Guardian:
+                    followSpeed = 2.9f;
+                    followDistance = 1.8f;
+                    assistRange = 7.5f;
+                    attackRange = 1.7f;
+                    attackDamage = 9f;
+                    attackCooldown = 1.45f;
+                    break;
+
+                case CompanionRole.Assault:
+                    followSpeed = 3.5f;
+                    followDistance = 2.2f;
+                    assistRange = 11f;
+                    attackRange = 1.8f;
+                    attackDamage = 14f;
+                    attackCooldown = 1.35f;
+                    break;
+
+                case CompanionRole.Scout:
+                    followSpeed = 3.8f;
+                    followDistance = 2.6f;
+                    assistRange = 15f;
+                    attackRange = 1.5f;
+                    attackDamage = 7f;
+                    attackCooldown = 1.7f;
+                    break;
+            }
         }
 
         private void Update()
@@ -71,12 +105,13 @@ namespace WildFrontier.Companions
 
         private void FollowPlayer()
         {
-            Vector3 slotOffset = formationSlot switch
-            {
-                0 => new Vector3(-1.5f, 0f, -1.8f),
-                1 => new Vector3(1.5f, 0f, -1.8f),
-                _ => new Vector3(0f, 0f, -3.1f)
-            };
+            Vector3 slotOffset;
+            if (role == CompanionRole.Scout)
+                slotOffset = new Vector3(0f, 0f, 2.2f);
+            else if (role == CompanionRole.Guardian)
+                slotOffset = new Vector3(-1.7f, 0f, -1.5f);
+            else
+                slotOffset = new Vector3(1.7f, 0f, -1.5f);
 
             Vector3 destination = player.position + player.right * slotOffset.x +
                                   player.forward * slotOffset.z;
@@ -98,7 +133,8 @@ namespace WildFrontier.Companions
 
             if (distance > attackRange)
             {
-                Move(toEnemy.normalized, followSpeed * 1.15f);
+                float combatSpeed = role == CompanionRole.Scout ? followSpeed * 1.05f : followSpeed * 1.15f;
+                Move(toEnemy.normalized, combatSpeed);
                 return;
             }
 
