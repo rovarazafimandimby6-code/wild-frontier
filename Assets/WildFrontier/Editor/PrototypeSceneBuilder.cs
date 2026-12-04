@@ -126,7 +126,7 @@ namespace WildFrontier.EditorTools
             scaler.matchWidthOrHeight = 0.5f;
 
             GameObject joystick = CreateImage("Movement Joystick", canvasObject.transform,
-                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0.14f, 0.17f),
+                new Vector2(0.14f, 0.17f), new Vector2(0.14f, 0.17f), Vector2.zero,
                 new Vector2(190f, 190f), new Color(0.08f, 0.1f, 0.12f, 0.45f));
             FloatingJoystick floatingJoystick = joystick.AddComponent<FloatingJoystick>();
 
@@ -149,7 +149,7 @@ namespace WildFrontier.EditorTools
             SetObjectReference(adapter, "cameraRig", camera.GetComponent<ThirdPersonCameraRig>());
 
             GameObject sprint = CreateImage("Sprint Button", canvasObject.transform,
-                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-0.13f, 0.18f),
+                new Vector2(0.87f, 0.18f), new Vector2(0.87f, 0.18f), Vector2.zero,
                 new Vector2(150f, 110f), new Color(0.12f, 0.42f, 0.24f, 0.78f));
             sprint.AddComponent<SprintHoldButton>();
             SetObjectReference(sprint.GetComponent<SprintHoldButton>(), "inputAdapter", adapter);
