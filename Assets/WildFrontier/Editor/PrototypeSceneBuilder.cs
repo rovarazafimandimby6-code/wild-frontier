@@ -67,10 +67,14 @@ namespace WildFrontier.EditorTools
 
         private static GameObject CreatePlayer()
         {
-            GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            player.name = "Player";
-            player.transform.position = new Vector3(0f, 1f, 0f);
-            Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
+            GameObject player = new GameObject("Player");
+            player.transform.position = Vector3.zero;
+
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            visual.name = "Player Visual";
+            visual.transform.SetParent(player.transform, false);
+            visual.transform.localPosition = Vector3.up;
+            Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
 
             CharacterController controller = player.AddComponent<CharacterController>();
             controller.height = 2f;
