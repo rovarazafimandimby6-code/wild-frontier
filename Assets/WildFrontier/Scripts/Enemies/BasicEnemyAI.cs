@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using WildFrontier.Combat;
 
@@ -7,6 +8,7 @@ namespace WildFrontier.Enemies
     [RequireComponent(typeof(HealthComponent))]
     public sealed class BasicEnemyAI : MonoBehaviour
     {
+        private static readonly List<BasicEnemyAI> ActiveEnemies = new List<BasicEnemyAI>(16);
         public enum CombatStyle { Agile, Balanced, Heavy }
         private enum EnemyState { Patrol, Chase, Return, Dead }
 
@@ -65,9 +67,47 @@ namespace WildFrontier.Enemies
             health.Died += HandleDeath;
         }
 
+        private void OnEnable()
+        {
+            if (!ActiveEnemies.Contains(this))
+                ActiveEnemies.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            ActiveEnemies.Remove(this);
+        }
+
         private void OnDestroy()
         {
+            ActiveEnemies.Remove(this);
             if (health != null) health.Died -= HandleDeath;
+        }
+
+        public static BasicEnemyAI FindNearestAlive(Vector3 position, float maxDistance)
+        {
+            float bestDistanceSquared = maxDistance * maxDistance;
+            BasicEnemyAI nearest = null;
+
+            for (int i = ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                BasicEnemyAI enemy = ActiveEnemies[i];
+                if (enemy == null || !enemy.isActiveAndEnabled ||
+                    enemy.health == null || !enemy.health.IsAlive)
+                {
+                    ActiveEnemies.RemoveAt(i);
+                    continue;
+                }
+
+                float distanceSquared = (enemy.transform.position - position).sqrMagnitude;
+                if (distanceSquared < bestDistanceSquared)
+                {
+                    bestDistanceSquared = distanceSquared;
+                    nearest = enemy;
+                }
+            }
+
+            return nearest;
         }
 
         public void Configure(float newDetectionRange, float newPatrolSpeed, float newChaseSpeed,
