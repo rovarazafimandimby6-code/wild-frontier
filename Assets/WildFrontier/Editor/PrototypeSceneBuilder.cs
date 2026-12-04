@@ -124,18 +124,12 @@ namespace WildFrontier.EditorTools
 
             WildFrontier.Combat.HealthComponent health =
                 enemy.AddComponent<WildFrontier.Combat.HealthComponent>();
-            SetFloat(health, "maxHealth", maxHealth);
+            health.SetMaxHealth(maxHealth);
 
             BasicEnemyAI ai = enemy.AddComponent<BasicEnemyAI>();
             SetObjectReference(ai, "target", player);
-            SetFloat(ai, "detectionRange", detectionRange);
-            SetFloat(ai, "patrolSpeed", patrolSpeed);
-            SetFloat(ai, "chaseSpeed", chaseSpeed);
-            SetFloat(ai, "attackDamage", attackDamage);
-            SetFloat(ai, "attackCooldown", attackCooldown);
-            SetFloat(ai, "attackRange", attackRange);
-            SetFloat(ai, "patrolRadius", patrolRadius);
-            SetFloat(ai, "fieldOfView", fieldOfView);
+            ai.Configure(detectionRange, patrolSpeed, chaseSpeed, attackDamage,
+                attackCooldown, attackRange, patrolRadius, fieldOfView);
         }
 
         private static Material CreateEnemyMaterial(Color color)
