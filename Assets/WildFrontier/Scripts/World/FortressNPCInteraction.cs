@@ -31,8 +31,8 @@ namespace WildFrontier.World
                         + "Restez sur les chemins autorises et signalez toute menace a la garde.";
                 case NPCDialogueType.Merchant:
                     return "Bienvenue au comptoir.\n"
-                        + "Je garde des provisions et du materiel pour les voyageurs. "
-                        + "Le commerce et les achats seront disponibles dans une prochaine etape.";
+                        + "Je m’occupe du ravitaillement du fort. Je peux vous renseigner "
+                        + "sur les provisions et les routes a suivre.";
                 default:
                     return "Salama ! Le fort et les villages voisins vivent grace aux voyageurs.\n"
                         + "Prenez le temps de decouvrir les chemins, les maisons et les environs.";
