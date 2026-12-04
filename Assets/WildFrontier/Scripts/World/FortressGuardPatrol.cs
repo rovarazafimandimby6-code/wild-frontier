@@ -2,26 +2,26 @@ using UnityEngine;
 
 namespace WildFrontier.World
 {
-    /// <summary>
-    /// Lightweight patrol movement for fortress guards. Uses four local waypoints
-    /// and transform movement so it stays inexpensive on low-end mobile devices.
-    /// </summary>
+    /// <summary>Low-cost guard patrol and stationary watch behaviour.</summary>
     public sealed class FortressGuardPatrol : MonoBehaviour
     {
         [SerializeField, Min(0.1f)] private float patrolRadius = 1.5f;
         [SerializeField, Min(0.1f)] private float moveSpeed = 0.65f;
         [SerializeField, Min(0.1f)] private float turnSpeed = 4f;
-        [SerializeField, Min(0f)] private float pauseAtWaypoint = 1.2f;
+        [SerializeField, Min(0f)] private float pauseAtWaypoint = 1.8f;
+        [SerializeField] private bool patrolEnabled = true;
 
         private Vector3 homePosition;
         private Vector3[] waypoints;
         private int waypointIndex;
         private float pauseRemaining;
+        private float watchDirection = 1f;
 
-        public void Configure(float radius, float speed)
+        public void Configure(float radius, float speed, bool patrol = true)
         {
             patrolRadius = Mathf.Max(0.1f, radius);
             moveSpeed = Mathf.Max(0.1f, speed);
+            patrolEnabled = patrol;
         }
 
         private void Start()
@@ -35,24 +35,26 @@ namespace WildFrontier.World
                 homePosition + new Vector3(-patrolRadius, 0f, patrolRadius)
             };
             waypointIndex = 0;
-            pauseRemaining = Random.Range(0.2f, pauseAtWaypoint);
+            pauseRemaining = Random.Range(0.4f, pauseAtWaypoint);
         }
 
         private void Update()
         {
-            if (waypoints == null || waypoints.Length == 0)
+            if (!patrolEnabled)
+            {
+                ScanFromPost();
                 return;
+            }
 
+            if (waypoints == null || waypoints.Length == 0) return;
             if (pauseRemaining > 0f)
             {
                 pauseRemaining -= Time.deltaTime;
                 return;
             }
 
-            Vector3 destination = waypoints[waypointIndex];
-            Vector3 direction = destination - transform.position;
+            Vector3 direction = waypoints[waypointIndex] - transform.position;
             direction.y = 0f;
-
             if (direction.sqrMagnitude <= 0.04f)
             {
                 waypointIndex = (waypointIndex + 1) % waypoints.Length;
@@ -62,14 +64,16 @@ namespace WildFrontier.World
 
             direction.Normalize();
             Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
+            transform.position = Vector3.MoveTowards(transform.position,
+                waypoints[waypointIndex], moveSpeed * Time.deltaTime);
+        }
 
-            Vector3 step = direction * (moveSpeed * Time.deltaTime);
-            if (step.sqrMagnitude > direction.sqrMagnitude)
-                step = direction * direction.magnitude;
-
-            transform.position += step;
+        private void ScanFromPost()
+        {
+            float sweep = Mathf.Sin(Time.time * 0.55f) * 28f;
+            Quaternion desired = Quaternion.Euler(0f, transform.eulerAngles.y + watchDirection * sweep * Time.deltaTime, 0f);
+            transform.rotation = Quaternion.Slerp(transform.rotation, desired, turnSpeed * Time.deltaTime);
         }
     }
 }
