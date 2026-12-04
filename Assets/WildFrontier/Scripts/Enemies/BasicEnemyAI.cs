@@ -110,6 +110,33 @@ namespace WildFrontier.Enemies
             return nearest;
         }
 
+        public static BasicEnemyAI FindNearestThreat(Vector3 protectedPosition, float threatRadius)
+        {
+            float radiusSquared = threatRadius * threatRadius;
+            float bestDistanceSquared = float.MaxValue;
+            BasicEnemyAI nearestThreat = null;
+
+            for (int i = ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                BasicEnemyAI enemy = ActiveEnemies[i];
+                if (enemy == null || !enemy.isActiveAndEnabled ||
+                    enemy.health == null || !enemy.health.IsAlive)
+                {
+                    ActiveEnemies.RemoveAt(i);
+                    continue;
+                }
+
+                float distanceSquared = (enemy.transform.position - protectedPosition).sqrMagnitude;
+                if (distanceSquared <= radiusSquared && distanceSquared < bestDistanceSquared)
+                {
+                    bestDistanceSquared = distanceSquared;
+                    nearestThreat = enemy;
+                }
+            }
+
+            return nearestThreat;
+        }
+
         public void Configure(float newDetectionRange, float newPatrolSpeed, float newChaseSpeed,
             float newAttackDamage, float newAttackCooldown, float newAttackRange,
             float newPatrolRadius, float newFieldOfView, CombatStyle newCombatStyle, float newAttackWindup)
