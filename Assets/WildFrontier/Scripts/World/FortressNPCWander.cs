@@ -4,6 +4,9 @@ namespace WildFrontier.World
 {
     public sealed class FortressNPCWander : MonoBehaviour
     {
+        public enum NPCActivity { Resident, Merchant, Livestock }
+
+        [SerializeField] private NPCActivity activity = NPCActivity.Resident;
         [SerializeField, Min(0f)] private float wanderRadius = 1.5f;
         [SerializeField, Min(0f)] private float moveSpeed = 0.6f;
         [SerializeField, Min(0.2f)] private float pauseMin = 1.5f;
@@ -15,10 +18,27 @@ namespace WildFrontier.World
         private float pauseRemaining;
         private bool moving;
 
-        public void Configure(float radius, float speed)
+        public void Configure(float radius, float speed, NPCActivity role = NPCActivity.Resident)
         {
+            activity = role;
             wanderRadius = Mathf.Max(0f, radius);
             moveSpeed = Mathf.Max(0f, speed);
+
+            switch (activity)
+            {
+                case NPCActivity.Merchant:
+                    pauseMin = 5f;
+                    pauseMax = 10f;
+                    break;
+                case NPCActivity.Livestock:
+                    pauseMin = 2f;
+                    pauseMax = 5f;
+                    break;
+                default:
+                    pauseMin = 2.5f;
+                    pauseMax = 6f;
+                    break;
+            }
         }
 
         private void Start()
@@ -32,8 +52,7 @@ namespace WildFrontier.World
             if (!moving)
             {
                 pauseRemaining -= Time.deltaTime;
-                if (pauseRemaining <= 0f)
-                    ChooseNextDestination();
+                if (pauseRemaining <= 0f) ChooseNextDestination();
                 return;
             }
 
@@ -48,10 +67,8 @@ namespace WildFrontier.World
 
             direction.Normalize();
             Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
-                turnSpeed * Time.deltaTime);
-            transform.position = Vector3.MoveTowards(transform.position, flatDestination,
-                moveSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
+            transform.position = Vector3.MoveTowards(transform.position, flatDestination, moveSpeed * Time.deltaTime);
         }
 
         private void ChooseNextDestination()
