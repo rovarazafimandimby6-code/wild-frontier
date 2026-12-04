@@ -8,6 +8,7 @@ namespace WildFrontier.Combat
     public sealed class PlayerRespawnController : MonoBehaviour
     {
         [SerializeField, Min(0f)] private float respawnDelay = 3f;
+        [SerializeField, Min(0f)] private float protectionDuration = 2f;
         [SerializeField] private ThirdPersonPlayerMotor playerMotor;
         [SerializeField] private PlayerCombatController combatController;
         [SerializeField] private CharacterController characterController;
@@ -64,12 +65,19 @@ namespace WildFrontier.Combat
 
             transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             health.ResetHealth();
+            health.SetInvulnerable(protectionDuration > 0f);
 
             if (characterController != null) characterController.enabled = true;
             if (combatController != null) combatController.enabled = true;
             if (playerMotor != null) playerMotor.enabled = true;
 
             isRespawning = false;
+
+            if (protectionDuration > 0f)
+            {
+                yield return new WaitForSeconds(protectionDuration);
+                health.SetInvulnerable(false);
+            }
         }
     }
 }
