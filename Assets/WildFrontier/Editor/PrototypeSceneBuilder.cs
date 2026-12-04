@@ -7,6 +7,7 @@ using UnityEngine.UI;
 using WildFrontier.CameraSystem;
 using WildFrontier.InputSystem;
 using WildFrontier.Player;
+using WildFrontier.Enemies;
 
 namespace WildFrontier.EditorTools
 {
@@ -23,6 +24,7 @@ namespace WildFrontier.EditorTools
 
             CreateWorld();
             GameObject player = CreatePlayer();
+            CreateEnemy(player.transform);
             Camera camera = CreateCamera(player.transform);
             CreateTouchUI(player, camera);
 
@@ -69,6 +71,7 @@ namespace WildFrontier.EditorTools
         {
             GameObject player = new GameObject("Player");
             player.transform.position = Vector3.zero;
+            player.tag = "Player";
 
             GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             visual.name = "Player Visual";
@@ -86,6 +89,34 @@ namespace WildFrontier.EditorTools
             player.AddComponent<ThirdPersonPlayerMotor>();
             player.AddComponent<WildFrontier.Combat.HealthComponent>();
             return player;
+        }
+
+        private static void CreateEnemy(Transform player)
+        {
+            GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            enemy.name = "Enemy - Raider";
+            enemy.transform.position = new Vector3(0f, 1f, 10f);
+            enemy.transform.localScale = new Vector3(0.9f, 1f, 0.9f);
+            enemy.GetComponent<Renderer>().sharedMaterial = CreateEnemyMaterial();
+
+            CapsuleCollider oldCollider = enemy.GetComponent<CapsuleCollider>();
+            Object.DestroyImmediate(oldCollider);
+
+            CharacterController controller = enemy.AddComponent<CharacterController>();
+            controller.height = 2f;
+            controller.radius = 0.42f;
+            controller.center = new Vector3(0f, 1f, 0f);
+
+            enemy.AddComponent<WildFrontier.Combat.HealthComponent>();
+            BasicEnemyAI ai = enemy.AddComponent<BasicEnemyAI>();
+            SetObjectReference(ai, "target", player);
+        }
+
+        private static Material CreateEnemyMaterial()
+        {
+            Material material = new Material(Shader.Find("Standard"));
+            material.color = new Color(0.55f, 0.12f, 0.1f);
+            return material;
         }
 
         private static Camera CreateCamera(Transform player)
