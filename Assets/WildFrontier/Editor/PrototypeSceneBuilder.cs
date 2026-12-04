@@ -24,6 +24,7 @@ namespace WildFrontier.EditorTools
 
             CreateWorld();
             GameObject player = CreatePlayer();
+            CreateCompanions(player.transform);
             CreateEnemy(player.transform, "Raider léger", new Vector3(0f, 0f, 10f),
                 0.82f, 0.86f, new Color(0.72f, 0.48f, 0.16f),
                 65f, 11f, 2.1f, 4.2f, 7f, 0.85f, 1.5f, 4.5f, 105f,
@@ -102,6 +103,41 @@ namespace WildFrontier.EditorTools
             player.AddComponent<WildFrontier.Combat.PlayerCombatController>();
             player.AddComponent<WildFrontier.Combat.PlayerRespawnController>();
             return player;
+        }
+
+        private static void CreateCompanions(Transform player)
+        {
+            CreateCompanion(player, "Compagnon 1", new Vector3(-2f, 1f, -2f),
+                new Color(0.12f, 0.48f, 0.58f), 0);
+            CreateCompanion(player, "Compagnon 2", new Vector3(2f, 1f, -2f),
+                new Color(0.18f, 0.38f, 0.68f), 1);
+            CreateCompanion(player, "Compagnon 3", new Vector3(0f, 1f, -4f),
+                new Color(0.22f, 0.55f, 0.42f), 2);
+        }
+
+        private static void CreateCompanion(Transform player, string companionName,
+            Vector3 position, Color color, int slot)
+        {
+            GameObject companion = new GameObject(companionName);
+            companion.transform.position = position;
+
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            visual.name = "Companion Visual";
+            visual.transform.SetParent(companion.transform, false);
+            visual.transform.localPosition = Vector3.up;
+            visual.GetComponent<Renderer>().sharedMaterial = CreateEnemyMaterial(color);
+            Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
+
+            CharacterController controller = companion.AddComponent<CharacterController>();
+            controller.height = 2f;
+            controller.radius = 0.36f;
+            controller.center = Vector3.up;
+            controller.slopeLimit = 45f;
+            controller.stepOffset = 0.3f;
+
+            WildFrontier.Companions.CompanionFollowerAI ai =
+                companion.AddComponent<WildFrontier.Companions.CompanionFollowerAI>();
+            ai.Configure(player, slot);
         }
 
         private static void CreateEnemy(Transform player, string enemyName, Vector3 position,
