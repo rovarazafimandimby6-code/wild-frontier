@@ -128,6 +128,7 @@ namespace WildFrontier.EditorTools
             player.AddComponent<WildFrontier.Combat.PlayerCombatController>();
             player.AddComponent<WildFrontier.Combat.PlayerRespawnController>();
             player.AddComponent<WildFrontier.Companions.SquadCommandController>();
+            player.AddComponent<WildFrontier.World.WorldInteractionController>();
             return player;
         }
 
@@ -610,6 +611,9 @@ namespace WildFrontier.EditorTools
         {
             GameObject guard = new GameObject(name);
             guard.transform.position = position;
+            WildFrontier.World.FortressNPCInteraction guardInteraction =
+                guard.AddComponent<WildFrontier.World.FortressNPCInteraction>();
+            guardInteraction.Configure(name, WildFrontier.World.NPCDialogueType.Guard);
             guard.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             CreateHumanoidVisual(guard.transform, 1.8f, 1f, uniform,
                 new Color(0.68f, 0.48f, 0.34f), new Color(0.58f, 0.48f, 0.24f), name);
@@ -643,6 +647,13 @@ namespace WildFrontier.EditorTools
         {
             GameObject npc = new GameObject(name);
             npc.transform.position = position;
+            WildFrontier.World.FortressNPCInteraction interaction =
+                npc.AddComponent<WildFrontier.World.FortressNPCInteraction>();
+            WildFrontier.World.NPCDialogueType dialogueType =
+                (name.Contains("Merchant") || name.Contains("Seller"))
+                    ? WildFrontier.World.NPCDialogueType.Merchant
+                    : WildFrontier.World.NPCDialogueType.Resident;
+            interaction.Configure(name, dialogueType);
             npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             Transform visual = CreateHumanoidVisual(npc.transform, 1.68f, 0.94f, clothing,
                 new Color(0.70f, 0.50f, 0.36f), new Color(0.30f, 0.24f, 0.18f), name);
