@@ -23,6 +23,7 @@ namespace WildFrontier.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             CreateWorld();
+            CreateFortressLife();
             GameObject player = CreatePlayer();
             CreateCompanions(player.transform);
             CreateEnemy(player.transform, "Raider léger", new Vector3(0f, 0f, 10f),
@@ -176,6 +177,183 @@ namespace WildFrontier.EditorTools
         }
 
 
+
+        private static void CreateFortressLife()
+        {
+            Material stone = CreateEnemyMaterial(new Color(0.34f, 0.36f, 0.37f));
+            Material darkWood = CreateEnemyMaterial(new Color(0.22f, 0.13f, 0.075f));
+            Material wood = CreateEnemyMaterial(new Color(0.42f, 0.27f, 0.13f));
+            Material roof = CreateEnemyMaterial(new Color(0.30f, 0.16f, 0.12f));
+            Material grass = CreateEnemyMaterial(new Color(0.24f, 0.38f, 0.18f));
+
+            // First compact stone fortress beyond the starting approach.
+            CreateBlock("Fortress Front Wall Left", new Vector3(-10f, 2f, 24f), new Vector3(16f, 4f, 1.5f));
+            CreateBlock("Fortress Front Wall Right", new Vector3(10f, 2f, 24f), new Vector3(16f, 4f, 1.5f));
+            CreateBlock("Fortress Rear Wall", new Vector3(0f, 2f, 52f), new Vector3(36f, 4f, 1.5f));
+            CreateBlock("Fortress Left Wall", new Vector3(-18f, 2f, 38f), new Vector3(1.5f, 4f, 28f));
+            CreateBlock("Fortress Right Wall", new Vector3(18f, 2f, 38f), new Vector3(1.5f, 4f, 28f));
+
+            CreateBlock("Gate Left Pillar", new Vector3(-3.5f, 2.5f, 24f), new Vector3(1.3f, 5f, 2f));
+            CreateBlock("Gate Right Pillar", new Vector3(3.5f, 2.5f, 24f), new Vector3(1.3f, 5f, 2f));
+            CreateBlock("Gate Lintel", new Vector3(0f, 4.8f, 24f), new Vector3(8.3f, 0.8f, 2f));
+
+            CreateWatchTower("Northwest Watchtower", new Vector3(-16f, 0f, 26f), stone, darkWood);
+            CreateWatchTower("Northeast Watchtower", new Vector3(16f, 0f, 26f), stone, darkWood);
+            CreateWatchTower("Southwest Watchtower", new Vector3(-16f, 0f, 50f), stone, darkWood);
+            CreateWatchTower("Southeast Watchtower", new Vector3(16f, 0f, 50f), stone, darkWood);
+
+            CreateBlock("Barracks", new Vector3(-8f, 1.5f, 39f), new Vector3(8f, 3f, 6f));
+            CreateBlock("Barracks Roof", new Vector3(-8f, 3.5f, 39f), new Vector3(8.8f, 1f, 6.8f));
+            CreateBlock("Storehouse", new Vector3(8f, 1.2f, 43f), new Vector3(6f, 2.4f, 5f));
+            CreateBlock("Storehouse Roof", new Vector3(8f, 2.8f, 43f), new Vector3(6.8f, 0.8f, 5.8f));
+
+            CreateBlock("Training Yard Fence North", new Vector3(0f, 0.7f, 47f), new Vector3(7f, 1.4f, 0.25f));
+            CreateBlock("Training Yard Fence West", new Vector3(-3.4f, 0.7f, 44f), new Vector3(0.25f, 1.4f, 6f));
+            CreateBlock("Training Yard Fence East", new Vector3(3.4f, 0.7f, 44f), new Vector3(0.25f, 1.4f, 6f));
+
+            CreateBlock("Supply Crate A", new Vector3(5f, 0.55f, 32f), new Vector3(1.1f, 1.1f, 1.1f));
+            CreateBlock("Supply Crate B", new Vector3(6.2f, 0.45f, 32.2f), new Vector3(0.9f, 0.9f, 0.9f));
+            CreateBlock("Water Trough", new Vector3(11f, 0.35f, 35f), new Vector3(2.2f, 0.7f, 0.8f));
+            CreateBlock("Market Stall Counter", new Vector3(2f, 0.65f, 36f), new Vector3(3.2f, 1.3f, 1f));
+            CreateBlock("Market Stall Canopy", new Vector3(2f, 2f, 36f), new Vector3(3.8f, 0.25f, 1.8f));
+
+            CreateGuard("Gate Guard Left", new Vector3(-4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 0f);
+            CreateGuard("Gate Guard Right", new Vector3(4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 180f);
+            CreateGuard("Courtyard Guard", new Vector3(0f, 0f, 41f), new Color(0.22f, 0.32f, 0.40f), 90f);
+            CreateGuard("West Tower Guard", new Vector3(-16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), 35f);
+            CreateGuard("East Tower Guard", new Vector3(16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), -35f);
+
+            CreateCivilian("Fortress Merchant", new Vector3(2f, 0f, 34f), new Color(0.52f, 0.30f, 0.14f), 210f);
+            CreateCivilian("Fortress Resident A", new Vector3(-5f, 0f, 34f), new Color(0.36f, 0.43f, 0.24f), 20f);
+            CreateCivilian("Fortress Resident B", new Vector3(10f, 0f, 39f), new Color(0.46f, 0.24f, 0.28f), 140f);
+
+            CreateAnimal("Horse Chestnut", new Vector3(11f, 0f, 34f), new Color(0.38f, 0.20f, 0.10f), 1.15f, false);
+            CreateAnimal("Horse Grey", new Vector3(13.5f, 0f, 35f), new Color(0.48f, 0.50f, 0.52f), 1.08f, false);
+            CreateAnimal("Sheep A", new Vector3(-11f, 0f, 43f), new Color(0.82f, 0.80f, 0.72f), 0.62f, true);
+            CreateAnimal("Sheep B", new Vector3(-12.5f, 0f, 45f), new Color(0.72f, 0.70f, 0.64f), 0.58f, true);
+
+            CreateTorch("Gate Torch Left", new Vector3(-5.2f, 0f, 24.5f), darkWood);
+            CreateTorch("Gate Torch Right", new Vector3(5.2f, 0f, 24.5f), darkWood);
+            CreateTree("Courtyard Tree", new Vector3(13f, 0f, 47f), grass);
+            CreateBarrel("Barrel A", new Vector3(7f, 0f, 33f), wood);
+            CreateBarrel("Barrel B", new Vector3(8f, 0f, 33.8f), wood);
+        }
+
+        private static void CreateWatchTower(string name, Vector3 position, Material stone, Material wood)
+        {
+            CreateBlock(name + " Base", position + new Vector3(0f, 1.5f, 0f), new Vector3(4f, 3f, 4f));
+            CreateBlock(name + " Platform", position + new Vector3(0f, 4f, 0f), new Vector3(5f, 0.5f, 5f));
+            CreateBlock(name + " Roof", position + new Vector3(0f, 6.5f, 0f), new Vector3(5.5f, 0.6f, 5.5f));
+            CreateBlock(name + " Post A", position + new Vector3(-2f, 5.2f, -2f), new Vector3(0.25f, 2f, 0.25f));
+            CreateBlock(name + " Post B", position + new Vector3(2f, 5.2f, -2f), new Vector3(0.25f, 2f, 0.25f));
+            CreateBlock(name + " Post C", position + new Vector3(-2f, 5.2f, 2f), new Vector3(0.25f, 2f, 0.25f));
+            CreateBlock(name + " Post D", position + new Vector3(2f, 5.2f, 2f), new Vector3(0.25f, 2f, 0.25f));
+        }
+
+        private static void CreateGuard(string name, Vector3 position, Color uniform, float yaw)
+        {
+            GameObject guard = new GameObject(name);
+            guard.transform.position = position;
+            guard.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            CreateHumanoidVisual(guard.transform, 1.8f, 1f, uniform,
+                new Color(0.68f, 0.48f, 0.34f), new Color(0.58f, 0.48f, 0.24f), name);
+            CreateBodyPart("Guard Spear Shaft", PrimitiveType.Cylinder, guard.transform,
+                new Vector3(0.55f, 1.05f, 0f), new Vector3(0.035f, 0.95f, 0.035f),
+                CreateEnemyMaterial(new Color(0.24f, 0.15f, 0.08f)));
+            CreateBodyPart("Guard Spear Tip", PrimitiveType.Cone, guard.transform,
+                new Vector3(0.55f, 2.02f, 0f), new Vector3(0.09f, 0.22f, 0.09f),
+                CreateEnemyMaterial(new Color(0.62f, 0.64f, 0.66f)));
+            CreateBodyPart("Guard Shield", PrimitiveType.Cube, guard.transform,
+                new Vector3(-0.48f, 0.95f, 0.1f), new Vector3(0.48f, 0.72f, 0.12f),
+                CreateEnemyMaterial(new Color(0.38f, 0.22f, 0.12f)));
+        }
+
+        private static void CreateCivilian(string name, Vector3 position, Color clothing, float yaw)
+        {
+            GameObject npc = new GameObject(name);
+            npc.transform.position = position;
+            npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            CreateHumanoidVisual(npc.transform, 1.68f, 0.94f, clothing,
+                new Color(0.70f, 0.50f, 0.36f), new Color(0.30f, 0.24f, 0.18f), name);
+        }
+
+        private static void CreateAnimal(string name, Vector3 position, Color coat, float scale, bool woolly)
+        {
+            GameObject animal = new GameObject(name);
+            animal.transform.position = position;
+            Material coatMaterial = CreateEnemyMaterial(coat);
+            Material darkMaterial = CreateEnemyMaterial(new Color(0.20f, 0.17f, 0.14f));
+            Material skinMaterial = CreateEnemyMaterial(new Color(0.52f, 0.36f, 0.25f));
+
+            CreateBodyPart("Animal Body", PrimitiveType.Capsule, animal.transform,
+                new Vector3(0f, 0.78f * scale, 0f),
+                new Vector3((woolly ? 0.34f : 0.28f) * scale, 0.34f * scale, 0.62f * scale), coatMaterial);
+            CreateBodyPart("Animal Head", PrimitiveType.Sphere, animal.transform,
+                new Vector3(0f, 1.12f * scale, 0.48f * scale),
+                new Vector3(0.22f * scale, 0.24f * scale, 0.25f * scale), woolly ? coatMaterial : skinMaterial);
+            CreateBodyPart("Animal Muzzle", PrimitiveType.Sphere, animal.transform,
+                new Vector3(0f, 1.04f * scale, 0.68f * scale),
+                new Vector3(0.13f * scale, 0.12f * scale, 0.12f * scale), darkMaterial);
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int front = -1; front <= 1; front += 2)
+                {
+                    CreateBodyPart("Animal Leg", PrimitiveType.Cylinder, animal.transform,
+                        new Vector3(side * 0.17f * scale, 0.32f * scale, front * 0.35f * scale),
+                        new Vector3(0.055f * scale, 0.32f * scale, 0.055f * scale), darkMaterial);
+                }
+            }
+
+            if (!woolly)
+            {
+                CreateBodyPart("Horse Mane", PrimitiveType.Cube, animal.transform,
+                    new Vector3(0f, 1.28f * scale, 0.22f * scale),
+                    new Vector3(0.12f * scale, 0.28f * scale, 0.42f * scale), darkMaterial);
+                CreateBodyPart("Horse Tail", PrimitiveType.Capsule, animal.transform,
+                    new Vector3(0f, 0.92f * scale, -0.58f * scale),
+                    new Vector3(0.07f * scale, 0.28f * scale, 0.07f * scale), darkMaterial);
+            }
+            else
+            {
+                CreateBodyPart("Sheep Wool", PrimitiveType.Sphere, animal.transform,
+                    new Vector3(0f, 0.98f * scale, -0.08f * scale),
+                    new Vector3(0.34f * scale, 0.29f * scale, 0.48f * scale), coatMaterial);
+            }
+
+            animal.transform.localScale = Vector3.one * scale;
+        }
+
+        private static void CreateTorch(string name, Vector3 position, Material wood)
+        {
+            GameObject torch = new GameObject(name);
+            torch.transform.position = position;
+            CreateBodyPart("Torch Pole", PrimitiveType.Cylinder, torch.transform,
+                new Vector3(0f, 1.1f, 0f), new Vector3(0.08f, 1.1f, 0.08f), wood);
+            CreateBodyPart("Torch Flame", PrimitiveType.Sphere, torch.transform,
+                new Vector3(0f, 2.25f, 0f), new Vector3(0.16f, 0.28f, 0.16f),
+                CreateEnemyMaterial(new Color(1f, 0.48f, 0.12f)));
+        }
+
+        private static void CreateTree(string name, Vector3 position, Material leaves)
+        {
+            GameObject tree = new GameObject(name);
+            tree.transform.position = position;
+            CreateBodyPart("Tree Trunk", PrimitiveType.Cylinder, tree.transform,
+                new Vector3(0f, 1.4f, 0f), new Vector3(0.28f, 1.4f, 0.28f),
+                CreateEnemyMaterial(new Color(0.25f, 0.16f, 0.09f)));
+            CreateBodyPart("Tree Crown", PrimitiveType.Sphere, tree.transform,
+                new Vector3(0f, 3.1f, 0f), new Vector3(1.7f, 2f, 1.7f), leaves);
+        }
+
+        private static void CreateBarrel(string name, Vector3 position, Material wood)
+        {
+            GameObject barrel = new GameObject(name);
+            barrel.transform.position = position;
+            CreateBodyPart("Barrel Body", PrimitiveType.Cylinder, barrel.transform,
+                new Vector3(0f, 0.55f, 0f), new Vector3(0.38f, 0.55f, 0.38f), wood);
+        }
+
         private static Transform CreateHumanoidVisual(Transform actor, float height, float width,
             Color clothingColor, Color skinColor, Color armorColor, string label)
         {
@@ -201,11 +379,11 @@ namespace WildFrontier.EditorTools
                 new Vector3(0.44f * width, 0.07f * height, 0.32f * width), armor);
 
             Transform leftArm = CreateLimb("Left Arm", root, new Vector3(-0.27f * width, height * 0.76f, 0f),
-                new Vector3(0.13f * width, 0.17f * height, 0.13f * width), clothing);
+                new Vector3(0.13f * width, 0.34f * height, 0.13f * width), clothing);
             Transform rightArm = CreateLimb("Right Arm", root, new Vector3(0.27f * width, height * 0.76f, 0f),
                 new Vector3(0.13f * width, 0.34f * height, 0.13f * width), clothing);
             Transform leftLeg = CreateLimb("Left Leg", root, new Vector3(-0.12f * width, height * 0.34f, 0f),
-                new Vector3(0.16f * width, 0.18f * height, 0.17f * width), armor);
+                new Vector3(0.16f * width, 0.36f * height, 0.17f * width), armor);
             Transform rightLeg = CreateLimb("Right Leg", root, new Vector3(0.12f * width, height * 0.34f, 0f),
                 new Vector3(0.16f * width, 0.36f * height, 0.17f * width), armor);
 
