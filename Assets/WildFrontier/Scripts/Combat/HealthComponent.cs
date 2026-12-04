@@ -15,6 +15,13 @@ namespace WildFrontier.Combat
 
         private void Awake() => CurrentHealth = maxHealth;
 
+        public void SetMaxHealth(float value)
+        {
+            maxHealth = Mathf.Max(1f, value);
+            CurrentHealth = maxHealth;
+            HealthChanged?.Invoke(CurrentHealth, maxHealth);
+        }
+
         public void ApplyDamage(float amount)
         {
             if (!IsAlive || amount <= 0f) return;
