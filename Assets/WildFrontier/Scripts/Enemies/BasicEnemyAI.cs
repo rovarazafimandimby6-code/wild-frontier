@@ -135,7 +135,17 @@ namespace WildFrontier.Enemies
             if (target == null)
             {
                 GameObject player = GameObject.FindGameObjectWithTag("Player");
-                if (player != null) target = player.transform;
+                if (player != null && IsTargetAlive(player.transform))
+                    target = player.transform;
+            }
+
+            if (target != null && !IsTargetAlive(target))
+            {
+                target = null;
+                state = EnemyState.Return;
+                lostTargetTimer = 0f;
+                attackWindupActive = false;
+                if (visualMaterial != null) visualMaterial.color = originalVisualColor;
             }
 
             bool seesTarget = CanSeeTarget();
@@ -193,6 +203,15 @@ namespace WildFrontier.Enemies
                     }
                     break;
             }
+        }
+
+        private static bool IsTargetAlive(Transform candidate)
+        {
+            if (candidate == null) return false;
+            HealthComponent targetHealth = candidate.GetComponent<HealthComponent>();
+            if (targetHealth == null)
+                targetHealth = candidate.GetComponentInParent<HealthComponent>();
+            return targetHealth == null || targetHealth.IsAlive;
         }
 
         private bool CanSeeTarget()
