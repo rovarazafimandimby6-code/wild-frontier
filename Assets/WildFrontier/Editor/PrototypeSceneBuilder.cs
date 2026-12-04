@@ -260,7 +260,7 @@ namespace WildFrontier.EditorTools
             CreateBodyPart("Guard Spear Shaft", PrimitiveType.Cylinder, guard.transform,
                 new Vector3(0.55f, 1.05f, 0f), new Vector3(0.035f, 0.95f, 0.035f),
                 CreateEnemyMaterial(new Color(0.24f, 0.15f, 0.08f)));
-            CreateBodyPart("Guard Spear Tip", PrimitiveType.Cone, guard.transform,
+            CreateBodyPart("Guard Spear Tip", PrimitiveType.Cylinder, guard.transform,
                 new Vector3(0.55f, 2.02f, 0f), new Vector3(0.09f, 0.22f, 0.09f),
                 CreateEnemyMaterial(new Color(0.62f, 0.64f, 0.66f)));
             CreateBodyPart("Guard Shield", PrimitiveType.Cube, guard.transform,
@@ -275,6 +275,9 @@ namespace WildFrontier.EditorTools
             npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             CreateHumanoidVisual(npc.transform, 1.68f, 0.94f, clothing,
                 new Color(0.70f, 0.50f, 0.36f), new Color(0.30f, 0.24f, 0.18f), name);
+            WildFrontier.World.FortressNPCWander wander =
+                npc.AddComponent<WildFrontier.World.FortressNPCWander>();
+            wander.Configure(1.25f, 0.55f);
         }
 
         private static void CreateAnimal(string name, Vector3 position, Color coat, float scale, bool woolly)
@@ -288,6 +291,7 @@ namespace WildFrontier.EditorTools
             CreateBodyPart("Animal Body", PrimitiveType.Capsule, animal.transform,
                 new Vector3(0f, 0.78f * scale, 0f),
                 new Vector3((woolly ? 0.34f : 0.28f) * scale, 0.34f * scale, 0.62f * scale), coatMaterial);
+            animal.transform.Find("Animal Body").localRotation = Quaternion.Euler(90f, 0f, 0f);
             CreateBodyPart("Animal Head", PrimitiveType.Sphere, animal.transform,
                 new Vector3(0f, 1.12f * scale, 0.48f * scale),
                 new Vector3(0.22f * scale, 0.24f * scale, 0.25f * scale), woolly ? coatMaterial : skinMaterial);
@@ -322,6 +326,9 @@ namespace WildFrontier.EditorTools
             }
 
             animal.transform.localScale = Vector3.one * scale;
+            WildFrontier.World.FortressNPCWander wander =
+                animal.AddComponent<WildFrontier.World.FortressNPCWander>();
+            wander.Configure(woolly ? 2.2f : 1.4f, woolly ? 0.45f : 0.7f);
         }
 
         private static void CreateTorch(string name, Vector3 position, Material wood)
