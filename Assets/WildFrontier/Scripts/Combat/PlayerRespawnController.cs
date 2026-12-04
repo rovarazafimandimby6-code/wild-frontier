@@ -1,0 +1,75 @@
+using System.Collections;
+using UnityEngine;
+using WildFrontier.Player;
+
+namespace WildFrontier.Combat
+{
+    [RequireComponent(typeof(HealthComponent))]
+    public sealed class PlayerRespawnController : MonoBehaviour
+    {
+        [SerializeField, Min(0f)] private float respawnDelay = 3f;
+        [SerializeField] private ThirdPersonPlayerMotor playerMotor;
+        [SerializeField] private PlayerCombatController combatController;
+        [SerializeField] private CharacterController characterController;
+
+        private HealthComponent health;
+        private Vector3 spawnPosition;
+        private Quaternion spawnRotation;
+        private bool isRespawning;
+
+        public bool IsRespawning => isRespawning;
+
+        private void Awake()
+        {
+            health = GetComponent<HealthComponent>();
+            if (playerMotor == null) playerMotor = GetComponent<ThirdPersonPlayerMotor>();
+            if (combatController == null) combatController = GetComponent<PlayerCombatController>();
+            if (characterController == null) characterController = GetComponent<CharacterController>();
+
+            spawnPosition = transform.position;
+            spawnRotation = transform.rotation;
+        }
+
+        private void OnEnable()
+        {
+            if (health != null) health.Died += HandlePlayerDeath;
+        }
+
+        private void OnDisable()
+        {
+            if (health != null) health.Died -= HandlePlayerDeath;
+        }
+
+        private void HandlePlayerDeath()
+        {
+            if (isRespawning) return;
+            isRespawning = true;
+
+            if (playerMotor != null)
+            {
+                playerMotor.SetMoveInput(Vector2.zero);
+                playerMotor.SetSprint(false);
+                playerMotor.enabled = false;
+            }
+
+            if (combatController != null) combatController.enabled = false;
+            if (characterController != null) characterController.enabled = false;
+
+            StartCoroutine(RespawnAfterDelay());
+        }
+
+        private IEnumerator RespawnAfterDelay()
+        {
+            yield return new WaitForSeconds(respawnDelay);
+
+            transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+            health.ResetHealth();
+
+            if (characterController != null) characterController.enabled = true;
+            if (combatController != null) combatController.enabled = true;
+            if (playerMotor != null) playerMotor.enabled = true;
+
+            isRespawning = false;
+        }
+    }
+}
