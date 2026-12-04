@@ -90,6 +90,7 @@ namespace WildFrontier.EditorTools
             visual.transform.SetParent(player.transform, false);
             visual.transform.localPosition = Vector3.up;
             Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
+            AttachProceduralMotion(player, visual.transform);
 
             CharacterController controller = player.AddComponent<CharacterController>();
             controller.height = 2f;
@@ -127,6 +128,7 @@ namespace WildFrontier.EditorTools
             visual.transform.localPosition = Vector3.up;
             visual.GetComponent<Renderer>().sharedMaterial = CreateEnemyMaterial(color);
             Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
+            AttachProceduralMotion(companion, visual.transform);
 
             CharacterController controller = companion.AddComponent<CharacterController>();
             controller.height = 2f;
@@ -156,6 +158,7 @@ namespace WildFrontier.EditorTools
             visual.transform.localScale = new Vector3(widthScale, heightScale, widthScale);
             visual.GetComponent<Renderer>().sharedMaterial = CreateEnemyMaterial(enemyColor);
             Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
+            AttachProceduralMotion(enemy, visual.transform);
 
             CharacterController controller = enemy.AddComponent<CharacterController>();
             controller.height = 2f * heightScale;
@@ -172,6 +175,13 @@ namespace WildFrontier.EditorTools
             SetObjectReference(ai, "target", player);
             ai.Configure(detectionRange, patrolSpeed, chaseSpeed, attackDamage,
                 attackCooldown, attackRange, patrolRadius, fieldOfView, combatStyle, attackWindup);
+        }
+
+        private static void AttachProceduralMotion(GameObject actor, Transform visual)
+        {
+            WildFrontier.Animation.ProceduralLocomotionMotion motion =
+                actor.AddComponent<WildFrontier.Animation.ProceduralLocomotionMotion>();
+            motion.Initialize(visual);
         }
 
         private static Material CreateEnemyMaterial(Color color)
