@@ -5,7 +5,6 @@ namespace WildFrontier.InputSystem
 {
     public sealed class MobileLookArea : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
     {
-        [SerializeField, Min(0f)] private float sensitivity = 0.12f;
         private Vector2 previousPosition;
         private Vector2 lookDelta;
 
@@ -25,13 +24,10 @@ namespace WildFrontier.InputSystem
         public void OnDrag(PointerEventData eventData)
         {
             Vector2 current = eventData.position;
-            lookDelta += (current - previousPosition) * sensitivity;
+            lookDelta += current - previousPosition;
             previousPosition = current;
         }
 
-        public void OnPointerUp(PointerEventData eventData)
-        {
-            lookDelta = Vector2.zero;
-        }
+        public void OnPointerUp(PointerEventData eventData) => lookDelta = Vector2.zero;
     }
 }
