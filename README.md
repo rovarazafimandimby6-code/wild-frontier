@@ -33,7 +33,7 @@ Ces éléments sont une base de développement. Ils ne constituent pas encore un
 
 ## Prochaine étape
 
-Compiler et tester la scène de déplacement, corriger les problèmes constatés, puis construire le premier environnement jouable compact autour de Tana. Les ennemis et compagnons utilisent un NavMesh : la navigation devra être configurée et cuite dans la scène avant leur activation.
+Compiler et tester la scène de déplacement, corriger les problèmes constatés, puis construire le premier environnement jouable compact autour de Tana. Les ennemis et compagnons du prototype actif utilisent des CharacterController et ne nécessitent pas de NavMesh. Deux scripts de navigation NavMesh optionnels sont conservés séparément et ne sont pas utilisés par le générateur de scène.
 
 ## Périmètre V1
 
