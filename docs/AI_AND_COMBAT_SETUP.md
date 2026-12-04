@@ -1,32 +1,29 @@
 # First AI and combat setup
 
-These scripts are a small foundation for the first playable zone, not a finished combat system.
+These scripts are a lightweight foundation for the first offline test zone. The active prototype AI uses CharacterController movement; it does not require a baked NavMesh.
 
 ## Health
-- Add `HealthComponent` to the player and creature prefabs.
-- Keep `Destroy On Death` disabled for the player.
-- For creatures, enable it only if immediate removal is acceptable; otherwise add a death state and animation first.
-- Subscribe UI health bars to `HealthChanged` and handle `Died` for respawn or game-over flow.
+- Add HealthComponent to the player and creatures.
+- Keep Destroy On Death disabled for the player.
+- The player uses PlayerRespawnController to return to the spawn point after defeat.
+- Creatures use BasicEnemyAI and remove themselves after their death state.
 
-## Creature
-- Bake a NavMesh for the walkable test area.
-- Add `NavMeshAgent`, a collider, `HealthComponent` and `CreatureChaseAI` to the creature prefab.
-- Assign the player Transform and the player's HealthComponent.
-- Tune agent radius, height, speed and acceleration to match the creature.
-- Ensure the NavMesh includes walkable ground and excludes walls.
-
-The first behaviour is intentionally simple: idle outside detection range, chase when the player is detected, and apply melee damage at close range with a cooldown. Add telegraphed attacks, hit reactions, stagger and varied creature tactics after this loop is tested.
+## Creatures
+- Add a CharacterController, HealthComponent and BasicEnemyAI to each creature.
+- Configure detection range, field of view, patrol radius, movement speed and attack values.
+- BasicEnemyAI handles patrol, player detection, pursuit, return-to-home, attack windup and death.
+- Enemy targeting is registered centrally so companions do not repeatedly search the whole scene.
 
 ## Companions
-- Add a baked NavMesh and a `NavMeshAgent` to each companion.
-- Add `CompanionFollowAI` and assign the player as leader.
-- Give each companion a different formation offset:
-  - Companion 1: (-1.5, 0, -1.8)
-  - Companion 2: (1.5, 0, -2.2)
-  - Companion 3: (0, 0, -3.4)
-- Tune agent speed, radius and stopping distance. Confirm the offsets remain navigable around doors and narrow passages.
+- Add a CharacterController and CompanionFollowerAI to each companion.
+- Call Configure(playerTransform, slot) with a slot from 0 to 2.
+- Companions follow the player in formation, assist against nearby living enemies and check line of sight before applying melee damage.
+
+## Optional legacy navigation scripts
+Assets/WildFrontier/Scripts/AI/CompanionFollowAI.cs and CreatureChaseAI.cs use NavMeshAgent. They are not attached by the current prototype scene builder. Do not add them to the active scene unless a NavMesh has been baked and their movement has been tested separately.
 
 ## Current limitations
-- No attack animations, hitboxes, blocking, stamina, loot, path recovery or squad commands yet.
-- NavMesh must be baked for each test scene.
+- Companion movement is direct CharacterController movement; it does not yet route around walls or complex obstacles.
+- Companions have no independent health/death system.
+- No final attack animations, loot, blocking, stamina or squad commands.
 - AI has not yet been compiled or profiled in Unity or on Android.
