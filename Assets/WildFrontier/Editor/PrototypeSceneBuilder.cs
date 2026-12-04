@@ -386,7 +386,7 @@ namespace WildFrontier.EditorTools
                 new Vector3(0f, 0.9f * scale, -0.92f * scale),
                 new Vector3(0.045f * scale, 0.3f * scale, 0.045f * scale), dark);
 
-            FortressNPCWander wander = zebu.AddComponent<FortressNPCWander>();
+            WildFrontier.World.FortressNPCWander wander = zebu.AddComponent<WildFrontier.World.FortressNPCWander>();
             wander.Configure(1.8f, 0.32f);
         }
 
