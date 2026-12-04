@@ -85,12 +85,10 @@ namespace WildFrontier.EditorTools
             player.transform.position = Vector3.zero;
             player.tag = "Player";
 
-            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            visual.name = "Player Visual";
-            visual.transform.SetParent(player.transform, false);
-            visual.transform.localPosition = Vector3.up;
-            Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
-            AttachProceduralMotion(player, visual.transform);
+            Transform visual = CreateHumanoidVisual(player.transform, 1f, 1f,
+                new Color(0.12f, 0.34f, 0.62f), new Color(0.78f, 0.58f, 0.42f),
+                new Color(0.82f, 0.68f, 0.22f), "Player");
+            AttachProceduralMotion(player, visual);
 
             CharacterController controller = player.AddComponent<CharacterController>();
             controller.height = 2f;
@@ -122,13 +120,10 @@ namespace WildFrontier.EditorTools
             GameObject companion = new GameObject(companionName);
             companion.transform.position = position;
 
-            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            visual.name = "Companion Visual";
-            visual.transform.SetParent(companion.transform, false);
-            visual.transform.localPosition = Vector3.up;
-            visual.GetComponent<Renderer>().sharedMaterial = CreateEnemyMaterial(color);
-            Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
-            AttachProceduralMotion(companion, visual.transform);
+            Transform visual = CreateHumanoidVisual(companion.transform, 0.96f, 0.94f,
+                color, new Color(0.72f, 0.52f, 0.38f), new Color(0.32f, 0.34f, 0.38f),
+                companionName);
+            AttachProceduralMotion(companion, visual);
 
             CharacterController controller = companion.AddComponent<CharacterController>();
             controller.height = 2f;
@@ -149,16 +144,12 @@ namespace WildFrontier.EditorTools
             BasicEnemyAI.CombatStyle combatStyle, float attackWindup)
         {
             GameObject enemy = new GameObject("Enemy - " + enemyName);
-            enemy.transform.position = position + Vector3.up * heightScale;
+            enemy.transform.position = position;
 
-            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            visual.name = "Enemy Visual";
-            visual.transform.SetParent(enemy.transform, false);
-            visual.transform.localPosition = Vector3.zero;
-            visual.transform.localScale = new Vector3(widthScale, heightScale, widthScale);
-            visual.GetComponent<Renderer>().sharedMaterial = CreateEnemyMaterial(enemyColor);
-            Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
-            AttachProceduralMotion(enemy, visual.transform);
+            Transform visual = CreateHumanoidVisual(enemy.transform, heightScale, widthScale,
+                enemyColor, new Color(0.66f, 0.48f, 0.34f),
+                Color.Lerp(enemyColor, Color.black, 0.28f), enemyName);
+            AttachProceduralMotion(enemy, visual);
 
             CharacterController controller = enemy.AddComponent<CharacterController>();
             controller.height = 2f * heightScale;
@@ -182,6 +173,79 @@ namespace WildFrontier.EditorTools
             WildFrontier.Animation.ProceduralLocomotionMotion motion =
                 actor.AddComponent<WildFrontier.Animation.ProceduralLocomotionMotion>();
             motion.Initialize(visual);
+        }
+
+
+        private static Transform CreateHumanoidVisual(Transform actor, float height, float width,
+            Color clothingColor, Color skinColor, Color armorColor, string label)
+        {
+            GameObject rootObject = new GameObject(label + " Humanoid Visual");
+            rootObject.transform.SetParent(actor, false);
+            Transform root = rootObject.transform;
+
+            Material clothing = CreateEnemyMaterial(clothingColor);
+            Material skin = CreateEnemyMaterial(skinColor);
+            Material armor = CreateEnemyMaterial(armorColor);
+
+            CreateBodyPart("Torso", PrimitiveType.Capsule, root,
+                new Vector3(0f, height * 0.59f, 0f),
+                new Vector3(0.43f * width, 0.55f * height, 0.30f * width), clothing);
+            CreateBodyPart("Chest Armor", PrimitiveType.Cube, root,
+                new Vector3(0f, height * 0.67f, -0.015f),
+                new Vector3(0.48f * width, 0.25f * height, 0.32f * width), armor);
+            CreateBodyPart("Head", PrimitiveType.Sphere, root,
+                new Vector3(0f, height * 0.91f, 0f),
+                new Vector3(0.29f * width, 0.25f * height, 0.27f * width), skin);
+            CreateBodyPart("Belt", PrimitiveType.Cube, root,
+                new Vector3(0f, height * 0.39f, 0f),
+                new Vector3(0.44f * width, 0.07f * height, 0.32f * width), armor);
+
+            Transform leftArm = CreateLimb("Left Arm", root, new Vector3(-0.27f * width, height * 0.76f, 0f),
+                new Vector3(0.13f * width, 0.34f * height, 0.13f * width), clothing);
+            Transform rightArm = CreateLimb("Right Arm", root, new Vector3(0.27f * width, height * 0.76f, 0f),
+                new Vector3(0.13f * width, 0.34f * height, 0.13f * width), clothing);
+            Transform leftLeg = CreateLimb("Left Leg", root, new Vector3(-0.12f * width, height * 0.34f, 0f),
+                new Vector3(0.16f * width, 0.36f * height, 0.17f * width), armor);
+            Transform rightLeg = CreateLimb("Right Leg", root, new Vector3(0.12f * width, height * 0.34f, 0f),
+                new Vector3(0.16f * width, 0.36f * height, 0.17f * width), armor);
+
+            CreateBodyPart("Left Shoulder", PrimitiveType.Sphere, root,
+                new Vector3(-0.28f * width, height * 0.77f, 0f),
+                new Vector3(0.18f * width, 0.16f * height, 0.18f * width), armor);
+            CreateBodyPart("Right Shoulder", PrimitiveType.Sphere, root,
+                new Vector3(0.28f * width, height * 0.77f, 0f),
+                new Vector3(0.18f * width, 0.16f * height, 0.18f * width), armor);
+
+            WildFrontier.Animation.ProceduralHumanoidAnimator animator =
+                actor.gameObject.AddComponent<WildFrontier.Animation.ProceduralHumanoidAnimator>();
+            animator.Initialize(leftArm, rightArm, leftLeg, rightLeg);
+            return root;
+        }
+
+        private static Transform CreateLimb(string name, Transform parent, Vector3 position,
+            Vector3 scale, Material material)
+        {
+            GameObject pivot = new GameObject(name + " Pivot");
+            pivot.transform.SetParent(parent, false);
+            pivot.transform.localPosition = position;
+            CreateBodyPart(name, PrimitiveType.Capsule, pivot.transform,
+                new Vector3(0f, -scale.y * 0.48f, 0f), scale, material);
+            return pivot.transform;
+        }
+
+        private static GameObject CreateBodyPart(string name, PrimitiveType type, Transform parent,
+            Vector3 position, Vector3 scale, Material material)
+        {
+            GameObject part = GameObject.CreatePrimitive(type);
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (renderer != null) renderer.sharedMaterial = material;
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) Object.DestroyImmediate(collider);
+            return part;
         }
 
         private static Material CreateEnemyMaterial(Color color)
