@@ -197,10 +197,10 @@ namespace WildFrontier.EditorTools
             CreateBlock("Gate Right Pillar", new Vector3(3.5f, 2.5f, 24f), new Vector3(1.3f, 5f, 2f));
             CreateBlock("Gate Lintel", new Vector3(0f, 4.8f, 24f), new Vector3(8.3f, 0.8f, 2f));
 
-            CreateWatchTower("Northwest Watchtower", new Vector3(-16f, 0f, 26f), stone, darkWood);
-            CreateWatchTower("Northeast Watchtower", new Vector3(16f, 0f, 26f), stone, darkWood);
-            CreateWatchTower("Southwest Watchtower", new Vector3(-16f, 0f, 50f), stone, darkWood);
-            CreateWatchTower("Southeast Watchtower", new Vector3(16f, 0f, 50f), stone, darkWood);
+            CreateWatchTower("Northwest Watchtower", new Vector3(-16f, 0f, 26f), stone, darkWood, roof);
+            CreateWatchTower("Northeast Watchtower", new Vector3(16f, 0f, 26f), stone, darkWood, roof);
+            CreateWatchTower("Southwest Watchtower", new Vector3(-16f, 0f, 50f), stone, darkWood, roof);
+            CreateWatchTower("Southeast Watchtower", new Vector3(16f, 0f, 50f), stone, darkWood, roof);
 
             CreateBlock("Barracks", new Vector3(-8f, 1.5f, 39f), new Vector3(8f, 3f, 6f));
             CreateBlock("Barracks Roof", new Vector3(-8f, 3.5f, 39f), new Vector3(8.8f, 1f, 6.8f));
@@ -217,11 +217,11 @@ namespace WildFrontier.EditorTools
             CreateBlock("Market Stall Counter", new Vector3(2f, 0.65f, 36f), new Vector3(3.2f, 1.3f, 1f));
             CreateBlock("Market Stall Canopy", new Vector3(2f, 2f, 36f), new Vector3(3.8f, 0.25f, 1.8f));
 
-            CreateGuard("Gate Guard Left", new Vector3(-4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 0f);
-            CreateGuard("Gate Guard Right", new Vector3(4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 180f);
-            CreateGuard("Courtyard Guard", new Vector3(0f, 0f, 41f), new Color(0.22f, 0.32f, 0.40f), 90f);
-            CreateGuard("West Tower Guard", new Vector3(-16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), 35f);
-            CreateGuard("East Tower Guard", new Vector3(16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), -35f);
+            CreateGuard("Gate Guard Left", new Vector3(-4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 0f, true, 1.25f);
+            CreateGuard("Gate Guard Right", new Vector3(4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 180f, true, 1.25f);
+            CreateGuard("Courtyard Guard", new Vector3(0f, 0f, 41f), new Color(0.22f, 0.32f, 0.40f), 90f, true, 2f);
+            CreateGuard("West Tower Guard", new Vector3(-16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), 35f, false, 0f);
+            CreateGuard("East Tower Guard", new Vector3(16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), -35f, false, 0f);
 
             CreateCivilian("Fortress Merchant", new Vector3(2f, 0f, 34f), new Color(0.52f, 0.30f, 0.14f), 210f);
             CreateCivilian("Fortress Resident A", new Vector3(-5f, 0f, 34f), new Color(0.36f, 0.43f, 0.24f), 20f);
@@ -239,7 +239,7 @@ namespace WildFrontier.EditorTools
             CreateBarrel("Barrel B", new Vector3(8f, 0f, 33.8f), wood);
         }
 
-        private static void CreateWatchTower(string name, Vector3 position, Material stone, Material wood)
+        private static void CreateWatchTower(string name, Vector3 position, Material stone, Material wood, Material roof)
         {
             CreateBlock(name + " Base", position + new Vector3(0f, 1.5f, 0f), new Vector3(4f, 3f, 4f), stone);
             CreateBlock(name + " Platform", position + new Vector3(0f, 4f, 0f), new Vector3(5f, 0.5f, 5f), wood);
@@ -250,7 +250,7 @@ namespace WildFrontier.EditorTools
             CreateBlock(name + " Post D", position + new Vector3(2f, 5.2f, 2f), new Vector3(0.25f, 2f, 0.25f));
         }
 
-        private static void CreateGuard(string name, Vector3 position, Color uniform, float yaw)
+        private static void CreateGuard(string name, Vector3 position, Color uniform, float yaw, bool patrol, float patrolRadius)
         {
             GameObject guard = new GameObject(name);
             guard.transform.position = position;
@@ -266,6 +266,13 @@ namespace WildFrontier.EditorTools
             CreateBodyPart("Guard Shield", PrimitiveType.Cube, guard.transform,
                 new Vector3(-0.48f, 0.95f, 0.1f), new Vector3(0.48f, 0.72f, 0.12f),
                 CreateEnemyMaterial(new Color(0.38f, 0.22f, 0.12f)));
+
+            if (patrol)
+            {
+                WildFrontier.World.FortressGuardPatrol guardPatrol =
+                    guard.AddComponent<WildFrontier.World.FortressGuardPatrol>();
+                guardPatrol.Configure(patrolRadius, 0.65f);
+            }
         }
 
         private static void CreateCivilian(string name, Vector3 position, Color clothing, float yaw)
