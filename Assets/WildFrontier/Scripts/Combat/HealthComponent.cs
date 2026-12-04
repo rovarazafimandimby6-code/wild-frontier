@@ -10,6 +10,7 @@ namespace WildFrontier.Combat
         public float MaxHealth => maxHealth;
         public float CurrentHealth { get; private set; }
         public bool IsAlive => CurrentHealth > 0f;
+        public bool IsInvulnerable { get; private set; }
         public event Action<float, float> HealthChanged;
         public event Action Died;
 
@@ -22,9 +23,11 @@ namespace WildFrontier.Combat
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
+        public void SetInvulnerable(bool value) => IsInvulnerable = value;
+
         public void ApplyDamage(float amount)
         {
-            if (!IsAlive || amount <= 0f) return;
+            if (!IsAlive || IsInvulnerable || amount <= 0f) return;
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
             if (CurrentHealth <= 0f)
