@@ -26,13 +26,16 @@ namespace WildFrontier.EditorTools
             GameObject player = CreatePlayer();
             CreateEnemy(player.transform, "Raider léger", new Vector3(0f, 0f, 10f),
                 0.82f, 0.86f, new Color(0.72f, 0.48f, 0.16f),
-                65f, 11f, 2.1f, 4.2f, 7f, 0.85f, 1.5f, 4.5f, 105f);
+                65f, 11f, 2.1f, 4.2f, 7f, 0.85f, 1.5f, 4.5f, 105f,
+                BasicEnemyAI.CombatStyle.Agile, 0.08f);
             CreateEnemy(player.transform, "Raider", new Vector3(-9f, 0f, 16f),
                 1f, 1f, new Color(0.55f, 0.12f, 0.1f),
-                100f, 14f, 1.5f, 3f, 12f, 1.4f, 1.8f, 5f, 120f);
+                100f, 14f, 1.5f, 3f, 12f, 1.4f, 1.8f, 5f, 120f,
+                BasicEnemyAI.CombatStyle.Balanced, 0.18f);
             CreateEnemy(player.transform, "Brute", new Vector3(10f, 0f, 17f),
                 1.24f, 1.16f, new Color(0.28f, 0.16f, 0.22f),
-                190f, 17f, 1f, 2.2f, 24f, 2f, 2.2f, 6f, 140f);
+                190f, 17f, 1f, 2.2f, 24f, 2f, 2.2f, 6f, 140f,
+                BasicEnemyAI.CombatStyle.Heavy, 0.72f);
             Camera camera = CreateCamera(player.transform);
             CreateTouchUI(player, camera);
 
@@ -102,7 +105,8 @@ namespace WildFrontier.EditorTools
         private static void CreateEnemy(Transform player, string enemyName, Vector3 position,
             float heightScale, float widthScale, Color enemyColor, float maxHealth,
             float detectionRange, float patrolSpeed, float chaseSpeed, float attackDamage,
-            float attackCooldown, float attackRange, float patrolRadius, float fieldOfView)
+            float attackCooldown, float attackRange, float patrolRadius, float fieldOfView,
+            BasicEnemyAI.CombatStyle combatStyle, float attackWindup)
         {
             GameObject enemy = new GameObject("Enemy - " + enemyName);
             enemy.transform.position = position + Vector3.up * heightScale;
@@ -129,7 +133,7 @@ namespace WildFrontier.EditorTools
             BasicEnemyAI ai = enemy.AddComponent<BasicEnemyAI>();
             SetObjectReference(ai, "target", player);
             ai.Configure(detectionRange, patrolSpeed, chaseSpeed, attackDamage,
-                attackCooldown, attackRange, patrolRadius, fieldOfView);
+                attackCooldown, attackRange, patrolRadius, fieldOfView, combatStyle, attackWindup);
         }
 
         private static Material CreateEnemyMaterial(Color color)
