@@ -39,10 +39,10 @@ namespace WildFrontier.World
 
             Vector3 flatDestination = new Vector3(destination.x, transform.position.y, destination.z);
             Vector3 direction = flatDestination - transform.position;
-            if (direction.magnitude <= 0.12f)
+            if (direction.sqrMagnitude <= 0.0144f)
             {
                 moving = false;
-                pauseRemaining = Random.Range(pauseMin, pauseMax);
+                pauseRemaining = Random.Range(pauseMin, Mathf.Max(pauseMin, pauseMax));
                 return;
             }
 
@@ -50,7 +50,8 @@ namespace WildFrontier.World
             Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
                 turnSpeed * Time.deltaTime);
-            transform.position += direction * (moveSpeed * Time.deltaTime);
+            transform.position = Vector3.MoveTowards(transform.position, flatDestination,
+                moveSpeed * Time.deltaTime);
         }
 
         private void ChooseNextDestination()
@@ -59,7 +60,7 @@ namespace WildFrontier.World
             destination = homePosition + new Vector3(offset.x, 0f, offset.y);
             moving = moveSpeed > 0.01f && wanderRadius > 0.05f;
             if (!moving)
-                pauseRemaining = Random.Range(pauseMin, pauseMax);
+                pauseRemaining = Random.Range(pauseMin, Mathf.Max(pauseMin, pauseMax));
         }
     }
 }
