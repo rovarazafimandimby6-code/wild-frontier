@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace WildFrontier.Animation
 {
-    [RequireComponent(typeof(CharacterController))]
     public sealed class ProceduralLocomotionMotion : MonoBehaviour
     {
         [SerializeField] private Transform visualRoot;
@@ -26,6 +25,11 @@ namespace WildFrontier.Animation
         {
             controller = GetComponent<CharacterController>();
             CacheVisual();
+        }
+
+        private void Start()
+        {
+            if (controller == null) controller = GetComponent<CharacterController>();
         }
 
         private void CacheVisual()
