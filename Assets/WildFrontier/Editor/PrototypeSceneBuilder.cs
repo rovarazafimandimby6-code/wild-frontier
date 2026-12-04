@@ -47,8 +47,29 @@ namespace WildFrontier.EditorTools
             Selection.activeGameObject = player;
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
+            RegisterSceneForBuild();
             AssetDatabase.SaveAssets();
             Debug.Log("Wild Frontier prototype scene created at " + ScenePath);
+        }
+
+        private static void RegisterSceneForBuild()
+        {
+            EditorBuildSettingsScene[] existing = EditorBuildSettings.scenes;
+            for (int i = 0; i < existing.Length; i++)
+            {
+                if (existing[i].path == ScenePath)
+                {
+                    existing[i].enabled = true;
+                    EditorBuildSettings.scenes = existing;
+                    return;
+                }
+            }
+
+            EditorBuildSettingsScene[] updated = new EditorBuildSettingsScene[existing.Length + 1];
+            for (int i = 0; i < existing.Length; i++)
+                updated[i] = existing[i];
+            updated[existing.Length] = new EditorBuildSettingsScene(ScenePath, true);
+            EditorBuildSettings.scenes = updated;
         }
 
         private static void CreateWorld()
