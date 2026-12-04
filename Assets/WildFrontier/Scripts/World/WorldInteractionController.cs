@@ -95,10 +95,7 @@ namespace WildFrontier.World
         {
             dialogueNPC = null;
             if (dialoguePanel != null) dialoguePanel.SetActive(false);
-            if (interactionButton != null && nearestNPC != null)
-                buttonText.text = "PARLER : " + nearestNPC.DisplayName;
-            else if (interactionButton != null)
-                interactionButton.gameObject.SetActive(false);
+            FindNearestNPC();
         }
 
         private void CreateInterface(Transform parent)
