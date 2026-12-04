@@ -1,0 +1,76 @@
+using UnityEngine;
+
+namespace WildFrontier.Player
+{
+    [RequireComponent(typeof(CharacterController))]
+    public sealed class ThirdPersonPlayerMotor : MonoBehaviour
+    {
+        [Header("Movement")]
+        [SerializeField, Min(0f)] private float walkSpeed = 3.2f;
+        [SerializeField, Min(0f)] private float sprintSpeed = 5.2f;
+        [SerializeField, Min(0f)] private float rotationSpeed = 12f;
+        [SerializeField, Min(0f)] private float gravity = 22f;
+
+        [Header("References")]
+        [SerializeField] private Transform cameraTransform;
+        [SerializeField] private Animator animator;
+
+        private CharacterController controller;
+        private Vector2 moveInput;
+        private bool sprintRequested;
+        private float verticalVelocity;
+
+        public Vector2 MoveInput => moveInput;
+        public bool IsMoving => moveInput.sqrMagnitude > 0.01f;
+
+        private void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            if (cameraTransform == null && Camera.main != null)
+                cameraTransform = Camera.main.transform;
+        }
+
+        // UI joysticks and other input adapters can call this method.
+        public void SetMoveInput(Vector2 value) => moveInput = Vector2.ClampMagnitude(value, 1f);
+        public void SetSprint(bool pressed) => sprintRequested = pressed;
+
+        private void Update()
+        {
+            Vector3 direction = GetCameraRelativeDirection();
+            float speed = sprintRequested ? sprintSpeed : walkSpeed;
+
+            if (controller.isGrounded && verticalVelocity < 0f)
+                verticalVelocity = -2f;
+
+            verticalVelocity -= gravity * Time.deltaTime;
+            Vector3 velocity = direction * (speed * moveInput.magnitude);
+            velocity.y = verticalVelocity;
+            controller.Move(velocity * Time.deltaTime);
+
+            if (direction.sqrMagnitude > 0.001f)
+            {
+                Quaternion target = Quaternion.LookRotation(direction, Vector3.up);
+                transform.rotation = Quaternion.Slerp(
+                    transform.rotation, target, rotationSpeed * Time.deltaTime);
+            }
+
+            if (animator != null)
+            {
+                animator.SetFloat("MoveSpeed", moveInput.magnitude * (sprintRequested ? 1f : 0.6f));
+                animator.SetBool("IsGrounded", controller.isGrounded);
+            }
+        }
+
+        private Vector3 GetCameraRelativeDirection()
+        {
+            Vector3 forward = cameraTransform != null
+                ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized
+                : transform.forward;
+            Vector3 right = cameraTransform != null
+                ? Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized
+                : transform.right;
+
+            return Vector3.ClampMagnitude(forward * moveInput.y + right * moveInput.x, 1f);
+        }
+    }
+}
