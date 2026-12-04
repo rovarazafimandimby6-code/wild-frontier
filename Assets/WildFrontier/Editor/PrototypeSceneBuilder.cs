@@ -129,6 +129,7 @@ namespace WildFrontier.EditorTools
             player.AddComponent<WildFrontier.Combat.PlayerRespawnController>();
             player.AddComponent<WildFrontier.Companions.SquadCommandController>();
             player.AddComponent<WildFrontier.World.WorldInteractionController>();
+            player.AddComponent<WildFrontier.World.FortressQuestManager>();
             return player;
         }
 
@@ -653,7 +654,10 @@ namespace WildFrontier.EditorTools
                 (name.Contains("Merchant") || name.Contains("Seller"))
                     ? WildFrontier.World.NPCDialogueType.Merchant
                     : WildFrontier.World.NPCDialogueType.Resident;
-            interaction.Configure(name, dialogueType);
+            WildFrontier.World.NPCQuestRole questRole = WildFrontier.World.NPCQuestRole.None;
+            if (name == "Village Resident A") questRole = WildFrontier.World.NPCQuestRole.SupplyGiver;
+            if (name == "Fortress Merchant") questRole = WildFrontier.World.NPCQuestRole.SupplyReceiver;
+            interaction.Configure(name, dialogueType, questRole);
             npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             Transform visual = CreateHumanoidVisual(npc.transform, 1.68f, 0.94f, clothing,
                 new Color(0.70f, 0.50f, 0.36f), new Color(0.30f, 0.24f, 0.18f), name);
