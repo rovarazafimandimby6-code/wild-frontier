@@ -48,6 +48,7 @@ namespace WildFrontier.Enemies
         private float nextStrafeSwitchTime;
         private Material visualMaterial;
         private Color originalVisualColor;
+        private float hitFlashRemaining;
 
         private void Awake()
         {
@@ -89,6 +90,7 @@ namespace WildFrontier.Enemies
         private void Update()
         {
             if (state == EnemyState.Dead) return;
+            UpdateHitFlash();
 
             if (target == null)
             {
@@ -271,6 +273,21 @@ namespace WildFrontier.Enemies
         {
             Vector2 offset = Random.insideUnitCircle * patrolRadius;
             patrolPoint = homePosition + new Vector3(offset.x, 0f, offset.y);
+        }
+
+        public void PlayHitFeedback()
+        {
+            if (visualMaterial == null || state == EnemyState.Dead) return;
+            visualMaterial.color = new Color(1f, 0.9f, 0.78f, 1f);
+            hitFlashRemaining = 0.14f;
+        }
+
+        private void UpdateHitFlash()
+        {
+            if (hitFlashRemaining <= 0f) return;
+            hitFlashRemaining -= Time.deltaTime;
+            if (hitFlashRemaining <= 0f && visualMaterial != null)
+                visualMaterial.color = originalVisualColor;
         }
 
         private void HandleDeath()
