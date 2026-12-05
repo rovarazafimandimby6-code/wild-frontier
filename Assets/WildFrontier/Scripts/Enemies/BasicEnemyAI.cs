@@ -10,6 +10,7 @@ namespace WildFrontier.Enemies
     {
         private static readonly List<BasicEnemyAI> ActiveEnemies = new List<BasicEnemyAI>(16);
         public enum CombatStyle { Agile, Balanced, Heavy }
+        public enum SiegeRole { Scout, Raider, Brute }
         private enum EnemyState { Patrol, Chase, Return, Dead }
 
         [Header("Target")]
@@ -54,6 +55,7 @@ namespace WildFrontier.Enemies
         private float nextTargetSelectionTime;
         private bool targetIsStructure;
         private bool hasBreachedFortification;
+        private SiegeRole siegeRole = SiegeRole.Raider;
 
         private void Awake()
         {
@@ -174,6 +176,30 @@ namespace WildFrontier.Enemies
             ChoosePatrolPoint();
         }
 
+        public void SetSiegeRole(SiegeRole role)
+        {
+            siegeRole = role;
+            if (role == SiegeRole.Scout)
+            {
+                combatStyle = CombatStyle.Agile;
+                agileStrafeDistance = 7.5f;
+                agileStrafeSpeed = 3.1f;
+                detectionRange = Mathf.Max(detectionRange, 42f);
+                attackWindup = Mathf.Min(attackWindup, 0.1f);
+            }
+            else if (role == SiegeRole.Brute)
+            {
+                combatStyle = CombatStyle.Heavy;
+                agileStrafeDistance = 0f;
+                attackWindup = Mathf.Max(attackWindup, 0.65f);
+            }
+            else
+            {
+                combatStyle = CombatStyle.Balanced;
+                agileStrafeDistance = 4.8f;
+            }
+        }
+
         private void Update()
         {
             if (state == EnemyState.Dead) return;
@@ -194,10 +220,19 @@ namespace WildFrontier.Enemies
 
                 WildFrontier.World.FortressDefenseStructure structure = hasBreachedFortification
                     ? null
-                    : WildFrontier.World.FortressDefenseStructure.FindBestSiegeTarget(transform.position, 13f);
-                if (structure != null && (combatTarget == null ||
-                    (structure.transform.position - transform.position).sqrMagnitude <
-                    (combatTarget.position - transform.position).sqrMagnitude))
+                    : WildFrontier.World.FortressDefenseStructure.FindBestSiegeTarget(
+                        transform.position, siegeRole == SiegeRole.Brute ? 20f : 13f);
+
+                bool chooseStructure = structure != null &&
+                    (combatTarget == null ||
+                     (siegeRole == SiegeRole.Brute) ||
+                     (siegeRole == SiegeRole.Raider &&
+                      (structure.transform.position - transform.position).sqrMagnitude <
+                      (combatTarget.position - transform.position).sqrMagnitude));
+
+                // Scouts harass defenders and draw guards away from the weakest wall.
+                // Brutes commit to fortifications; raiders choose the nearest useful target.
+                if (chooseStructure)
                 {
                     target = structure.transform;
                     targetIsStructure = true;
