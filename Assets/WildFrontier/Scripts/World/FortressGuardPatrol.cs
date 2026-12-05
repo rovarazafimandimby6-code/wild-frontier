@@ -38,6 +38,7 @@ namespace WildFrontier.World
         private void OnDestroy() { ActiveGuards.Remove(this); if (health != null) health.Died -= HandleDeath; }
         private void HandleDeath()
         {
+            FortressBattleLedger.RecordGuardLost();
             patrolEnabled = false;
             alertTarget = null;
             alertRemaining = 0f;
