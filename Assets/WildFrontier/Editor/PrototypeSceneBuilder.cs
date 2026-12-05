@@ -2229,7 +2229,8 @@ namespace WildFrontier.EditorTools
 
                 WildFrontier.World.FortressWatchtowerTurret turret =
                     tower.AddComponent<WildFrontier.World.FortressWatchtowerTurret>();
-                turret.Configure(head.transform, barrel.transform, 23f, 7f, 1.25f);
+                turret.Configure("watchtower_" + (i + 1).ToString("00"),
+                    head.transform, barrel.transform, 23f, 7f, 1.25f);
             }
         }
 
