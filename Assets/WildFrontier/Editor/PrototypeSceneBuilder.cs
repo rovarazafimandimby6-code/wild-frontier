@@ -31,6 +31,7 @@ namespace WildFrontier.EditorTools
             CreateDefenseSupplyCaches();
             CreateFortressLife();
             CreateFortressApproachBarricades();
+            CreateFortressWatchtowers();
             Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
             WildFrontier.World.FortressGateController gateController =
@@ -2183,6 +2184,42 @@ namespace WildFrontier.EditorTools
                 cache.AddComponent<WildFrontier.World.FortressSupplyCache>();
             string id = objectName.Replace("SUPPLY - ", string.Empty).ToLowerInvariant().Replace(" ", "_");
             supply.Configure(id, title, type, amount);
+        }
+
+        private static void CreateFortressWatchtowers()
+        {
+            Material towerStone = CreateEnemyMaterial(new Color(0.25f, 0.27f, 0.26f));
+            Material darkMetal = CreateEnemyMaterial(new Color(0.12f, 0.15f, 0.16f));
+            Vector3[] positions =
+            {
+                new Vector3(-15.5f, 0f, 24f),
+                new Vector3(15.5f, 0f, 24f),
+                new Vector3(-15.5f, 0f, 51f),
+                new Vector3(15.5f, 0f, 51f)
+            };
+
+            for (int i = 0; i < positions.Length; i++)
+            {
+                GameObject tower = new GameObject("Fortress Automated Watchtower " + (i + 1));
+                tower.transform.position = positions[i];
+                CreateBodyPart("Watchtower Footing", PrimitiveType.Cylinder, tower.transform,
+                    new Vector3(0f, 0.22f, 0f), new Vector3(1.15f, 0.22f, 1.15f), towerStone);
+                CreateBodyPart("Watchtower Mast", PrimitiveType.Cylinder, tower.transform,
+                    new Vector3(0f, 2.15f, 0f), new Vector3(0.28f, 2.15f, 0.28f), towerStone);
+                CreateBodyPart("Watchtower Platform", PrimitiveType.Cube, tower.transform,
+                    new Vector3(0f, 4.15f, 0f), new Vector3(2.1f, 0.28f, 2.1f), darkMetal);
+
+                GameObject head = new GameObject("Watchtower Rotating Gun Head");
+                head.transform.SetParent(tower.transform, false);
+                head.transform.localPosition = new Vector3(0f, 4.55f, 0f);
+                GameObject barrel = CreateBodyPart("Watchtower Barrel", PrimitiveType.Cube,
+                    head.transform, new Vector3(0f, 0f, 0.85f),
+                    new Vector3(0.22f, 0.22f, 1.55f), darkMetal);
+
+                WildFrontier.World.FortressWatchtowerTurret turret =
+                    tower.AddComponent<WildFrontier.World.FortressWatchtowerTurret>();
+                turret.Configure(head.transform, barrel.transform, 23f, 7f, 1.25f);
+            }
         }
 
         private static void CreateFortressApproachBarricades()
