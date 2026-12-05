@@ -1,4 +1,5 @@
 using UnityEngine;
+using WildFrontier.Combat;
 using WildFrontier.Enemies;
 
 namespace WildFrontier.World
@@ -14,6 +15,9 @@ namespace WildFrontier.World
         [SerializeField, Min(1f)] private float threatDetectionRange = 14f;
         [SerializeField, Min(0.1f)] private float threatScanInterval = 0.45f;
         [SerializeField, Min(0.1f)] private float alertHoldDuration = 2.5f;
+        [SerializeField, Min(0.1f)] private float guardAttackRange = 2.3f;
+        [SerializeField, Min(0f)] private float guardAttackDamage = 9f;
+        [SerializeField, Min(0.1f)] private float guardAttackCooldown = 1.4f;
 
         private Vector3 homePosition;
         private Vector3[] waypoints;
@@ -23,6 +27,7 @@ namespace WildFrontier.World
         private Transform alertTarget;
         private float nextThreatScan;
         private float alertRemaining;
+        private float nextGuardAttackTime;
 
         public void Configure(float radius, float speed, bool patrol = true)
         {
@@ -60,6 +65,19 @@ namespace WildFrontier.World
                     {
                         Quaternion alertRotation = Quaternion.LookRotation(threatDirection, Vector3.up);
                         transform.rotation = Quaternion.Slerp(transform.rotation, alertRotation, turnSpeed * Time.deltaTime);
+                    }
+
+                    if (threatDirection.magnitude <= guardAttackRange && Time.time >= nextGuardAttackTime)
+                    {
+                        HealthComponent enemyHealth = alertTarget.GetComponent<HealthComponent>();
+                        if (enemyHealth == null) enemyHealth = alertTarget.GetComponentInParent<HealthComponent>();
+                        if (enemyHealth != null && enemyHealth.IsAlive)
+                        {
+                            enemyHealth.ApplyDamage(guardAttackDamage);
+                            BasicEnemyAI enemyAI = alertTarget.GetComponent<BasicEnemyAI>();
+                            if (enemyAI != null) enemyAI.PlayHitFeedback();
+                            nextGuardAttackTime = Time.time + guardAttackCooldown;
+                        }
                     }
                 }
                 return;
@@ -105,9 +123,17 @@ namespace WildFrontier.World
                 alertTarget = threat.transform;
                 alertRemaining = alertHoldDuration;
             }
-            else if (alertTarget == null)
+            else
             {
-                alertRemaining = 0f;
+                if (alertTarget != null)
+                {
+                    HealthComponent previousHealth = alertTarget.GetComponent<HealthComponent>();
+                    if (previousHealth == null) previousHealth = alertTarget.GetComponentInParent<HealthComponent>();
+                    if (previousHealth == null || !previousHealth.IsAlive)
+                        alertTarget = null;
+                }
+                if (alertTarget == null && alertRemaining <= 0f)
+                    alertRemaining = 0f;
             }
         }
 
