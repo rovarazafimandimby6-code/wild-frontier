@@ -137,6 +137,45 @@ namespace WildFrontier.Enemies
             return nearest;
         }
 
+        public static BasicEnemyAI FindNearestVisibleThreat(
+            Vector3 observerPosition, Vector3 aimOffset, float threatRadius)
+        {
+            float radiusSquared = threatRadius * threatRadius;
+            float bestDistanceSquared = float.MaxValue;
+            BasicEnemyAI nearestThreat = null;
+            Vector3 origin = observerPosition + aimOffset;
+
+            for (int i = ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                BasicEnemyAI enemy = ActiveEnemies[i];
+                if (enemy == null || !enemy.isActiveAndEnabled ||
+                    enemy.health == null || !enemy.health.IsAlive)
+                {
+                    ActiveEnemies.RemoveAt(i);
+                    continue;
+                }
+
+                Vector3 destination = enemy.transform.position + Vector3.up * 1.15f;
+                Vector3 ray = destination - origin;
+                float distanceSquared = ray.sqrMagnitude;
+                if (distanceSquared > radiusSquared || distanceSquared >= bestDistanceSquared ||
+                    distanceSquared < 0.01f)
+                    continue;
+
+                float distance = Mathf.Sqrt(distanceSquared);
+                if (Physics.Raycast(origin, ray / distance, out RaycastHit hit, distance + 0.35f))
+                {
+                    BasicEnemyAI visibleEnemy = hit.transform.GetComponentInParent<BasicEnemyAI>();
+                    if (visibleEnemy != enemy) continue;
+                }
+
+                bestDistanceSquared = distanceSquared;
+                nearestThreat = enemy;
+            }
+
+            return nearestThreat;
+        }
+
         public static BasicEnemyAI FindNearestThreat(Vector3 protectedPosition, float threatRadius)
         {
             float radiusSquared = threatRadius * threatRadius;
