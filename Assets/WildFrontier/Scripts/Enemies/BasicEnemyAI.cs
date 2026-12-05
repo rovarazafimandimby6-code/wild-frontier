@@ -10,7 +10,7 @@ namespace WildFrontier.Enemies
     {
         private static readonly List<BasicEnemyAI> ActiveEnemies = new List<BasicEnemyAI>(16);
         public enum CombatStyle { Agile, Balanced, Heavy }
-        public enum SiegeRole { Scout, Raider, Brute }
+        public enum SiegeRole { Scout, Raider, Brute, Ranged, Leader }
         private enum EnemyState { Patrol, Chase, Return, Dead }
 
         [Header("Target")]
@@ -56,6 +56,10 @@ namespace WildFrontier.Enemies
         private bool targetIsStructure;
         private bool hasBreachedFortification;
         private SiegeRole siegeRole = SiegeRole.Raider;
+        private float baseChaseSpeed;
+        private float baseAttackDamage;
+        private float leaderBoostRemaining;
+        private float nextLeaderAuraTime;
 
         private void Awake()
         {
@@ -173,6 +177,8 @@ namespace WildFrontier.Enemies
             fieldOfView = Mathf.Clamp(newFieldOfView, 30f, 180f);
             combatStyle = newCombatStyle;
             attackWindup = Mathf.Max(0f, newAttackWindup);
+            baseChaseSpeed = chaseSpeed;
+            baseAttackDamage = attackDamage;
             ChoosePatrolPoint();
         }
 
@@ -193,6 +199,21 @@ namespace WildFrontier.Enemies
                 agileStrafeDistance = 0f;
                 attackWindup = Mathf.Max(attackWindup, 0.65f);
             }
+            else if (role == SiegeRole.Ranged)
+            {
+                combatStyle = CombatStyle.Balanced;
+                attackRange = Mathf.Max(attackRange, 10.5f);
+                stoppingDistance = 8f;
+                agileStrafeDistance = 0f;
+                attackWindup = Mathf.Max(attackWindup, 0.35f);
+            }
+            else if (role == SiegeRole.Leader)
+            {
+                combatStyle = CombatStyle.Balanced;
+                agileStrafeDistance = 0f;
+                attackWindup = Mathf.Max(attackWindup, 0.3f);
+                nextLeaderAuraTime = Time.time + 1f;
+            }
             else
             {
                 combatStyle = CombatStyle.Balanced;
@@ -204,6 +225,8 @@ namespace WildFrontier.Enemies
         {
             if (state == EnemyState.Dead) return;
             UpdateHitFlash();
+            UpdateLeaderBoost();
+            if (siegeRole == SiegeRole.Leader) UpdateLeaderAura();
 
             if (Time.time >= nextTargetSelectionTime || target == null || !IsTargetAlive(target))
             {
@@ -430,6 +453,27 @@ namespace WildFrontier.Enemies
                 return;
             }
 
+            if (siegeRole == SiegeRole.Ranged)
+            {
+                Vector3 origin = transform.position + Vector3.up * 1.25f;
+                Vector3 destination = target.position + Vector3.up * 0.9f;
+                Vector3 shotDirection = destination - origin;
+                float shotDistance = shotDirection.magnitude;
+                if (shotDistance > 0.01f &&
+                    Physics.Raycast(origin, shotDirection.normalized, out RaycastHit hit, shotDistance + 0.4f))
+                {
+                    if (hit.transform == target || hit.transform.IsChildOf(target))
+                    {
+                        HealthComponent rangedTargetHealth = target.GetComponent<HealthComponent>();
+                        if (rangedTargetHealth == null)
+                            rangedTargetHealth = target.GetComponentInParent<HealthComponent>();
+                        if (rangedTargetHealth != null)
+                            rangedTargetHealth.ApplyDamage(attackDamage);
+                    }
+                }
+                return;
+            }
+
             HealthComponent playerHealth = target.GetComponent<HealthComponent>();
             if (playerHealth == null) playerHealth = target.GetComponentInParent<HealthComponent>();
             if (playerHealth != null)
@@ -480,6 +524,42 @@ namespace WildFrontier.Enemies
             if (visualMaterial == null || state == EnemyState.Dead) return;
             visualMaterial.color = new Color(1f, 0.9f, 0.78f, 1f);
             hitFlashRemaining = 0.14f;
+        }
+
+        private void UpdateLeaderAura()
+        {
+            if (Time.time < nextLeaderAuraTime) return;
+            nextLeaderAuraTime = Time.time + 3.5f;
+            for (int i = ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                BasicEnemyAI ally = ActiveEnemies[i];
+                if (ally == null || ally == this || !ally.isActiveAndEnabled ||
+                    ally.health == null || !ally.health.IsAlive)
+                    continue;
+                if ((ally.transform.position - transform.position).sqrMagnitude <= 18f * 18f)
+                    ally.ReceiveLeaderRally(4.5f);
+            }
+        }
+
+        private void ReceiveLeaderRally(float duration)
+        {
+            if (leaderBoostRemaining <= 0f)
+            {
+                chaseSpeed = baseChaseSpeed * 1.15f;
+                attackDamage = baseAttackDamage * 1.15f;
+            }
+            leaderBoostRemaining = Mathf.Max(leaderBoostRemaining, duration);
+        }
+
+        private void UpdateLeaderBoost()
+        {
+            if (leaderBoostRemaining <= 0f) return;
+            leaderBoostRemaining -= Time.deltaTime;
+            if (leaderBoostRemaining <= 0f)
+            {
+                chaseSpeed = baseChaseSpeed;
+                attackDamage = baseAttackDamage;
+            }
         }
 
         private void UpdateHitFlash()
