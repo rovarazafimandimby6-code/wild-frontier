@@ -77,6 +77,7 @@ namespace WildFrontier.World
 
         public bool TryUpgrade(out string message)
         {
+            bool wasDestroyed = destroyed;
             if (!FortressDefenseManager.TryUpgrade(structureId, out message)) return false;
             maximumHealth = baseHealth + FortressDefenseManager.GetUpgradeLevel(structureId) * baseHealth * 0.35f;
             currentHealth = maximumHealth;
@@ -85,6 +86,7 @@ namespace WildFrontier.World
             if (solidCollider != null) solidCollider.enabled = true;
             destroyed = false;
             ApplyUpgradeVisual(FortressDefenseManager.GetUpgradeLevel(structureId));
+            if (wasDestroyed) message = "Structure reconstruite et renforcée. " + message;
             return true;
         }
 
