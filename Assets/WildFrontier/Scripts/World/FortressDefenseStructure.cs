@@ -47,6 +47,7 @@ namespace WildFrontier.World
             if (currentHealth <= 0f) BreakStructure();
             else if (currentHealth > maximumHealth) currentHealth = maximumHealth;
             ApplyUpgradeVisual(level);
+            if (!destroyed) UpdateDamageVisual();
         }
 
         private string HealthKey { get { return "WildFrontier.V1.StructureHealth." + structureId; } }
