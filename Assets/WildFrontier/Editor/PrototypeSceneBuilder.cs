@@ -365,6 +365,27 @@ namespace WildFrontier.EditorTools
                 fragment.transform.localRotation = Quaternion.Euler(0f, 0f, (i % 2 == 0) ? 12f : -12f);
             }
 
+            ConfigureMysteryArtifact("MYSTERY - Roadside Broken Sentinel", "Sentinelle brisée",
+                "Une borne ancienne domine l'ancienne route. Ses marques ne ressemblent à aucune écriture connue.", 20);
+            ConfigureMysteryArtifact("MYSTERY - Forest Whisper Circle", "Cercle des murmures",
+                "Neuf pierres encerclent un fragment froid. La mousse est absente autour du cercle, comme si quelque chose veillait ici.", 45);
+            ConfigureMysteryArtifact("MYSTERY - Highland Ancestral Fragment", "Fragment ancestral",
+                "Un vestige de rituel oublié près des hauts plateaux. Le bol semble avoir été récemment déplacé.", 30);
+            ConfigureMysteryArtifact("MYSTERY - Airport Sealed Case", "Caisse scellée de l'aéroport",
+                "Le boîtier est verrouillé et porte un symbole gravé. Il faudra trouver comment l'ouvrir.", 35);
+            ConfigureMysteryArtifact("MYSTERY - Buried Desert Tablet", "Tablette du désert",
+                "Des lignes gravées disparaissent sous le sable. Une partie du message manque.", 40);
+            ConfigureMysteryArtifact("MYSTERY - Silent Signal Device", "Balise silencieuse",
+                "L'appareil est hors service, mais son noyau reste intact. Il semble orienté vers la forêt.", 50);
+            ConfigureMysteryArtifact("MYSTERY - Rootbound Idol", "Idole prisonnière des racines",
+                "Une petite figure de pierre est presque avalée par les racines. Ses yeux reflètent une lueur étrange.", 55);
+            ConfigureMysteryArtifact("MYSTERY - Lake Submerged Marker", "Repère englouti",
+                "Un repère ancien affleure à peine sous l'eau. Des symboles se poursuivent sous la surface.", 30);
+            ConfigureMysteryArtifact("MYSTERY - Roadside Buried Cache", "Cache oubliée",
+                "Une cache métallique affleure sous la terre. Elle semble avoir été enterrée à la hâte.", 25);
+            ConfigureMysteryArtifact("MYSTERY - Ravine Bone Chimes", "Carillons du ravin",
+                "Des fragments métalliques pendent sans vent. Leur disposition évoque un signal plutôt qu'un instrument.", 35);
+
             // Broken fragments form a faint trail toward a second hidden object.
             for (int i = 0; i < 7; i++)
             {
@@ -375,6 +396,26 @@ namespace WildFrontier.EditorTools
                     new Vector3(0.16f, 0.12f, 0.12f), wornStone);
                 fragment.transform.localRotation = Quaternion.Euler(0f, i * 29f, i * 4f);
             }
+        }
+
+        private static void ConfigureMysteryArtifact(string objectName, string title,
+            string description, int reward)
+        {
+            GameObject artifactObject = GameObject.Find(objectName);
+            if (artifactObject == null)
+            {
+                Debug.LogWarning("Mystery artifact root not found: " + objectName);
+                return;
+            }
+
+            WildFrontier.World.MysteryArtifact artifact =
+                artifactObject.GetComponent<WildFrontier.World.MysteryArtifact>();
+            if (artifact == null)
+                artifact = artifactObject.AddComponent<WildFrontier.World.MysteryArtifact>();
+
+            string id = objectName.Replace("MYSTERY - ", string.Empty)
+                .ToLowerInvariant().Replace(" ", "_");
+            artifact.Configure(id, title, description, reward);
         }
 
         private static void CreateMalagasyLandmarks()
