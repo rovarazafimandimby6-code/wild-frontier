@@ -1142,6 +1142,82 @@ namespace WildFrontier.EditorTools
                     new Vector3(x, 0.75f, -39f - (i % 3) * 2f),
                     new Vector3(0.13f, 0.85f, 0.13f), reedGreen);
             }
+
+            CreateBiomeTransitions(jungleMid, jungleBark, dryRock, dryWood, shore, lakeShallow);
+        }
+
+        private static void CreateBiomeTransitions(Material forest, Material bark,
+            Material desertRock, Material dryWood, Material stone, Material streamWater)
+        {
+            // A narrow valley opens between the great forest and the lake basin.
+            Material valleyEarth = CreateEnemyMaterial(new Color(0.31f, 0.25f, 0.18f));
+            Material cliffRock = CreateEnemyMaterial(new Color(0.34f, 0.32f, 0.28f));
+            Material gravel = CreateEnemyMaterial(new Color(0.46f, 0.42f, 0.34f));
+            CreateRoadSegment("Forest To Lake Winding Stone Trail",
+                new Vector3(-55f, 0.05f, -52f), new Vector3(-15f, 0.05f, -43f), 2.5f, gravel);
+            CreateRoadSegment("Lake Basin Shore Trail",
+                new Vector3(-15f, 0.05f, -43f), new Vector3(28f, 0.05f, -37f), 2.8f, gravel);
+
+            for (int i = 0; i < 7; i++)
+            {
+                float z = -84f + i * 12f;
+                float height = 3.5f + (i % 3) * 1.1f;
+                CreateBodyPart("Valley Western Cliff " + i, PrimitiveType.Sphere, transformForWorld(),
+                    new Vector3(-27f - (i % 2) * 3f, height, z),
+                    new Vector3(5.2f, height, 7.5f), cliffRock);
+                CreateBodyPart("Valley Eastern Cliff " + i, PrimitiveType.Sphere, transformForWorld(),
+                    new Vector3(-1f + (i % 2) * 2f, height + 0.5f, z + 3f),
+                    new Vector3(4.8f, height + 0.5f, 7f), cliffRock);
+            }
+            for (int i = 0; i < 9; i++)
+            {
+                float x = -22f + i * 5.3f;
+                CreateBodyPart("Valley Stream Stone " + i, PrimitiveType.Sphere, transformForWorld(),
+                    new Vector3(x, 0.18f, -59f + (i % 3) * 2.4f),
+                    new Vector3(0.9f, 0.32f, 1.1f), stone);
+            }
+            CreateBodyPart("Valley Shallow Water Run",
+                PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-1f, 0.035f, -56f), new Vector3(2.1f, 0.055f, 25f), streamWater);
+            CreateOvergrowthTree("Valley Lone Giant Tree",
+                new Vector3(-18f, 0f, -45f), 1.25f, forest, bark);
+            CreateForestBrush("Valley Fern Patch A", new Vector3(-32f, 0f, -49f), forest, bark);
+            CreateForestBrush("Valley Fern Patch B", new Vector3(-8f, 0f, -76f), forest, bark);
+
+            // A rugged escarpment marks the gradual change from green land to desert.
+            CreateRoadSegment("Eastern Desert Access Track",
+                new Vector3(113f, 0.05f, 18f), new Vector3(91f, 0.05f, 57f), 2.7f, gravel);
+            for (int i = 0; i < 8; i++)
+            {
+                float x = 48f + i * 12f;
+                float z = 39f + (i % 3) * 4f;
+                CreateBodyPart("Desert Border Escarpment " + i, PrimitiveType.Sphere,
+                    transformForWorld(), new Vector3(x, 1.0f + (i % 3) * 0.6f, z),
+                    new Vector3(5.5f, 2.0f + (i % 3) * 0.8f, 4.2f), desertRock);
+            }
+            // Dry seasonal riverbed cuts across the sand, with scattered stones.
+            CreateRoadSegment("Desert Dry Riverbed North",
+                new Vector3(53f, 0.045f, 94f), new Vector3(91f, 0.045f, 118f), 3.8f, valleyEarth);
+            CreateRoadSegment("Desert Dry Riverbed South",
+                new Vector3(91f, 0.045f, 118f), new Vector3(126f, 0.045f, 94f), 3.2f, valleyEarth);
+            for (int i = 0; i < 12; i++)
+            {
+                float x = 52f + i * 6.1f;
+                float z = 93f + (i % 4) * 5.5f;
+                CreateBodyPart("Desert Dry Creek Pebble " + i, PrimitiveType.Sphere,
+                    transformForWorld(), new Vector3(x, 0.16f, z),
+                    new Vector3(0.55f, 0.24f, 0.72f), dryWood);
+            }
+
+            // A rocky overlook gives a clear view across the large lake.
+            CreateRoadSegment("Great Lake Southern Lookout Trail",
+                new Vector3(52f, 0.05f, -111f), new Vector3(42f, 0.05f, -101f), 2.2f, gravel);
+            for (int i = 0; i < 5; i++)
+            {
+                CreateBodyPart("Lake Southern Lookout Rock " + i, PrimitiveType.Sphere,
+                    transformForWorld(), new Vector3(12f + i * 13f, 1.2f + (i % 2), -103f),
+                    new Vector3(4.2f, 2.3f, 3.8f), cliffRock);
+            }
         }
 
         private static void CreateOvergrowthTree(string name, Vector3 position, float scale,
