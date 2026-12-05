@@ -17,6 +17,8 @@ namespace WildFrontier.World
         private static Material scoutMaterial;
         private static Material raiderMaterial;
         private static Material bruteMaterial;
+        private static Material rangedMaterial;
+        private static Material leaderMaterial;
 
         private readonly List<BasicEnemyAI> spawnedEnemies = new List<BasicEnemyAI>(16);
         private int waveNumber;
@@ -127,11 +129,14 @@ namespace WildFrontier.World
 
         private BasicEnemyAI SpawnSiegeEnemy(int index, int count)
         {
-            // Role distribution: a scout probes the perimeter, raiders pressure defenses,
-            // and a brute joins from wave three onward.
+            // Each assault gains a specialist: ranged pressure from wave two,
+            // a heavy breaker from wave three, and a rallying leader from wave four.
             bool brute = waveNumber >= 3 && index == count - 1;
-            bool scout = !brute && index == 0;
-            string roleName = brute ? "Brute" : scout ? "Scout" : "Raider";
+            bool ranged = waveNumber >= 2 && index == count - 2;
+            bool leader = waveNumber >= 4 && index == 0;
+            bool scout = !brute && !ranged && !leader && index == 0;
+            string roleName = brute ? "Brute" : ranged ? "Tireur" :
+                leader ? "Chef de raid" : scout ? "Scout" : "Raider";
 
             float angle = (Mathf.PI * 2f * index / Mathf.Max(1, count)) +
                 Random.Range(-0.22f, 0.22f);
@@ -143,18 +148,21 @@ namespace WildFrontier.World
             enemy.transform.position = position;
 
             Color roleColor = brute ? new Color(0.19f, 0.12f, 0.13f) :
+                ranged ? new Color(0.28f, 0.34f, 0.20f) :
+                leader ? new Color(0.52f, 0.34f, 0.12f) :
                 scout ? new Color(0.24f, 0.31f, 0.22f) :
                 new Color(0.48f, 0.20f, 0.12f);
-            Material roleMaterial = GetRoleMaterial(brute, scout, roleColor);
+            Material roleMaterial = GetRoleMaterial(brute, scout, ranged, leader, roleColor);
 
             CreateVisualPart(enemy.transform, PrimitiveType.Capsule, "Torso",
                 new Vector3(0f, 1.02f, 0f),
                 brute ? new Vector3(1.08f, 1.12f, 0.9f) :
                 scout ? new Vector3(0.68f, 0.92f, 0.68f) :
+                leader ? new Vector3(0.94f, 1.08f, 0.86f) :
                 new Vector3(0.82f, 1f, 0.82f), roleMaterial);
             CreateVisualPart(enemy.transform, PrimitiveType.Sphere, "Head",
                 new Vector3(0f, 2.05f, 0f),
-                brute ? new Vector3(0.62f, 0.62f, 0.62f) :
+                brute || leader ? new Vector3(0.62f, 0.62f, 0.62f) :
                 new Vector3(0.42f, 0.42f, 0.42f), roleMaterial);
             if (brute)
             {
@@ -166,35 +174,54 @@ namespace WildFrontier.World
                 CreateVisualPart(enemy.transform, PrimitiveType.Cube, "Scout Pack",
                     new Vector3(0f, 1.15f, -0.43f), new Vector3(0.42f, 0.58f, 0.24f), roleMaterial);
             }
+            else if (ranged)
+            {
+                CreateVisualPart(enemy.transform, PrimitiveType.Cube, "Ranged Weapon",
+                    new Vector3(0.38f, 1.34f, 0.36f), new Vector3(0.16f, 0.16f, 0.95f), roleMaterial);
+                CreateVisualPart(enemy.transform, PrimitiveType.Cube, "Weapon Stock",
+                    new Vector3(0.38f, 1.34f, -0.12f), new Vector3(0.22f, 0.22f, 0.28f), roleMaterial);
+            }
+            else if (leader)
+            {
+                CreateVisualPart(enemy.transform, PrimitiveType.Cube, "Leader Shoulder Mark",
+                    new Vector3(0f, 1.72f, 0f), new Vector3(1.12f, 0.22f, 0.72f), roleMaterial);
+                CreateVisualPart(enemy.transform, PrimitiveType.Cube, "Leader Crest",
+                    new Vector3(0f, 2.42f, 0f), new Vector3(0.22f, 0.28f, 0.22f), roleMaterial);
+            }
 
             CharacterController controller = enemy.AddComponent<CharacterController>();
-            controller.height = brute ? 2.35f : 2f;
-            controller.radius = brute ? 0.48f : scout ? 0.32f : 0.38f;
+            controller.height = brute || leader ? 2.35f : 2f;
+            controller.radius = brute || leader ? 0.46f : scout ? 0.32f : 0.38f;
             controller.center = Vector3.up * (controller.height * 0.5f);
             controller.slopeLimit = 45f;
             controller.stepOffset = 0.3f;
 
             HealthComponent health = enemy.AddComponent<HealthComponent>();
             float waveBonus = Mathf.Min(waveNumber, 5) * 8f;
-            health.SetMaxHealth((brute ? 145f : scout ? 52f : 85f) + waveBonus);
+            float baseHealth = brute ? 145f : leader ? 175f : ranged ? 78f : scout ? 52f : 85f;
+            health.SetMaxHealth(baseHealth + waveBonus);
 
             BasicEnemyAI ai = enemy.AddComponent<BasicEnemyAI>();
-            float speed = brute ? 2.05f : scout ? 3.35f : 2.8f;
-            float damage = brute ? 23f : scout ? 8f : 12f;
+            float speed = brute ? 2.05f : scout ? 3.35f : ranged ? 2.25f : leader ? 2.55f : 2.8f;
+            float damage = brute ? 23f : scout ? 8f : ranged ? 13f : leader ? 16f : 12f;
             damage *= 1f + Mathf.Min(Mathf.Max(0, waveNumber - 1), 5) * 0.06f;
-            float cooldown = brute ? 2.25f : scout ? 1.05f : 1.45f;
-            float range = brute ? 2.25f : scout ? 1.45f : 1.65f;
-            float windup = brute ? 0.72f : scout ? 0.08f : 0.18f;
+            float cooldown = brute ? 2.25f : scout ? 1.05f : ranged ? 1.8f : leader ? 1.5f : 1.45f;
+            float range = brute ? 2.25f : scout ? 1.45f : ranged ? 10.5f : leader ? 1.9f : 1.65f;
+            float windup = brute ? 0.72f : scout ? 0.08f : ranged ? 0.35f : leader ? 0.3f : 0.18f;
             BasicEnemyAI.CombatStyle style = brute ? BasicEnemyAI.CombatStyle.Heavy :
                 scout ? BasicEnemyAI.CombatStyle.Agile : BasicEnemyAI.CombatStyle.Balanced;
-            ai.Configure(scout ? 42f : 38f, scout ? 1.8f : 1.35f, speed,
-                damage, cooldown, range, scout ? 3.5f : 2f, 180f, style, windup);
-            ai.SetSiegeRole(brute ? BasicEnemyAI.SiegeRole.Brute :
-                scout ? BasicEnemyAI.SiegeRole.Scout : BasicEnemyAI.SiegeRole.Raider);
+            ai.Configure(ranged ? 40f : leader ? 40f : scout ? 42f : 38f,
+                scout ? 1.8f : 1.35f, speed, damage, cooldown, range,
+                scout ? 3.5f : 2f, 180f, style, windup);
+            BasicEnemyAI.SiegeRole role = brute ? BasicEnemyAI.SiegeRole.Brute :
+                ranged ? BasicEnemyAI.SiegeRole.Ranged :
+                leader ? BasicEnemyAI.SiegeRole.Leader :
+                scout ? BasicEnemyAI.SiegeRole.Scout : BasicEnemyAI.SiegeRole.Raider;
+            ai.SetSiegeRole(role);
             return ai;
         }
 
-        private static Material GetRoleMaterial(bool brute, bool scout, Color color)
+        private static Material GetRoleMaterial(bool brute, bool scout, bool ranged, bool leader, Color color)
         {
             if (brute)
             {
@@ -205,6 +232,16 @@ namespace WildFrontier.World
             {
                 if (scoutMaterial == null) scoutMaterial = CreateRoleMaterial(color);
                 return scoutMaterial;
+            }
+            if (ranged)
+            {
+                if (rangedMaterial == null) rangedMaterial = CreateRoleMaterial(color);
+                return rangedMaterial;
+            }
+            if (leader)
+            {
+                if (leaderMaterial == null) leaderMaterial = CreateRoleMaterial(color);
+                return leaderMaterial;
             }
             if (raiderMaterial == null) raiderMaterial = CreateRoleMaterial(color);
             return raiderMaterial;
