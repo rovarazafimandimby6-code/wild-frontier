@@ -165,9 +165,15 @@ namespace WildFrontier.World
                 else if (nearestGate != null)
                     buttonText.text = nearestGate.ActionLabel;
                 else if (nearestStructure != null)
+                {
+                    FortressWatchtowerTurret turret =
+                        nearestStructure.GetComponent<FortressWatchtowerTurret>();
                     buttonText.text = nearestStructure.NeedsRepair
                         ? "RÉPARER : " + nearestStructure.DisplayName
-                        : "RENFORCER : " + nearestStructure.DisplayName;
+                        : turret != null && turret.NeedsAmmo
+                            ? "RÉAPPROVISIONNER : " + nearestStructure.DisplayName
+                            : "RENFORCER : " + nearestStructure.DisplayName;
+                }
             }
         }
 
@@ -211,7 +217,14 @@ namespace WildFrontier.World
                 if (dialogueStructure.NeedsRepair)
                     dialogueStructure.TryRepair(out result);
                 else
-                    dialogueStructure.TryUpgrade(out result);
+                {
+                    FortressWatchtowerTurret turret =
+                        dialogueStructure.GetComponent<FortressWatchtowerTurret>();
+                    if (turret != null && turret.NeedsAmmo)
+                        turret.TryReload(out result);
+                    else
+                        dialogueStructure.TryUpgrade(out result);
+                }
                 dialogueText.text = dialogueStructure.DisplayName + "\n\n" + result
                     + "\n\nStock : " + FortressDefenseManager.GetStockSummary();
                 dialoguePanel.SetActive(true);
