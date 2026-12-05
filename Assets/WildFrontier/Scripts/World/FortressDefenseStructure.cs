@@ -171,8 +171,37 @@ namespace WildFrontier.World
             PlayerPrefs.SetFloat(HealthKey, currentHealth);
             PlayerPrefs.Save();
             flashTimer = 0.12f;
-            if (currentHealth <= 0f) BreakStructure();
+            if (currentHealth <= 0f)
+            {
+                FortressBattleLedger.RecordStructureDestroyed();
+                SpawnRubble();
+                BreakStructure();
+            }
             else UpdateDamageVisual();
+        }
+
+        private void SpawnRubble()
+        {
+            Vector3 origin = visualRenderer != null ? visualRenderer.bounds.center : transform.position;
+            for (int i = 0; i < 4; i++)
+            {
+                GameObject fragment = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                fragment.name = displayName + " rubble";
+                fragment.transform.position = origin + Random.insideUnitSphere * 0.45f + Vector3.up * 0.35f;
+                fragment.transform.rotation = Random.rotation;
+                fragment.transform.localScale = new Vector3(
+                    Random.Range(0.18f, 0.42f),
+                    Random.Range(0.12f, 0.28f),
+                    Random.Range(0.18f, 0.38f));
+                Renderer fragmentRenderer = fragment.GetComponent<Renderer>();
+                if (fragmentRenderer != null && runtimeMaterial != null)
+                    fragmentRenderer.sharedMaterial = runtimeMaterial;
+                Rigidbody body = fragment.AddComponent<Rigidbody>();
+                body.mass = 4f;
+                body.AddForce((Random.insideUnitSphere + Vector3.up).normalized * Random.Range(1.5f, 3.5f),
+                    ForceMode.Impulse);
+                Destroy(fragment, 14f);
+            }
         }
 
         private void Update()
