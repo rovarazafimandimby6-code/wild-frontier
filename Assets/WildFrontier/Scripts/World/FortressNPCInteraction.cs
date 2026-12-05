@@ -57,8 +57,8 @@ namespace WildFrontier.World
             switch (dialogueType)
             {
                 case NPCDialogueType.Guard:
-                    return "Halte, voyageur. Le fort est sous notre protection.\n"
-                        + "Restez sur les chemins autorises et signalez toute menace a la garde.";
+                    return GetMilitaryDialogue() + "\nHalte, voyageur. Le fort est sous notre protection. "
+                        + "Signalez toute menace a la garnison.";
                 case NPCDialogueType.Merchant:
                     return "Bienvenue au comptoir.\n"
                         + "Je m’occupe du ravitaillement du fort. Je peux vous renseigner "
