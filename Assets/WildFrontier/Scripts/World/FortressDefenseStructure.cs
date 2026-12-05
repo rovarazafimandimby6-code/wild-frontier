@@ -158,7 +158,7 @@ namespace WildFrontier.World
             PlayerPrefs.Save();
             destroyed = false;
             if (solidCollider != null) solidCollider.enabled = true;
-            if (runtimeMaterial != null) runtimeMaterial.color = intactColor;
+            UpdateDamageVisual();
             message += " 35 % de la résistance maximale récupérée.";
             return true;
         }
@@ -171,14 +171,29 @@ namespace WildFrontier.World
             PlayerPrefs.Save();
             flashTimer = 0.12f;
             if (currentHealth <= 0f) BreakStructure();
+            else UpdateDamageVisual();
         }
 
         private void Update()
         {
-            if (flashTimer <= 0f || runtimeMaterial == null) return;
+            if (runtimeMaterial == null || flashTimer <= 0f) return;
             flashTimer -= Time.deltaTime;
             runtimeMaterial.color = flashTimer > 0f
-                ? new Color(0.9f, 0.22f, 0.12f, 1f) : intactColor;
+                ? new Color(0.9f, 0.22f, 0.12f, 1f)
+                : DamagedColor();
+        }
+
+        private Color DamagedColor()
+        {
+            float damage = 1f - Mathf.Clamp01(HealthFraction);
+            Color worn = Color.Lerp(intactColor, new Color(0.30f, 0.22f, 0.17f, 1f), damage * 0.78f);
+            return Color.Lerp(worn, new Color(0.55f, 0.24f, 0.12f, 1f), damage * 0.18f);
+        }
+
+        private void UpdateDamageVisual()
+        {
+            if (runtimeMaterial != null && !destroyed)
+                runtimeMaterial.color = DamagedColor();
         }
 
         private void BreakStructure()
