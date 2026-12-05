@@ -26,6 +26,7 @@ namespace WildFrontier.EditorTools
             CreateMalagasyLandmarks();
             CreateMalagasyMarketAndLivestock();
             CreateMalagasyRoadsAndTerraces();
+            CreateOuterWilds();
             CreateFortressLife();
             GameObject player = CreatePlayer();
             CreateCompanions(player.transform);
@@ -535,6 +536,145 @@ namespace WildFrontier.EditorTools
                     new Vector3(side * 1.35f, 0.55f, 0f), new Vector3(0.62f, 0.12f, 0.62f), wood)
                     .transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             }
+        }
+
+        private static void CreateOuterWilds()
+        {
+            Material stone = CreateEnemyMaterial(new Color(0.32f, 0.34f, 0.32f));
+            Material oldStone = CreateEnemyMaterial(new Color(0.40f, 0.37f, 0.31f));
+            Material timber = CreateEnemyMaterial(new Color(0.25f, 0.16f, 0.09f));
+            Material rust = CreateEnemyMaterial(new Color(0.34f, 0.19f, 0.12f));
+            Material fadedPaint = CreateEnemyMaterial(new Color(0.38f, 0.42f, 0.36f));
+            Material water = CreateEnemyMaterial(new Color(0.10f, 0.36f, 0.48f));
+            Material foam = CreateEnemyMaterial(new Color(0.72f, 0.84f, 0.82f));
+            Material forest = CreateEnemyMaterial(new Color(0.13f, 0.29f, 0.14f));
+            Material forestLight = CreateEnemyMaterial(new Color(0.22f, 0.39f, 0.18f));
+            Material earth = CreateEnemyMaterial(new Color(0.34f, 0.22f, 0.13f));
+
+            // Two small defensive posts on the outer approaches to the main fortress.
+            CreateSmallOutpost("West Road Outpost", new Vector3(-43f, 0f, 18f), stone, timber, oldStone);
+            CreateSmallOutpost("East River Outpost", new Vector3(43f, 0f, 36f), stone, timber, oldStone);
+
+            // Abandoned highland homestead, partly collapsed and reclaimed by vegetation.
+            GameObject ruin = new GameObject("Abandoned Highland House");
+            ruin.transform.position = new Vector3(-43f, 0f, -13f);
+            CreateBodyPart("Abandoned House Foundation", PrimitiveType.Cube, ruin.transform,
+                new Vector3(0f, 0.18f, 0f), new Vector3(8f, 0.36f, 6f), oldStone);
+            CreateBlock("Abandoned House Rear Wall", new Vector3(-43f, 1.55f, -15.8f), new Vector3(7.2f, 3.1f, 0.35f), oldStone);
+            CreateBlock("Abandoned House Left Wall", new Vector3(-46.8f, 1.35f, -13f), new Vector3(0.35f, 2.7f, 5.5f), oldStone);
+            CreateBlock("Abandoned House Broken Wall", new Vector3(-40.2f, 0.8f, -13.4f), new Vector3(0.35f, 1.6f, 3.8f), oldStone);
+            CreateBodyPart("Abandoned House Fallen Beam", PrimitiveType.Cube, ruin.transform,
+                new Vector3(0.5f, 2.5f, -0.5f), new Vector3(5.2f, 0.22f, 0.24f), timber);
+            CreateBodyPart("Abandoned House Roof Remnant", PrimitiveType.Cube, ruin.transform,
+                new Vector3(-1.8f, 3.0f, -0.2f), new Vector3(3.5f, 0.22f, 3.1f), rust);
+            CreateBodyPart("Abandoned House Door", PrimitiveType.Cube, ruin.transform,
+                new Vector3(0.4f, 0.9f, 2.85f), new Vector3(1.0f, 1.8f, 0.12f), timber);
+            CreateBarrel("Abandoned House Old Barrel", new Vector3(-39.5f, 0f, -11f), timber);
+            CreateBlock("Abandoned Cart Debris", new Vector3(-47f, 0.35f, -9f), new Vector3(2.5f, 0.3f, 1.4f), timber);
+
+            // A rusted, abandoned utility vehicle beside the old track.
+            CreateAbandonedVehicle(new Vector3(31f, 0f, 13f), rust, fadedPaint, timber);
+
+            // Dense but low-cost forest pockets around the trails and stream.
+            for (int i = 0; i < 7; i++)
+            {
+                float z = -5f + i * 5.2f;
+                CreateTree("West Forest Tree " + i, new Vector3(-53f + (i % 2) * 4f, 0f, z), forest);
+                CreateTree("East Forest Tree " + i, new Vector3(53f - (i % 2) * 3f, 0f, z + 2f), forestLight);
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                float x = -30f + i * 15f;
+                CreateTree("Southern Forest Tree " + i, new Vector3(x, 0f, 56f), forest);
+            }
+
+            // Extend the existing highland stream into a rocky river and waterfall.
+            CreateBodyPart("Outer River Channel", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(43f, 0.02f, 14f), new Vector3(4.2f, 0.06f, 28f), water);
+            CreateBodyPart("Waterfall Rock Ledge", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(43f, 1.4f, 25f), new Vector3(8f, 2.8f, 3.5f), stone);
+            CreateBodyPart("Waterfall Falling Water", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(43f, 1.55f, 23.0f), new Vector3(3.2f, 2.8f, 0.12f), water);
+            CreateBodyPart("Waterfall Lower Pool", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(43f, 0.09f, 19.5f), new Vector3(5.8f, 0.08f, 3.8f), water);
+            CreateBodyPart("Waterfall Foam", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(43f, 0.18f, 21f), new Vector3(2.4f, 0.12f, 0.8f), foam);
+            CreateBodyPart("Waterfall Left Rock", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(39.2f, 1.2f, 22.5f), new Vector3(2.1f, 1.5f, 2.2f), oldStone);
+            CreateBodyPart("Waterfall Right Rock", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(46.8f, 1.1f, 22.8f), new Vector3(2.2f, 1.4f, 2.0f), oldStone);
+            CreateBodyPart("River Bank North", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(39.8f, 0.22f, 14f), new Vector3(1.1f, 0.4f, 28f), forest);
+            CreateBodyPart("River Bank South", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(46.2f, 0.22f, 14f), new Vector3(1.1f, 0.4f, 28f), forestLight);
+
+            // Stones, reeds and fallen timber make the watercourse less geometric.
+            for (int i = 0; i < 8; i++)
+            {
+                float z = 4f + i * 3.2f;
+                CreateBodyPart("River Boulder " + i, PrimitiveType.Sphere, transformForWorld(),
+                    new Vector3(38.1f + (i % 2) * 9.5f, 0.35f, z),
+                    new Vector3(0.65f + (i % 3) * 0.2f, 0.42f, 0.7f), oldStone);
+            }
+            CreateBodyPart("Fallen Tree Near Water", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(48f, 0.55f, 10f), new Vector3(0.22f, 2.8f, 0.22f), timber);
+        }
+
+        private static void CreateSmallOutpost(string name, Vector3 position,
+            Material stone, Material timber, Material roof)
+        {
+            GameObject root = new GameObject(name);
+            root.transform.position = position;
+            CreateBlock(name + " Wall North", position + new Vector3(0f, 1.5f, 4f),
+                new Vector3(12f, 3f, 0.8f), stone);
+            CreateBlock(name + " Wall West", position + new Vector3(-6f, 1.5f, 0f),
+                new Vector3(0.8f, 3f, 8f), stone);
+            CreateBlock(name + " Wall East", position + new Vector3(6f, 1.5f, 0f),
+                new Vector3(0.8f, 3f, 8f), stone);
+            CreateBlock(name + " Gate Pillar Left", position + new Vector3(-2f, 1.7f, -4f),
+                new Vector3(0.7f, 3.4f, 0.8f), roof);
+            CreateBlock(name + " Gate Pillar Right", position + new Vector3(2f, 1.7f, -4f),
+                new Vector3(0.7f, 3.4f, 0.8f), roof);
+            CreateBlock(name + " Gate Beam", position + new Vector3(0f, 3.25f, -4f),
+                new Vector3(4.7f, 0.5f, 0.8f), roof);
+            CreateBlock(name + " Guard Shelter", position + new Vector3(0f, 1.1f, 2f),
+                new Vector3(4f, 2.2f, 2.6f), timber);
+            CreateBlock(name + " Shelter Roof", position + new Vector3(0f, 2.35f, 2f),
+                new Vector3(4.8f, 0.35f, 3.2f), roof);
+            CreateWatchTower(name + " Lookout", position + new Vector3(4f, 0f, 3f), stone, timber, roof);
+            CreateBodyPart("Outpost Signal Fire", PrimitiveType.Cylinder, root.transform,
+                new Vector3(-3.6f, 0.3f, 1.4f), new Vector3(0.7f, 0.3f, 0.7f), timber);
+            CreateBlock(name + " Supply Crate", position + new Vector3(-3.5f, 0.55f, -1f),
+                new Vector3(1f, 1.1f, 1f), timber);
+        }
+
+        private static void CreateAbandonedVehicle(Vector3 position, Material rust,
+            Material fadedPaint, Material rubber)
+        {
+            GameObject car = new GameObject("Abandoned Rusted Utility Vehicle");
+            car.transform.position = position;
+            CreateBodyPart("Vehicle Chassis", PrimitiveType.Cube, car.transform,
+                new Vector3(0f, 0.78f, 0f), new Vector3(2.3f, 0.48f, 4.2f), rust);
+            CreateBodyPart("Vehicle Cabin", PrimitiveType.Cube, car.transform,
+                new Vector3(0f, 1.65f, -0.25f), new Vector3(2.05f, 1.35f, 2.1f), fadedPaint);
+            CreateBodyPart("Vehicle Hood", PrimitiveType.Cube, car.transform,
+                new Vector3(0f, 1.28f, 1.45f), new Vector3(2.05f, 0.42f, 1.25f), rust);
+            CreateBodyPart("Vehicle Windshield", PrimitiveType.Cube, car.transform,
+                new Vector3(0f, 1.82f, 0.78f), new Vector3(1.8f, 0.78f, 0.05f),
+                CreateEnemyMaterial(new Color(0.12f, 0.20f, 0.22f)));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int axle = -1; axle <= 1; axle += 2)
+                {
+                    CreateBodyPart("Vehicle Wheel", PrimitiveType.Cylinder, car.transform,
+                        new Vector3(side * 1.08f, 0.48f, axle * 1.35f),
+                        new Vector3(0.48f, 0.22f, 0.48f), rubber);
+                }
+            }
+            CreateBodyPart("Vehicle Broken Door", PrimitiveType.Cube, car.transform,
+                new Vector3(1.05f, 1.25f, -0.2f), new Vector3(0.12f, 1.1f, 1.5f), rust);
+            CreateBodyPart("Vehicle Rear Cargo", PrimitiveType.Cube, car.transform,
+                new Vector3(0f, 1.18f, -1.55f), new Vector3(1.9f, 0.55f, 1.1f), timber);
         }
 
         private static void CreateFortressLife()
