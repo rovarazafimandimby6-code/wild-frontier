@@ -12,6 +12,7 @@ namespace WildFrontier.World
         [SerializeField] private int completedDeliveries;
         [SerializeField] private int experiencePoints;
         private GameObject carriedParcel;
+        private Material[] parcelMaterials;
         public DeliveryQuestState State { get; private set; }
         public int CompletedDeliveries { get { return completedDeliveries; } }
         public int ExperiencePoints { get { return experiencePoints; } }
@@ -32,6 +33,11 @@ namespace WildFrontier.World
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            if (parcelMaterials != null)
+            {
+                for (int i = 0; i < parcelMaterials.Length; i++)
+                    if (parcelMaterials[i] != null) Destroy(parcelMaterials[i]);
+            }
         }
 
 
@@ -66,6 +72,7 @@ namespace WildFrontier.World
             Material sack = CreateParcelMaterial(new Color(0.48f, 0.31f, 0.16f));
             Material rope = CreateParcelMaterial(new Color(0.19f, 0.13f, 0.08f));
             Material label = CreateParcelMaterial(new Color(0.78f, 0.66f, 0.43f));
+            parcelMaterials = new[] { sack, rope, label };
 
             CreateParcelPart("Supply Bundle", PrimitiveType.Cube, carriedParcel.transform,
                 Vector3.zero, new Vector3(0.34f, 0.34f, 0.30f), sack);
