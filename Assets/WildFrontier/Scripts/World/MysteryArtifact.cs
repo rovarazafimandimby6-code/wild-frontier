@@ -14,6 +14,7 @@ namespace WildFrontier.World
         [SerializeField, Min(0)] private int experienceReward = 25;
 
         private string SaveKey { get { return "WildFrontier.V1.Artifact." + artifactId; } }
+        private const string TotalArtifactXPKey = "WildFrontier.V1.Artifact.TotalXP";
         public string DisplayName { get { return displayName; } }
         public string Description { get { return description; } }
 
@@ -44,6 +45,8 @@ namespace WildFrontier.World
             PlayerPrefs.SetInt(SaveKey, 1);
             PlayerPrefs.SetInt("WildFrontier.V1.Artifact.DiscoveryCount",
                 PlayerPrefs.GetInt("WildFrontier.V1.Artifact.DiscoveryCount", 0) + 1);
+            PlayerPrefs.SetInt(TotalArtifactXPKey,
+                PlayerPrefs.GetInt(TotalArtifactXPKey, 0) + experienceReward);
             PlayerPrefs.Save();
             reward = experienceReward;
             return true;
