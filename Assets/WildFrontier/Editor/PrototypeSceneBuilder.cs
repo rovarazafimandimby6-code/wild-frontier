@@ -579,6 +579,7 @@ namespace WildFrontier.EditorTools
             CreateGuard("Gate Guard Left", new Vector3(-4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 0f, true, 1.25f, WildFrontier.World.MilitaryBranch.BastionGuard);
             CreateGuard("Gate Guard Right", new Vector3(4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 180f, true, 1.25f, WildFrontier.World.MilitaryBranch.BastionGuard);
             CreateGuard("Courtyard Guard", new Vector3(0f, 0f, 41f), new Color(0.22f, 0.32f, 0.40f), 90f, true, 2f, WildFrontier.World.MilitaryBranch.InternalSecurity);
+            CreateGuard("Field Engineer Guard", new Vector3(8f, 0f, 43f), new Color(0.46f, 0.38f, 0.20f), 270f, true, 1.1f, WildFrontier.World.MilitaryBranch.FieldEngineers);
             CreateGuard("West Tower Guard", new Vector3(-16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), 35f, false, 0f, WildFrontier.World.MilitaryBranch.FrontierScouts);
             CreateGuard("East Tower Guard", new Vector3(16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), -35f, false, 0f, WildFrontier.World.MilitaryBranch.FrontierScouts);
 
