@@ -5,7 +5,7 @@ namespace WildFrontier.World
 {
     public enum NPCDialogueType { Guard, Merchant, Resident }
     public enum NPCQuestRole { None, SupplyGiver, SupplyReceiver }
-    public enum MilitaryBranch { None, BastionGuard, FrontierScouts, InternalSecurity, FieldEngineers }
+    public enum MilitaryBranch { None, GuardBattalion, ExploitationBattalion, PoliceService, FieldEngineers }
 
     public sealed class FortressNPCInteraction : MonoBehaviour
     {
@@ -35,12 +35,12 @@ namespace WildFrontier.World
         {
             switch (militaryBranch)
             {
-                case MilitaryBranch.BastionGuard:
-                    return "Garde des Bastions — Nous tenons les remparts, les portes et les positions fortifiees.";
-                case MilitaryBranch.FrontierScouts:
-                    return "Corps des Éclaireurs — Nous observons les routes, repérons les menaces et guidons les patrouilles.";
-                case MilitaryBranch.InternalSecurity:
-                    return "Brigade de Sécurité — Nous protégeons les habitants, contrôlons les accès et maintenons l'ordre.";
+                case MilitaryBranch.GuardBattalion:
+                    return "Bataillon de Garde — Nous protégeons les forteresses, les remparts, les portes et les postes stratégiques.";
+                case MilitaryBranch.ExploitationBattalion:
+                    return "Bataillon d’Exploitation — Nous partons en expédition hors des fortifications, explorons les territoires et sécurisons les itinéraires.";
+                case MilitaryBranch.PoliceService:
+                    return "Police du territoire — Nous faisons respecter les règles, contrôlons les accès et intervenons lors des troubles.";
                 case MilitaryBranch.FieldEngineers:
                     return "Corps du Génie — Nous réparons les ponts, fortifions les postes et entretenons les défenses.";
                 default:
