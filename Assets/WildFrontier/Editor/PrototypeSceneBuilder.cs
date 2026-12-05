@@ -35,7 +35,7 @@ namespace WildFrontier.EditorTools
             WildFrontier.World.FortressSiegeManager siegeManager =
                 player.AddComponent<WildFrontier.World.FortressSiegeManager>();
             siegeManager.Configure(fortressAlarmLight, new Vector3(0f, 0f, 38f), 32f,
-                new Vector3(-8f, 0f, 39f));
+                new Vector3(-1f, 0f, 37f));
             CreateCompanions(player.transform);
             CreateEnemy(player.transform, "Raider léger", new Vector3(0f, 0f, 10f),
                 0.82f, 0.86f, new Color(0.72f, 0.48f, 0.16f),
