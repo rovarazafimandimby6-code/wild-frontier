@@ -42,7 +42,7 @@ namespace WildFrontier.World
             PruneDeadEnemies();
             if (Time.time < nextWaveTime) return;
 
-            int alive = spawnedEnemies.Count;
+            int alive = BasicEnemyAI.GetActiveAliveCount();
             if (alive >= maximumActiveEnemies)
             {
                 nextWaveTime = Time.time + 8f;
@@ -57,12 +57,19 @@ namespace WildFrontier.World
             }
 
             waveNumber++;
-            int desiredCount = Mathf.Min(maximumActiveEnemies,
-                Mathf.Min(2 + waveNumber, 4));
-            for (int i = 0; i < desiredCount && spawnedEnemies.Count < maximumActiveEnemies; i++)
+            int desiredCount = Mathf.Min(4, 2 + waveNumber);
+            int availableSlots = Mathf.Max(0, maximumActiveEnemies - BasicEnemyAI.GetActiveAliveCount());
+            int spawnCount = Mathf.Min(desiredCount, availableSlots);
+            for (int i = 0; i < spawnCount; i++)
             {
-                BasicEnemyAI enemy = SpawnSiegeEnemy(i, desiredCount);
+                BasicEnemyAI enemy = SpawnSiegeEnemy(i, spawnCount);
                 if (enemy != null) spawnedEnemies.Add(enemy);
+            }
+
+            if (spawnCount == 0)
+            {
+                nextWaveTime = Time.time + 8f;
+                return;
             }
 
             nextWaveTime = Time.time + restBetweenWaves;
@@ -80,51 +87,83 @@ namespace WildFrontier.World
 
         private BasicEnemyAI SpawnSiegeEnemy(int index, int count)
         {
+            // Role distribution: a scout probes the perimeter, raiders pressure defenses,
+            // and a brute joins from wave three onward.
+            bool brute = waveNumber >= 3 && index == count - 1;
+            bool scout = !brute && index == 0;
+            string roleName = brute ? "Brute" : scout ? "Scout" : "Raider";
+
             float angle = (Mathf.PI * 2f * index / Mathf.Max(1, count)) +
                 Random.Range(-0.22f, 0.22f);
             Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
             Vector3 position = fortressCenter + direction * Random.Range(spawnRadius - 2f, spawnRadius + 2f);
             position.y = 0f;
 
-            GameObject enemy = new GameObject("Siege Wave " + waveNumber + " - Raider");
+            GameObject enemy = new GameObject("Siege Wave " + waveNumber + " - " + roleName);
             enemy.transform.position = position;
 
-            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Raider Body";
-            body.transform.SetParent(enemy.transform, false);
-            body.transform.localPosition = Vector3.up;
-            body.transform.localScale = new Vector3(0.82f, 1f, 0.82f);
-            Collider bodyCollider = body.GetComponent<Collider>();
-            if (bodyCollider != null) Destroy(bodyCollider);
-            Renderer renderer = body.GetComponent<Renderer>();
-            if (renderer != null)
+            Color roleColor = brute ? new Color(0.19f, 0.12f, 0.13f) :
+                scout ? new Color(0.24f, 0.31f, 0.22f) :
+                new Color(0.48f, 0.20f, 0.12f);
+            Material roleMaterial = new Material(Shader.Find("Standard"));
+            roleMaterial.color = roleColor;
+
+            CreateVisualPart(enemy.transform, PrimitiveType.Capsule, "Torso",
+                new Vector3(0f, 1.02f, 0f),
+                brute ? new Vector3(1.08f, 1.12f, 0.9f) :
+                scout ? new Vector3(0.68f, 0.92f, 0.68f) :
+                new Vector3(0.82f, 1f, 0.82f), roleMaterial);
+            CreateVisualPart(enemy.transform, PrimitiveType.Sphere, "Head",
+                new Vector3(0f, 2.05f, 0f),
+                brute ? new Vector3(0.62f, 0.62f, 0.62f) :
+                new Vector3(0.42f, 0.42f, 0.42f), roleMaterial);
+            if (brute)
             {
-                Material material = new Material(Shader.Find("Standard"));
-                material.color = waveNumber % 3 == 0
-                    ? new Color(0.24f, 0.17f, 0.19f)
-                    : new Color(0.48f, 0.20f, 0.12f);
-                renderer.sharedMaterial = material;
+                CreateVisualPart(enemy.transform, PrimitiveType.Cube, "Shoulder Armor",
+                    new Vector3(0f, 1.72f, 0f), new Vector3(1.45f, 0.34f, 0.82f), roleMaterial);
+            }
+            else if (scout)
+            {
+                CreateVisualPart(enemy.transform, PrimitiveType.Cube, "Scout Pack",
+                    new Vector3(0f, 1.15f, -0.43f), new Vector3(0.42f, 0.58f, 0.24f), roleMaterial);
             }
 
             CharacterController controller = enemy.AddComponent<CharacterController>();
-            controller.height = 2f;
-            controller.radius = 0.38f;
-            controller.center = Vector3.up;
+            controller.height = brute ? 2.35f : 2f;
+            controller.radius = brute ? 0.48f : scout ? 0.32f : 0.38f;
+            controller.center = Vector3.up * (controller.height * 0.5f);
             controller.slopeLimit = 45f;
             controller.stepOffset = 0.3f;
 
             HealthComponent health = enemy.AddComponent<HealthComponent>();
-            float healthValue = 75f + Mathf.Min(waveNumber, 5) * 8f;
-            health.SetMaxHealth(healthValue);
+            float waveBonus = Mathf.Min(waveNumber, 5) * 8f;
+            health.SetMaxHealth((brute ? 145f : scout ? 52f : 85f) + waveBonus);
 
             BasicEnemyAI ai = enemy.AddComponent<BasicEnemyAI>();
-            bool heavy = waveNumber >= 3 && index == count - 1;
-            ai.Configure(38f, 1.35f, heavy ? 2.35f : 2.8f,
-                heavy ? 19f : 12f, heavy ? 2.1f : 1.45f,
-                heavy ? 2.15f : 1.65f, 2f, 180f,
-                heavy ? BasicEnemyAI.CombatStyle.Heavy : BasicEnemyAI.CombatStyle.Balanced,
-                heavy ? 0.55f : 0.18f);
+            float speed = brute ? 2.05f : scout ? 3.35f : 2.8f;
+            float damage = brute ? 23f : scout ? 8f : 12f;
+            float cooldown = brute ? 2.25f : scout ? 1.05f : 1.45f;
+            float range = brute ? 2.25f : scout ? 1.45f : 1.65f;
+            float windup = brute ? 0.72f : scout ? 0.08f : 0.18f;
+            BasicEnemyAI.CombatStyle style = brute ? BasicEnemyAI.CombatStyle.Heavy :
+                scout ? BasicEnemyAI.CombatStyle.Agile : BasicEnemyAI.CombatStyle.Balanced;
+            ai.Configure(scout ? 42f : 38f, scout ? 1.8f : 1.35f, speed,
+                damage, cooldown, range, scout ? 3.5f : 2f, 180f, style, windup);
             return ai;
+        }
+
+        private static void CreateVisualPart(Transform parent, PrimitiveType type, string partName,
+            Vector3 localPosition, Vector3 localScale, Material material)
+        {
+            GameObject part = GameObject.CreatePrimitive(type);
+            part.name = partName;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = localScale;
+            Collider partCollider = part.GetComponent<Collider>();
+            if (partCollider != null) Destroy(partCollider);
+            Renderer partRenderer = part.GetComponent<Renderer>();
+            if (partRenderer != null) partRenderer.sharedMaterial = material;
         }
     }
 }
