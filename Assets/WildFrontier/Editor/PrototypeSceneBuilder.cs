@@ -2209,6 +2209,17 @@ namespace WildFrontier.EditorTools
                 CreateBodyPart("Watchtower Platform", PrimitiveType.Cube, tower.transform,
                     new Vector3(0f, 4.15f, 0f), new Vector3(2.1f, 0.28f, 2.1f), darkMetal);
 
+                // The whole tower is one repairable fortress structure. Its root collider
+                // lets siege enemies damage it; the player can rebuild it through the
+                // existing nearby-structure interaction and material economy.
+                BoxCollider towerCollider = tower.AddComponent<BoxCollider>();
+                towerCollider.center = new Vector3(0f, 2.45f, 0f);
+                towerCollider.size = new Vector3(2.5f, 4.9f, 2.5f);
+                WildFrontier.World.FortressDefenseStructure defense =
+                    tower.AddComponent<WildFrontier.World.FortressDefenseStructure>();
+                defense.Configure("watchtower_" + (i + 1).ToString("00"),
+                    "Tour de guet " + (i + 1), 190f);
+
                 GameObject head = new GameObject("Watchtower Rotating Gun Head");
                 head.transform.SetParent(tower.transform, false);
                 head.transform.localPosition = new Vector3(0f, 4.55f, 0f);
