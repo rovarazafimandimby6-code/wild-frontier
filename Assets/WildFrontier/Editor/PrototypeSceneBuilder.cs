@@ -130,6 +130,7 @@ namespace WildFrontier.EditorTools
             player.AddComponent<WildFrontier.Companions.SquadCommandController>();
             player.AddComponent<WildFrontier.World.WorldInteractionController>();
             player.AddComponent<WildFrontier.World.FortressQuestManager>();
+            player.AddComponent<WildFrontier.World.LocalGameSaveManager>();
             return player;
         }
 
