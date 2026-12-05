@@ -1,0 +1,110 @@
+using UnityEngine;
+
+namespace WildFrontier.World
+{
+    /// <summary>
+    /// Lightweight offline save for the prototype. Stores the player's last safe
+    /// world position locally and never sends data over the network.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public sealed class LocalGameSaveManager : MonoBehaviour
+    {
+        private const string Prefix = "WildFrontier.V1.";
+        private const string HasPositionKey = Prefix + "HasPosition";
+        private const string XKey = Prefix + "PositionX";
+        private const string YKey = Prefix + "PositionY";
+        private const string ZKey = Prefix + "PositionZ";
+        private const string YawKey = Prefix + "RotationY";
+
+        [SerializeField, Min(2f)] private float saveInterval = 8f;
+        [SerializeField, Min(0.1f)] private float minimumMovement = 0.5f;
+
+        private CharacterController characterController;
+        private Vector3 lastSavedPosition;
+        private float saveTimer;
+        private bool hasSavedPosition;
+
+        private void Awake()
+        {
+            characterController = GetComponent<CharacterController>();
+            RestorePosition();
+        }
+
+        private void Update()
+        {
+            saveTimer += Time.unscaledDeltaTime;
+            if (saveTimer < saveInterval) return;
+
+            saveTimer = 0f;
+            if (!hasSavedPosition ||
+                (transform.position - lastSavedPosition).sqrMagnitude >= minimumMovement * minimumMovement)
+                SavePosition();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SavePosition();
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) SavePosition();
+        }
+
+        private void OnApplicationQuit()
+        {
+            SavePosition();
+        }
+
+        private void RestorePosition()
+        {
+            if (PlayerPrefs.GetInt(HasPositionKey, 0) != 1) return;
+
+            Vector3 savedPosition = new Vector3(
+                PlayerPrefs.GetFloat(XKey, 0f),
+                PlayerPrefs.GetFloat(YKey, 0f),
+                PlayerPrefs.GetFloat(ZKey, 0f));
+            float savedYaw = PlayerPrefs.GetFloat(YawKey, 0f);
+
+            if (!IsSafePosition(savedPosition) || float.IsNaN(savedYaw) || float.IsInfinity(savedYaw))
+            {
+                PlayerPrefs.DeleteKey(HasPositionKey);
+                PlayerPrefs.Save();
+                return;
+            }
+
+            if (characterController != null) characterController.enabled = false;
+            transform.SetPositionAndRotation(savedPosition, Quaternion.Euler(0f, savedYaw, 0f));
+            if (characterController != null) characterController.enabled = true;
+
+            lastSavedPosition = savedPosition;
+            hasSavedPosition = true;
+        }
+
+        private void SavePosition()
+        {
+            Vector3 position = transform.position;
+            if (!IsSafePosition(position)) return;
+
+            PlayerPrefs.SetFloat(XKey, position.x);
+            PlayerPrefs.SetFloat(YKey, position.y);
+            PlayerPrefs.SetFloat(ZKey, position.z);
+            PlayerPrefs.SetFloat(YawKey, transform.eulerAngles.y);
+            PlayerPrefs.SetInt(HasPositionKey, 1);
+            PlayerPrefs.Save();
+
+            lastSavedPosition = position;
+            hasSavedPosition = true;
+        }
+
+        private static bool IsSafePosition(Vector3 position)
+        {
+            return !float.IsNaN(position.x) && !float.IsInfinity(position.x)
+                && !float.IsNaN(position.y) && !float.IsInfinity(position.y)
+                && !float.IsNaN(position.z) && !float.IsInfinity(position.z)
+                && Mathf.Abs(position.x) <= 200f
+                && position.y >= -5f && position.y <= 100f
+                && Mathf.Abs(position.z) <= 200f;
+        }
+    }
+}
