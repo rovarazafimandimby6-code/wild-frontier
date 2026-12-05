@@ -51,6 +51,7 @@ namespace WildFrontier.Enemies
         private Material visualMaterial;
         private Color originalVisualColor;
         private float hitFlashRemaining;
+        private float nextTargetSelectionTime;
 
         private void Awake()
         {
@@ -159,8 +160,9 @@ namespace WildFrontier.Enemies
             if (state == EnemyState.Dead) return;
             UpdateHitFlash();
 
-            if (target == null || !IsTargetAlive(target))
+            if (Time.time >= nextTargetSelectionTime || target == null || !IsTargetAlive(target))
             {
+                nextTargetSelectionTime = Time.time + 0.65f;
                 GameObject player = GameObject.FindGameObjectWithTag("Player");
                 Transform playerTarget = player != null && IsTargetAlive(player.transform) ? player.transform : null;
                 WildFrontier.World.FortressGuardPatrol guard =
