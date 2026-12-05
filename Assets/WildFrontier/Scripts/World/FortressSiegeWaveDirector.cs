@@ -121,7 +121,7 @@ namespace WildFrontier.World
             bool heavy = waveNumber >= 3 && index == count - 1;
             ai.Configure(38f, 1.35f, heavy ? 2.35f : 2.8f,
                 heavy ? 19f : 12f, heavy ? 2.1f : 1.45f,
-                heavy ? 2.15f : 1.65f, 2f, 135f,
+                heavy ? 2.15f : 1.65f, 2f, 180f,
                 heavy ? BasicEnemyAI.CombatStyle.Heavy : BasicEnemyAI.CombatStyle.Balanced,
                 heavy ? 0.55f : 0.18f);
             return ai;
