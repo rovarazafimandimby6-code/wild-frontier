@@ -11,6 +11,13 @@ namespace WildFrontier.World
         [SerializeField, Min(0f)] private float damage = 7f;
         [SerializeField, Min(0.1f)] private float shotInterval = 1.25f;
         [SerializeField, Min(0f)] private float turnSpeed = 95f;
+        [SerializeField, Min(0)] private int ammunition = 24;
+        [SerializeField] private string towerId;
+        private float baseRange;
+        private float baseDamage;
+        private float baseShotInterval;
+        private int appliedUpgradeLevel = -1;
+        private bool ammunitionLoaded;
         [SerializeField] private Transform rotatingHead;
         [SerializeField] private Transform muzzle;
 
@@ -25,14 +32,62 @@ namespace WildFrontier.World
             defenseStructure = GetComponent<FortressDefenseStructure>();
         }
 
-        public void Configure(Transform head, Transform barrel, float attackRange, float attackDamage,
-            float interval)
+        public bool NeedsAmmo { get { EnsureAmmunitionLoaded(); return ammunition <= 0; } }
+        public int Ammunition { get { EnsureAmmunitionLoaded(); return ammunition; } }
+
+        public void Configure(string id, Transform head, Transform barrel, float attackRange,
+            float attackDamage, float interval)
         {
+            towerId = id;
             rotatingHead = head;
             muzzle = barrel;
-            range = Mathf.Max(2f, attackRange);
-            damage = Mathf.Max(0f, attackDamage);
-            shotInterval = Mathf.Max(0.1f, interval);
+            baseRange = Mathf.Max(2f, attackRange);
+            baseDamage = Mathf.Max(0f, attackDamage);
+            baseShotInterval = Mathf.Max(0.1f, interval);
+            ApplyUpgradeStats();
+            EnsureAmmunitionLoaded();
+        }
+
+        public bool TryReload(out string message)
+        {
+            EnsureAmmunitionLoaded();
+            if (ammunition > 0)
+            {
+                message = "La tour possède encore " + ammunition + " cartouches.";
+                return false;
+            }
+            if (!FortressDefenseManager.TryLoadWatchtowerAmmo(out int rounds, out message))
+                return false;
+            ammunition = rounds;
+            SaveAmmunition();
+            return true;
+        }
+
+        private void EnsureAmmunitionLoaded()
+        {
+            if (ammunitionLoaded || string.IsNullOrEmpty(towerId)) return;
+            ammunition = Mathf.Max(0, PlayerPrefs.GetInt(AmmoKey, 24));
+            ammunitionLoaded = true;
+        }
+
+        private string AmmoKey { get { return "WildFrontier.V1.WatchtowerAmmo." + towerId; } }
+
+        private void SaveAmmunition()
+        {
+            if (string.IsNullOrEmpty(towerId)) return;
+            PlayerPrefs.SetInt(AmmoKey, ammunition);
+            PlayerPrefs.Save();
+        }
+
+        private void ApplyUpgradeStats()
+        {
+            if (defenseStructure == null || baseRange <= 0f) return;
+            int level = FortressDefenseManager.GetUpgradeLevel("watchtower_" + towerId);
+            if (level == appliedUpgradeLevel) return;
+            appliedUpgradeLevel = level;
+            range = baseRange + Mathf.Min(level, 4) * 1.5f;
+            damage = baseDamage + Mathf.Min(level, 4) * 1.5f;
+            shotInterval = Mathf.Max(0.75f, baseShotInterval - Mathf.Min(level, 4) * 0.08f);
         }
 
         private void Update()
@@ -43,6 +98,9 @@ namespace WildFrontier.World
                 target = null;
                 return;
             }
+            ApplyUpgradeStats();
+            EnsureAmmunitionLoaded();
+            if (ammunition <= 0) { target = null; return; }
 
             if (Time.time >= nextScanTime || target == null || !target.isActiveAndEnabled)
             {
@@ -78,6 +136,8 @@ namespace WildFrontier.World
                 if (health == null || !health.IsAlive) return;
                 health.ApplyDamage(damage);
                 target.PlayHitFeedback();
+                ammunition = Mathf.Max(0, ammunition - 1);
+                SaveAmmunition();
                 nextShotTime = Time.time + shotInterval;
                 return;
             }
