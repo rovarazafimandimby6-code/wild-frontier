@@ -76,15 +76,15 @@ namespace WildFrontier.EditorTools
         private static void CreateWorld()
         {
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Test Ground - 120m";
+            ground.name = "Expanded Wilderness Ground - 300m";
             ground.transform.position = Vector3.zero;
-            ground.transform.localScale = new Vector3(12f, 1f, 12f);
+            ground.transform.localScale = new Vector3(30f, 1f, 30f);
             ground.isStatic = true;
 
-            CreateBlock("North Boundary", new Vector3(0f, 2f, 61f), new Vector3(124f, 4f, 2f));
-            CreateBlock("South Boundary", new Vector3(0f, 2f, -61f), new Vector3(124f, 4f, 2f));
-            CreateBlock("East Boundary", new Vector3(61f, 2f, 0f), new Vector3(2f, 4f, 124f));
-            CreateBlock("West Boundary", new Vector3(-61f, 2f, 0f), new Vector3(2f, 4f, 124f));
+            CreateBlock("North Boundary", new Vector3(0f, 2f, 151f), new Vector3(304f, 4f, 2f));
+            CreateBlock("South Boundary", new Vector3(0f, 2f, -151f), new Vector3(304f, 4f, 2f));
+            CreateBlock("East Boundary", new Vector3(151f, 2f, 0f), new Vector3(2f, 4f, 304f));
+            CreateBlock("West Boundary", new Vector3(-151f, 2f, 0f), new Vector3(2f, 4f, 304f));
 
             CreateBlock("Obstacle A", new Vector3(5f, 1f, 8f), new Vector3(3f, 2f, 3f));
             CreateBlock("Obstacle B", new Vector3(-7f, 1.5f, 15f), new Vector3(5f, 3f, 2f));
@@ -604,6 +604,7 @@ namespace WildFrontier.EditorTools
             // The old world is being reclaimed: dense forest belts, brush and climbing growth.
             CreatePostApocalypticOvergrowth(forest, forestLight, earth, oldStone, timber);
             CreateCivilizationRemnants();
+            CreateOuterWorldExpansion();
 
             // Extend the existing highland stream into a rocky river and waterfall.
             CreateBodyPart("Outer River Channel", PrimitiveType.Cube, transformForWorld(),
@@ -906,6 +907,127 @@ namespace WildFrontier.EditorTools
                 new Vector3(-45.5f, 0.35f, -7f), new Vector3(2.2f, 0.16f, 1.1f), rustedMetal);
             CreateBodyPart("Handcart Broken Handle", PrimitiveType.Cylinder, transformForWorld(),
                 new Vector3(-46.8f, 0.48f, -7f), new Vector3(0.07f, 1.2f, 0.07f), rottenWood);
+        }
+
+        private static void CreateOuterWorldExpansion()
+        {
+            Material deepForest = CreateEnemyMaterial(new Color(0.08f, 0.20f, 0.10f));
+            Material forestGreen = CreateEnemyMaterial(new Color(0.15f, 0.30f, 0.13f));
+            Material bark = CreateEnemyMaterial(new Color(0.19f, 0.13f, 0.08f));
+            Material oldConcrete = CreateEnemyMaterial(new Color(0.32f, 0.31f, 0.28f));
+            Material brick = CreateEnemyMaterial(new Color(0.36f, 0.18f, 0.13f));
+            Material rust = CreateEnemyMaterial(new Color(0.27f, 0.16f, 0.11f));
+            Material dirt = CreateEnemyMaterial(new Color(0.32f, 0.22f, 0.14f));
+            Material deadGrass = CreateEnemyMaterial(new Color(0.27f, 0.29f, 0.16f));
+
+            // The original fortress district remains the central safe pocket.
+            // The outer wilderness expands the terrain to a 300m x 300m region.
+            // Four long tracks connect the old map edge to distant points of interest.
+            CreateRoadSegment("Outer Track - West Expedition", new Vector3(-56f, 0.045f, 22f),
+                new Vector3(-125f, 0.045f, 45f), 3.4f, dirt);
+            CreateRoadSegment("Outer Track - North Expedition", new Vector3(-8f, 0.045f, 55f),
+                new Vector3(-28f, 0.045f, 125f), 3.2f, dirt);
+            CreateRoadSegment("Outer Track - Eastern Expedition", new Vector3(55f, 0.045f, 20f),
+                new Vector3(124f, 0.045f, 4f), 3.5f, dirt);
+            CreateRoadSegment("Outer Track - Southern Expedition", new Vector3(16f, 0.045f, -55f),
+                new Vector3(62f, 0.045f, -124f), 3.2f, dirt);
+
+            // Remote abandoned hamlet: a handful of ruined homes around a silent square.
+            CreateBlock("Forgotten Hamlet Cracked Square", new Vector3(91f, 0.10f, -83f),
+                new Vector3(18f, 0.2f, 15f), oldConcrete);
+            for (int i = 0; i < 4; i++)
+            {
+                float x = 78f + (i % 2) * 25f;
+                float z = -99f + (i / 2) * 28f;
+                CreateBlock("Hamlet Ruined House Foundation " + i,
+                    new Vector3(x, 0.14f, z), new Vector3(9f, 0.28f, 7f), oldConcrete);
+                CreateBlock("Hamlet Broken Wall A " + i,
+                    new Vector3(x - 3.9f, 1.35f, z), new Vector3(0.3f, 2.7f, 6.5f), brick);
+                CreateBlock("Hamlet Broken Wall B " + i,
+                    new Vector3(x, 0.95f, z + 3.2f), new Vector3(7.5f, 1.9f, 0.3f), brick);
+                CreateBlock("Hamlet Fallen Roof " + i,
+                    new Vector3(x + 1.8f, 0.55f, z - 1.5f), new Vector3(4.5f, 0.18f, 3.2f), rust);
+            }
+            CreateBodyPart("Hamlet Old Water Pump", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(91f, 0.8f, -82f), new Vector3(0.42f, 0.8f, 0.42f), rust);
+            CreateBodyPart("Hamlet Broken Monument Base", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(91f, 0.45f, -89f), new Vector3(2.8f, 0.9f, 2.8f), oldConcrete);
+
+            // Northern industrial remains: empty warehouse shell, loading platform and tanks.
+            CreateBlock("Old Factory Loading Yard", new Vector3(-91f, 0.12f, 91f),
+                new Vector3(24f, 0.24f, 18f), oldConcrete);
+            CreateBlock("Factory Rear Wall", new Vector3(-91f, 3.2f, 100f),
+                new Vector3(22f, 6.4f, 0.45f), brick);
+            CreateBlock("Factory Side Wall", new Vector3(-102f, 2.5f, 91f),
+                new Vector3(0.45f, 5f, 18f), brick);
+            CreateBlock("Factory Collapsed Roof Slab", new Vector3(-87f, 4.1f, 92f),
+                new Vector3(11f, 0.35f, 8f), rust);
+            CreateBodyPart("Factory Rusted Storage Tank", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-76f, 2.2f, 99f), new Vector3(2.8f, 2.2f, 2.8f), rust);
+            CreateBodyPart("Factory Fallen Chimney", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-106f, 0.55f, 82f), new Vector3(0.55f, 4.2f, 0.55f), oldConcrete)
+                .transform.rotation = Quaternion.Euler(0f, 0f, 78f);
+
+            // Eastern checkpoint ruins: a damaged road barrier and a deserted guard hut.
+            CreateBlock("Eastern Checkpoint Concrete Pad", new Vector3(113f, 0.12f, 15f),
+                new Vector3(13f, 0.24f, 9f), oldConcrete);
+            CreateBlock("Eastern Checkpoint Hut Wall", new Vector3(117f, 1.2f, 18f),
+                new Vector3(5.5f, 2.4f, 0.3f), brick);
+            CreateBlock("Eastern Checkpoint Fallen Roof", new Vector3(113f, 0.48f, 12f),
+                new Vector3(6f, 0.2f, 4f), rust);
+            CreateBlock("Eastern Checkpoint Broken Barrier", new Vector3(102f, 0.75f, 8f),
+                new Vector3(5.5f, 0.18f, 0.25f), rust);
+
+            // A large broken communications mast is visible above the western canopy.
+            CreateBodyPart("Old Radio Mast Base", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-119f, 0.45f, 46f), new Vector3(1.2f, 0.45f, 1.2f), oldConcrete);
+            CreateBodyPart("Old Radio Mast Fallen Section", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-116f, 5.0f, 43f), new Vector3(0.24f, 8f, 0.24f), rust)
+                .transform.rotation = Quaternion.Euler(0f, 0f, 24f);
+
+            // Dense forest belts occupy the spaces between distant locations.
+            for (int i = 0; i < 18; i++)
+            {
+                float z = -132f + i * 15f;
+                float offset = (i % 3) * 3.5f;
+                CreateOvergrowthTree("Far West Forest Giant " + i,
+                    new Vector3(-139f + offset, 0f, z), 1.0f + (i % 4) * 0.18f,
+                    i % 2 == 0 ? deepForest : forestGreen, bark);
+                CreateOvergrowthTree("Far East Forest Giant " + i,
+                    new Vector3(139f - offset, 0f, z + 5f), 1.0f + (i % 3) * 0.2f,
+                    i % 2 == 0 ? forestGreen : deepForest, bark);
+            }
+            for (int i = 0; i < 16; i++)
+            {
+                float x = -120f + i * 16f;
+                CreateOvergrowthTree("Far Northern Forest Giant " + i,
+                    new Vector3(x, 0f, 139f - (i % 3) * 3f), 0.95f + (i % 4) * 0.2f,
+                    i % 2 == 0 ? deepForest : forestGreen, bark);
+                CreateOvergrowthTree("Far Southern Forest Giant " + i,
+                    new Vector3(x + 4f, 0f, -139f + (i % 2) * 4f), 1.0f + (i % 3) * 0.2f,
+                    i % 2 == 0 ? forestGreen : deepForest, bark);
+            }
+
+            // Scattered clearings keep the abandoned landmarks readable from a distance.
+            for (int i = 0; i < 28; i++)
+            {
+                float x = -126f + (i % 7) * 38f;
+                float z = -112f + (i / 7) * 72f + (i % 3) * 5f;
+                if (Mathf.Abs(x) < 72f && Mathf.Abs(z) < 72f) continue;
+                CreateForestBrush("Far Wilderness Brush " + i,
+                    new Vector3(x, 0f, z), i % 2 == 0 ? forestGreen : deadGrass, dirt);
+            }
+
+            // Broken rural fence lines and roadside debris hint at former farms.
+            for (int i = 0; i < 9; i++)
+            {
+                float x = 58f + i * 2.2f;
+                CreateBodyPart("Forgotten Farm Fence Post " + i, PrimitiveType.Cube,
+                    transformForWorld(), new Vector3(x, 0.55f, -48f),
+                    new Vector3(0.16f, 1.1f, 0.16f), bark);
+            }
+            CreateBodyPart("Forgotten Farm Fallen Cart", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(83f, 0.35f, 58f), new Vector3(3.2f, 0.4f, 1.8f), rust);
         }
 
         private static void CreateOvergrowthTree(string name, Vector3 position, float scale,
