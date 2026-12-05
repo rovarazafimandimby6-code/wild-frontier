@@ -52,6 +52,7 @@ namespace WildFrontier.Enemies
         private Color originalVisualColor;
         private float hitFlashRemaining;
         private float nextTargetSelectionTime;
+        private bool targetIsStructure;
 
         private void Awake()
         {
@@ -167,17 +168,32 @@ namespace WildFrontier.Enemies
                 Transform playerTarget = player != null && IsTargetAlive(player.transform) ? player.transform : null;
                 WildFrontier.World.FortressGuardPatrol guard =
                     WildFrontier.World.FortressGuardPatrol.FindNearestAlive(transform.position, detectionRange);
-                if (guard != null && (playerTarget == null ||
+                Transform combatTarget = playerTarget;
+                if (guard != null && (combatTarget == null ||
                     (guard.transform.position - transform.position).sqrMagnitude <
-                    (playerTarget.position - transform.position).sqrMagnitude))
-                    target = guard.transform;
+                    (combatTarget.position - transform.position).sqrMagnitude))
+                    combatTarget = guard.transform;
+
+                WildFrontier.World.FortressDefenseStructure structure =
+                    WildFrontier.World.FortressDefenseStructure.FindNearest(transform.position, 13f);
+                if (structure != null && (combatTarget == null ||
+                    (structure.transform.position - transform.position).sqrMagnitude <
+                    (combatTarget.position - transform.position).sqrMagnitude))
+                {
+                    target = structure.transform;
+                    targetIsStructure = true;
+                }
                 else
-                    target = playerTarget;
+                {
+                    target = combatTarget;
+                    targetIsStructure = false;
+                }
             }
 
             if (target != null && !IsTargetAlive(target))
             {
                 target = null;
+                targetIsStructure = false;
                 state = EnemyState.Return;
                 lostTargetTimer = 0f;
                 attackWindupActive = false;
@@ -244,6 +260,9 @@ namespace WildFrontier.Enemies
         private static bool IsTargetAlive(Transform candidate)
         {
             if (candidate == null) return false;
+            WildFrontier.World.FortressDefenseStructure structure =
+                candidate.GetComponent<WildFrontier.World.FortressDefenseStructure>();
+            if (structure != null) return structure.IsIntact;
             HealthComponent targetHealth = candidate.GetComponent<HealthComponent>();
             if (targetHealth == null)
                 targetHealth = candidate.GetComponentInParent<HealthComponent>();
@@ -324,6 +343,14 @@ namespace WildFrontier.Enemies
             if (visualMaterial != null) visualMaterial.color = originalVisualColor;
             if (target == null || FlatDistance(transform.position, target.position) > attackRange + 0.35f)
                 return;
+
+            if (targetIsStructure)
+            {
+                WildFrontier.World.FortressDefenseStructure structure =
+                    target.GetComponent<WildFrontier.World.FortressDefenseStructure>();
+                if (structure != null) structure.ApplyDamage(attackDamage);
+                return;
+            }
 
             HealthComponent playerHealth = target.GetComponent<HealthComponent>();
             if (playerHealth == null) playerHealth = target.GetComponentInParent<HealthComponent>();
