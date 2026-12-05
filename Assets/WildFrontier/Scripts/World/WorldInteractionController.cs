@@ -14,6 +14,7 @@ namespace WildFrontier.World
         private MysteryArtifact nearestArtifact;
         private FortressSupplyCache nearestSupply;
         private FortressDefenseStructure nearestStructure;
+        private FortressGateController nearestGate;
         private FortressNPCInteraction dialogueNPC;
         private MysteryArtifact dialogueArtifact;
         private bool dialogueSupply;
@@ -99,6 +100,7 @@ namespace WildFrontier.World
             nearestArtifact = null;
             nearestSupply = null;
             nearestStructure = null;
+            nearestGate = null;
             if (nearestNPC == null)
             {
                 float artifactDistance = interactionRange;
@@ -133,6 +135,13 @@ namespace WildFrontier.World
 
             if (nearestNPC == null && nearestArtifact == null && nearestSupply == null)
             {
+                FortressGateController gate = GetComponent<FortressGateController>();
+                if (gate != null && gate.IsInRange(transform.position))
+                    nearestGate = gate;
+            }
+
+            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestGate == null)
+            {
                 float structureDistance = interactionRange;
                 for (int i = FortressDefenseStructure.ActiveStructures.Count - 1; i >= 0; i--)
                 {
@@ -145,7 +154,7 @@ namespace WildFrontier.World
 
             if (interactionButton != null)
             {
-                bool hasTarget = nearestNPC != null || nearestArtifact != null || nearestSupply != null || nearestStructure != null;
+                bool hasTarget = nearestNPC != null || nearestArtifact != null || nearestSupply != null || nearestGate != null || nearestStructure != null;
                 interactionButton.gameObject.SetActive(hasTarget);
                 if (nearestNPC != null)
                     buttonText.text = "PARLER : " + nearestNPC.DisplayName;
@@ -153,6 +162,8 @@ namespace WildFrontier.World
                     buttonText.text = "EXAMINER : " + nearestArtifact.DisplayName;
                 else if (nearestSupply != null)
                     buttonText.text = "RÉCUPÉRER : " + nearestSupply.DisplayName;
+                else if (nearestGate != null)
+                    buttonText.text = nearestGate.ActionLabel;
                 else if (nearestStructure != null)
                     buttonText.text = "RENFORCER : " + nearestStructure.DisplayName;
             }
@@ -181,6 +192,13 @@ namespace WildFrontier.World
                     dialoguePanel.SetActive(true);
                     buttonText.text = "FERMER";
                 }
+                return;
+            }
+
+            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestGate != null)
+            {
+                nearestGate.Interact();
+                FindNearestNPC();
                 return;
             }
 
