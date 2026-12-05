@@ -564,6 +564,10 @@ namespace WildFrontier.EditorTools
             CreateGuard("East Outpost Sentry", new Vector3(43f, 0f, 32f),
                 Color.white, 180f, true, 1f, WildFrontier.World.MilitaryBranch.ExploitationBattalion);
 
+            // Strategic road network: paved military artery, stone access and damaged rural tracks.
+            CreateStrategicRoadNetwork();
+
+
             // Abandoned highland homestead, partly collapsed and reclaimed by vegetation.
             GameObject ruin = new GameObject("Abandoned Highland House");
             ruin.transform.position = new Vector3(-43f, 0f, -13f);
@@ -627,6 +631,79 @@ namespace WildFrontier.EditorTools
             }
             CreateBodyPart("Fallen Tree Near Water", PrimitiveType.Cylinder, transformForWorld(),
                 new Vector3(48f, 0.55f, 10f), new Vector3(0.22f, 2.8f, 0.22f), timber);
+        }
+
+        private static void CreateStrategicRoadNetwork()
+        {
+            Material asphalt = CreateEnemyMaterial(new Color(0.16f, 0.17f, 0.18f));
+            Material asphaltWorn = CreateEnemyMaterial(new Color(0.25f, 0.25f, 0.23f));
+            Material stoneRoad = CreateEnemyMaterial(new Color(0.48f, 0.47f, 0.42f));
+            Material earthRoad = CreateEnemyMaterial(new Color(0.39f, 0.27f, 0.17f));
+            Material rut = CreateEnemyMaterial(new Color(0.22f, 0.17f, 0.12f));
+            Material roadside = CreateEnemyMaterial(new Color(0.28f, 0.32f, 0.20f));
+            Material paleStone = CreateEnemyMaterial(new Color(0.57f, 0.53f, 0.45f));
+
+            // Main paved artery from the fortress gate to the western and eastern strategic posts.
+            CreateRoadSegment("Fortress West Asphalt Approach", new Vector3(0f, 0.045f, 25f),
+                new Vector3(-24f, 0.045f, 21f), 4.8f, asphalt);
+            CreateRoadSegment("West Outpost Asphalt Link", new Vector3(-24f, 0.045f, 21f),
+                new Vector3(-43f, 0.045f, 18f), 4.2f, asphaltWorn);
+            CreateRoadSegment("Fortress East Asphalt Approach", new Vector3(1f, 0.045f, 26f),
+                new Vector3(23f, 0.045f, 32f), 4.8f, asphalt);
+            CreateRoadSegment("East Outpost Asphalt Link", new Vector3(23f, 0.045f, 32f),
+                new Vector3(43f, 0.045f, 36f), 4.2f, asphaltWorn);
+
+            // Stone-paved routes lead to the Rova, the lake memorial and the old bridge.
+            CreateRoadSegment("Stone Road - Fortress to Rova", new Vector3(-3f, 0.055f, 18f),
+                new Vector3(-29f, 0.055f, -17f), 3.5f, stoneRoad);
+            CreateRoadSegment("Stone Road - Village to Lake Memorial", new Vector3(13f, 0.055f, -24f),
+                new Vector3(27f, 0.055f, -30f), 3.2f, stoneRoad);
+            CreateRoadSegment("Stone Road - East Post to River Bridge", new Vector3(43f, 0.055f, 29f),
+                new Vector3(39f, 0.055f, 7f), 3.1f, stoneRoad);
+
+            // Rough, uneven laterite tracks connect abandoned places and the waterfall.
+            CreateRoadSegment("Damaged Earth Track - West Ruins", new Vector3(-43f, 0.04f, 18f),
+                new Vector3(-43f, 0.04f, -13f), 3.0f, earthRoad);
+            CreateRoadSegment("Damaged Earth Track - Waterfall", new Vector3(39f, 0.04f, 7f),
+                new Vector3(43f, 0.04f, 14f), 2.8f, earthRoad);
+            CreateRoadSegment("Damaged Earth Track - Southern Fields", new Vector3(39f, 0.04f, -38f),
+                new Vector3(35f, 0.04f, -47f), 2.6f, earthRoad);
+
+            // Broken asphalt patches, wheel ruts and potholes make the rural roads look used.
+            CreateRoadSegment("Asphalt Repair Patch West", new Vector3(-32f, 0.09f, 19.7f),
+                new Vector3(-37f, 0.09f, 18.9f), 1.15f, asphaltWorn);
+            CreateRoadSegment("Asphalt Repair Patch East", new Vector3(29f, 0.09f, 33.1f),
+                new Vector3(34f, 0.09f, 34.1f), 1.05f, asphaltWorn);
+
+            CreateRoadWear("West Track Rut A", new Vector3(-44.0f, 0.085f, 5f), 0f, rut);
+            CreateRoadWear("West Track Rut B", new Vector3(-42.0f, 0.085f, -3f), 0f, rut);
+            CreateRoadWear("West Track Pothole", new Vector3(-43.2f, 0.09f, -8f), 0f, rut);
+            CreateRoadWear("Waterfall Track Pothole", new Vector3(41.8f, 0.09f, 10.5f), 32f, rut);
+            CreateRoadWear("Southern Track Rut", new Vector3(37f, 0.085f, -43f), 24f, rut);
+
+            // Low shoulders and scattered stones visually define the route edges.
+            CreateRoadSegment("West Road Grass Shoulder", new Vector3(-46.0f, 0.015f, 2f),
+                new Vector3(-46.0f, 0.015f, 18f), 0.65f, roadside);
+            CreateRoadSegment("East Road Grass Shoulder", new Vector3(46.0f, 0.015f, 20f),
+                new Vector3(46.0f, 0.015f, 35f), 0.65f, roadside);
+            CreateBodyPart("West Roadside Milestone", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-45.3f, 0.48f, 16f), new Vector3(0.35f, 0.9f, 0.35f), paleStone);
+            CreateBodyPart("East Roadside Milestone", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(45.4f, 0.48f, 34f), new Vector3(0.35f, 0.9f, 0.35f), paleStone);
+        }
+
+        private static void CreateRoadWear(string name, Vector3 position, float rotation, Material material)
+        {
+            GameObject wear = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            wear.name = name;
+            wear.transform.position = position;
+            wear.transform.rotation = Quaternion.Euler(0f, rotation, 0f);
+            wear.transform.localScale = new Vector3(0.72f, 0.018f, 1.25f);
+            Renderer renderer = wear.GetComponent<Renderer>();
+            if (renderer != null) renderer.sharedMaterial = material;
+            Collider collider = wear.GetComponent<Collider>();
+            if (collider != null) Object.DestroyImmediate(collider);
+            wear.isStatic = true;
         }
 
         private static void CreateSmallOutpost(string name, Vector3 position,
