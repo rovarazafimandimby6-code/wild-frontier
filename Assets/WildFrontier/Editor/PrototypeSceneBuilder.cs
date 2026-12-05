@@ -690,6 +690,58 @@ namespace WildFrontier.EditorTools
                 new Vector3(-45.3f, 0.48f, 16f), new Vector3(0.35f, 0.9f, 0.35f), paleStone);
             CreateBodyPart("East Roadside Milestone", PrimitiveType.Cube, transformForWorld(),
                 new Vector3(45.4f, 0.48f, 34f), new Vector3(0.35f, 0.9f, 0.35f), paleStone);
+
+            // Direction signs help players read the routes at strategic junctions.
+            CreateRoadSign("West Junction Direction Sign", new Vector3(-18f, 0f, 20f),
+                8f, "FORTERESSE  |  ROYAUME");
+            CreateRoadSign("West Ruins Direction Sign", new Vector3(-43f, 0f, 2f),
+                0f, "RUINES  |  VIEILLE MAISON");
+            CreateRoadSign("East Junction Direction Sign", new Vector3(22f, 0f, 31f),
+                -15f, "POSTE EST  |  RIVIERE");
+            CreateRoadSign("Lake Road Direction Sign", new Vector3(19f, 0f, -27f),
+                25f, "LAC ANOSY  |  VILLAGE");
+            CreateRoadSign("Waterfall Trail Direction Sign", new Vector3(42f, 0f, 11f),
+                -25f, "CASCADE  |  SENTIER");
+
+            // Drainage channels and simple roadside barriers protect steep or wet sections.
+            CreateRoadSegment("West Road Drainage Ditch", new Vector3(-47.2f, 0.02f, 0f),
+                new Vector3(-47.2f, 0.02f, 17f), 0.32f, rut);
+            CreateRoadSegment("East Road Drainage Ditch", new Vector3(47.2f, 0.02f, 20f),
+                new Vector3(47.2f, 0.02f, 35f), 0.32f, rut);
+            for (int i = 0; i < 5; i++)
+            {
+                float z = 8.5f + i * 0.85f;
+                CreateBodyPart("River Road Barrier Post", PrimitiveType.Cube, transformForWorld(),
+                    new Vector3(41.2f, 0.48f, z), new Vector3(0.22f, 0.95f, 0.22f), paleStone);
+            }
+            CreateRoadSegment("River Road Timber Barrier", new Vector3(41.2f, 0.92f, 10.2f),
+                new Vector3(41.2f, 0.92f, 13.1f), 0.18f, timber);
+        }
+
+        private static void CreateRoadSign(string name, Vector3 position, float yaw, string label)
+        {
+            Material postMaterial = CreateEnemyMaterial(new Color(0.24f, 0.17f, 0.11f));
+            Material boardMaterial = CreateEnemyMaterial(new Color(0.20f, 0.29f, 0.22f));
+            GameObject sign = new GameObject(name);
+            sign.transform.position = position;
+            sign.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+            CreateBodyPart("Sign Support", PrimitiveType.Cube, sign.transform,
+                new Vector3(0f, 1.35f, 0f), new Vector3(0.16f, 2.7f, 0.16f), postMaterial);
+            CreateBodyPart("Sign Board", PrimitiveType.Cube, sign.transform,
+                new Vector3(0f, 2.25f, 0f), new Vector3(2.8f, 0.82f, 0.18f), boardMaterial);
+
+            GameObject lettering = new GameObject("Sign Lettering");
+            lettering.transform.SetParent(sign.transform, false);
+            lettering.transform.localPosition = new Vector3(0f, 2.25f, -0.105f);
+            TextMesh textMesh = lettering.AddComponent<TextMesh>();
+            textMesh.text = label;
+            textMesh.fontSize = 42;
+            textMesh.characterSize = 0.045f;
+            textMesh.anchor = TextAnchor.MiddleCenter;
+            textMesh.alignment = TextAlignment.Center;
+            textMesh.color = new Color(0.92f, 0.88f, 0.72f);
+            textMesh.richText = false;
         }
 
         private static void CreateRoadWear(string name, Vector3 position, float rotation, Material material)
