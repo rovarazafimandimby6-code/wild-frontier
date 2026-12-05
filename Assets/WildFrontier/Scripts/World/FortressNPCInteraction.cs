@@ -5,6 +5,7 @@ namespace WildFrontier.World
 {
     public enum NPCDialogueType { Guard, Merchant, Resident }
     public enum NPCQuestRole { None, SupplyGiver, SupplyReceiver }
+    public enum MilitaryBranch { None, BastionGuard, FrontierScouts, InternalSecurity, FieldEngineers }
 
     public sealed class FortressNPCInteraction : MonoBehaviour
     {
@@ -12,18 +13,39 @@ namespace WildFrontier.World
         [SerializeField] private string displayName = "Habitant";
         [SerializeField] private NPCDialogueType dialogueType = NPCDialogueType.Resident;
         [SerializeField] private NPCQuestRole questRole = NPCQuestRole.None;
+        [SerializeField] private MilitaryBranch militaryBranch = MilitaryBranch.None;
 
         public string DisplayName { get { return displayName; } }
         public NPCQuestRole QuestRole { get { return questRole; } }
+        public MilitaryBranch Branch { get { return militaryBranch; } }
 
         private void OnEnable() { if (!ActiveNPCs.Contains(this)) ActiveNPCs.Add(this); }
         private void OnDisable() { ActiveNPCs.Remove(this); }
 
-        public void Configure(string npcName, NPCDialogueType type, NPCQuestRole role = NPCQuestRole.None)
+        public void Configure(string npcName, NPCDialogueType type, NPCQuestRole role = NPCQuestRole.None,
+            MilitaryBranch branch = MilitaryBranch.None)
         {
             displayName = npcName;
             dialogueType = type;
             questRole = role;
+            militaryBranch = branch;
+        }
+
+        private string GetMilitaryDialogue()
+        {
+            switch (militaryBranch)
+            {
+                case MilitaryBranch.BastionGuard:
+                    return "Garde des Bastions — Nous tenons les remparts, les portes et les positions fortifiees.";
+                case MilitaryBranch.FrontierScouts:
+                    return "Corps des Éclaireurs — Nous observons les routes, repérons les menaces et guidons les patrouilles.";
+                case MilitaryBranch.InternalSecurity:
+                    return "Brigade de Sécurité — Nous protégeons les habitants, contrôlons les accès et maintenons l'ordre.";
+                case MilitaryBranch.FieldEngineers:
+                    return "Corps du Génie — Nous réparons les ponts, fortifions les postes et entretenons les défenses.";
+                default:
+                    return "Soldat du Fortress — Signalez toute menace à la garnison.";
+            }
         }
 
         public string GetDialogue()
