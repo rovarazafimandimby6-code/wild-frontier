@@ -1302,6 +1302,8 @@ namespace WildFrontier.EditorTools
             CreateMemorialStones();
             CreateAbandonedMilitaryBase();
             CreateAbandonedAirport();
+            CreateBombardmentScars();
+            CreateHiddenRemainsAndCrows();
         }
 
         private static void CreateForgottenFootballGround()
@@ -1552,6 +1554,180 @@ namespace WildFrontier.EditorTools
                 c + new Vector3(-5f, 1.4f, 16f), new Vector3(0.7f, 0.8f, 0.7f), rust);
             CreateRoadSign("Abandoned Airport Road Sign", c + new Vector3(-5f, 0f, 55f),
                 0f, "ABANDONED AIRPORT");
+        }
+
+        private static void CreateBombardmentScars()
+        {
+            Material soot = CreateEnemyMaterial(new Color(0.095f, 0.085f, 0.075f));
+            Material scorchedEarth = CreateEnemyMaterial(new Color(0.19f, 0.16f, 0.12f));
+            Material brokenConcrete = CreateEnemyMaterial(new Color(0.38f, 0.36f, 0.31f));
+            Material rust = CreateEnemyMaterial(new Color(0.29f, 0.16f, 0.11f));
+
+            // Several old impact craters, scorched ground and scattered debris.
+            Vector3[] impacts =
+            {
+                new Vector3(91f, 0f, 64f),
+                new Vector3(119f, 0f, 76f),
+                new Vector3(101f, 0f, 48f),
+                new Vector3(52f, 0f, -101f),
+                new Vector3(119f, 0f, -111f),
+                new Vector3(77f, 0f, -82f),
+                new Vector3(-70f, 0f, 92f)
+            };
+
+            for (int i = 0; i < impacts.Length; i++)
+            {
+                Vector3 p = impacts[i];
+                float radius = 2.8f + (i % 3) * 0.8f;
+                CreateBodyPart("Old Bomb Crater " + i, PrimitiveType.Sphere, transformForWorld(),
+                    p + new Vector3(0f, 0.035f, 0f),
+                    new Vector3(radius * 2f, 0.09f, radius * 1.55f), soot);
+                CreateBodyPart("Scorched Soil Ring " + i, PrimitiveType.Sphere, transformForWorld(),
+                    p + new Vector3(0f, 0.02f, 0f),
+                    new Vector3(radius * 2.8f, 0.045f, radius * 2.2f), scorchedEarth);
+
+                for (int j = 0; j < 5; j++)
+                {
+                    float angle = (j * 72f + i * 19f) * Mathf.Deg2Rad;
+                    Vector3 debrisPosition = p + new Vector3(
+                        Mathf.Cos(angle) * (radius + 1.2f), 0.28f,
+                        Mathf.Sin(angle) * (radius * 0.8f + 1f));
+                    GameObject debris = CreateBodyPart("Blast Debris " + i + "-" + j,
+                        PrimitiveType.Cube, transformForWorld(), debrisPosition,
+                        new Vector3(0.65f + j * 0.08f, 0.35f, 0.5f), j % 2 == 0 ? brokenConcrete : rust);
+                    debris.transform.rotation = Quaternion.Euler(j * 13f, angle * Mathf.Rad2Deg, j * 9f);
+                }
+            }
+
+            // A direct hit has torn open one corner of the military compound.
+            CreateBlock("Bombed Military Wall Breach Rubble", new Vector3(125f, 0.45f, 49f),
+                new Vector3(9f, 0.9f, 3f), brokenConcrete);
+            CreateBlock("Military Barracks Collapsed Roof Section", new Vector3(94f, 0.28f, 73f),
+                new Vector3(8f, 0.45f, 5f), rust);
+            CreateBlock("Airport Terminal Blast Rubble", new Vector3(70f, 0.35f, -67f),
+                new Vector3(10f, 0.7f, 4f), brokenConcrete);
+            CreateBlock("Airport Hangar Fallen Beam", new Vector3(132f, 0.3f, -69f),
+                new Vector3(12f, 0.5f, 0.8f), rust);
+        }
+
+        private static void CreateHiddenRemainsAndCrows()
+        {
+            Material bone = CreateEnemyMaterial(new Color(0.67f, 0.62f, 0.49f));
+            Material boneShadow = CreateEnemyMaterial(new Color(0.37f, 0.34f, 0.28f));
+            Material crowBlack = CreateEnemyMaterial(new Color(0.035f, 0.04f, 0.045f));
+            Material beak = CreateEnemyMaterial(new Color(0.30f, 0.23f, 0.13f));
+            Material bark = CreateEnemyMaterial(new Color(0.22f, 0.15f, 0.09f));
+            Material leaves = CreateEnemyMaterial(new Color(0.12f, 0.25f, 0.13f));
+
+            // Quiet, non-graphic environmental storytelling: old remains partly
+            // concealed beneath roots, ferns and fallen branches.
+            CreateHiddenSkeleton("Hidden Remains Under Forest Tree A",
+                new Vector3(-105f, 0f, 92f), bone, boneShadow, leaves, bark, 0.9f);
+            CreateHiddenSkeleton("Hidden Remains Near Military Tree B",
+                new Vector3(126f, 0f, 91f), bone, boneShadow, leaves, bark, 0.82f);
+            CreateHiddenSkeleton("Hidden Remains At Airport Tree C",
+                new Vector3(137f, 0f, -91f), bone, boneShadow, leaves, bark, 0.78f);
+            CreateHiddenSkeleton("Hidden Remains Beside Stadium Tree D",
+                new Vector3(-57f, 0f, 119f), bone, boneShadow, leaves, bark, 0.86f);
+
+            // Crows perched on branches and watching the deserted compounds.
+            CreateCrow("Crow Perched Military Tree A", new Vector3(118f, 5.3f, 88f),
+                new Vector3(1f, 0f, 0f), crowBlack, beak);
+            CreateCrow("Crow Perched Military Tree B", new Vector3(133f, 4.7f, 61f),
+                new Vector3(-1f, 0f, 0f), crowBlack, beak);
+            CreateCrow("Crow Perched Airport Tree A", new Vector3(133f, 5.8f, -91f),
+                new Vector3(0f, 0f, 1f), crowBlack, beak);
+            CreateCrow("Crow Perched Airport Tree B", new Vector3(48f, 5.1f, -87f),
+                new Vector3(0f, 0f, -1f), crowBlack, beak);
+            CreateCrow("Crow Perched Forest Tree", new Vector3(-112f, 6.2f, 104f),
+                new Vector3(1f, 0f, 0f), crowBlack, beak);
+            CreateCrow("Crow Perched Stadium Tree", new Vector3(-49f, 5.4f, 123f),
+                new Vector3(-1f, 0f, 0f), crowBlack, beak);
+        }
+
+        private static void CreateHiddenSkeleton(string name, Vector3 position,
+            Material bone, Material shadow, Material leaves, Material bark, float scale)
+        {
+            GameObject root = new GameObject(name);
+            root.transform.position = position;
+            root.transform.rotation = Quaternion.Euler(0f, 24f, 0f);
+            Transform t = root.transform;
+
+            // Skull and jaw are kept partly under foliage; no gore or exposed wounds.
+            CreateBodyPart("Old Skull", PrimitiveType.Sphere, t,
+                new Vector3(0.48f * scale, 0.34f * scale, 0.48f * scale),
+                new Vector3(0.34f, 0.31f, 0.34f) * scale, bone);
+            CreateBodyPart("Skull Shadow Opening", PrimitiveType.Sphere, t,
+                new Vector3(0.48f * scale, 0.34f * scale, 0.64f * scale),
+                new Vector3(0.20f, 0.12f, 0.035f) * scale, shadow);
+
+            CreateBodyPart("Spine Remains", PrimitiveType.Capsule, t,
+                new Vector3(0f, 0.22f * scale, 0f),
+                new Vector3(0.075f, 0.48f, 0.075f) * scale, bone)
+                .transform.localRotation = Quaternion.Euler(90f, 0f, 90f);
+            for (int i = 0; i < 5; i++)
+            {
+                float z = -0.27f * scale + i * 0.13f * scale;
+                GameObject ribLeft = CreateBodyPart("Old Rib Left " + i, PrimitiveType.Capsule, t,
+                    new Vector3(-0.22f * scale, 0.23f * scale, z),
+                    new Vector3(0.045f, 0.25f, 0.045f) * scale, bone);
+                ribLeft.transform.localRotation = Quaternion.Euler(0f, 0f, -48f);
+                GameObject ribRight = CreateBodyPart("Old Rib Right " + i, PrimitiveType.Capsule, t,
+                    new Vector3(0.22f * scale, 0.23f * scale, z),
+                    new Vector3(0.045f, 0.25f, 0.045f) * scale, bone);
+                ribRight.transform.localRotation = Quaternion.Euler(0f, 0f, 48f);
+            }
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateBodyPart("Old Arm Bone", PrimitiveType.Capsule, t,
+                    new Vector3(side * 0.43f * scale, 0.18f * scale, 0.12f * scale),
+                    new Vector3(0.055f, 0.42f, 0.055f) * scale, bone)
+                    .transform.localRotation = Quaternion.Euler(0f, 0f, side * 58f);
+                CreateBodyPart("Old Leg Bone", PrimitiveType.Capsule, t,
+                    new Vector3(side * 0.17f * scale, 0.14f * scale, -0.58f * scale),
+                    new Vector3(0.07f, 0.5f, 0.07f) * scale, bone)
+                    .transform.localRotation = Quaternion.Euler(0f, 0f, side * 12f);
+            }
+
+            // Roots, low branches and fern-like leaves hide portions of each skeleton.
+            CreateBodyPart("Covering Fallen Branch", PrimitiveType.Cylinder, t,
+                new Vector3(0.08f, 0.43f * scale, -0.04f),
+                new Vector3(0.12f, 1.25f, 0.12f) * scale, bark)
+                .transform.rotation = Quaternion.Euler(0f, 0f, 68f);
+            for (int i = 0; i < 4; i++)
+            {
+                GameObject leaf = CreateBodyPart("Concealing Forest Leaf " + i,
+                    PrimitiveType.Sphere, t,
+                    new Vector3(-0.5f + i * 0.32f, 0.45f * scale, 0.52f - i * 0.12f),
+                    new Vector3(0.75f, 0.38f, 0.7f) * scale, leaves);
+                leaf.transform.rotation = Quaternion.Euler(0f, i * 37f, 18f);
+            }
+        }
+
+        private static void CreateCrow(string name, Vector3 position, Vector3 facing,
+            Material black, Material beak)
+        {
+            GameObject bird = new GameObject(name);
+            bird.transform.position = position;
+            if (facing.sqrMagnitude > 0.001f)
+                bird.transform.rotation = Quaternion.LookRotation(facing.normalized, Vector3.up);
+            Transform t = bird.transform;
+
+            CreateBodyPart("Crow Body", PrimitiveType.Sphere, t,
+                Vector3.zero, new Vector3(0.48f, 0.28f, 0.72f), black);
+            CreateBodyPart("Crow Head", PrimitiveType.Sphere, t,
+                new Vector3(0f, 0.16f, 0.39f), new Vector3(0.29f, 0.29f, 0.29f), black);
+            CreateBodyPart("Crow Beak", PrimitiveType.Cube, t,
+                new Vector3(0f, 0.1f, 0.63f), new Vector3(0.12f, 0.09f, 0.28f), beak);
+            CreateBodyPart("Crow Left Wing", PrimitiveType.Cube, t,
+                new Vector3(-0.43f, 0.02f, 0f), new Vector3(0.68f, 0.08f, 0.36f), black)
+                .transform.localRotation = Quaternion.Euler(0f, 0f, -12f);
+            CreateBodyPart("Crow Right Wing", PrimitiveType.Cube, t,
+                new Vector3(0.43f, 0.02f, 0f), new Vector3(0.68f, 0.08f, 0.36f), black)
+                .transform.localRotation = Quaternion.Euler(0f, 0f, 12f);
+            CreateBodyPart("Crow Tail", PrimitiveType.Cube, t,
+                new Vector3(0f, -0.02f, -0.48f), new Vector3(0.22f, 0.08f, 0.62f), black);
         }
 
         private static void CreateMemorialStones()
