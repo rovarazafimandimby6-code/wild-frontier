@@ -181,6 +181,7 @@ namespace WildFrontier.World
             BasicEnemyAI ai = enemy.AddComponent<BasicEnemyAI>();
             float speed = brute ? 2.05f : scout ? 3.35f : 2.8f;
             float damage = brute ? 23f : scout ? 8f : 12f;
+            damage *= 1f + Mathf.Min(Mathf.Max(0, waveNumber - 1), 5) * 0.06f;
             float cooldown = brute ? 2.25f : scout ? 1.05f : 1.45f;
             float range = brute ? 2.25f : scout ? 1.45f : 1.65f;
             float windup = brute ? 0.72f : scout ? 0.08f : 0.18f;
