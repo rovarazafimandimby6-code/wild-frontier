@@ -137,6 +137,55 @@ namespace WildFrontier.Enemies
             return nearest;
         }
 
+        public SiegeRole CurrentSiegeRole { get { return siegeRole; } }
+
+        public static BasicEnemyAI FindVisibleThreatWithPriority(
+            Vector3 observerPosition, Vector3 aimOffset, float threatRadius, SiegeRole preferredRole)
+        {
+            float radiusSquared = threatRadius * threatRadius;
+            float nearestAnyDistance = float.MaxValue;
+            float nearestPreferredDistance = float.MaxValue;
+            BasicEnemyAI nearestAny = null;
+            BasicEnemyAI nearestPreferred = null;
+            Vector3 origin = observerPosition + aimOffset;
+
+            for (int i = ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                BasicEnemyAI enemy = ActiveEnemies[i];
+                if (enemy == null || !enemy.isActiveAndEnabled ||
+                    enemy.health == null || !enemy.health.IsAlive)
+                {
+                    ActiveEnemies.RemoveAt(i);
+                    continue;
+                }
+
+                Vector3 destination = enemy.transform.position + Vector3.up * 1.15f;
+                Vector3 ray = destination - origin;
+                float distanceSquared = ray.sqrMagnitude;
+                if (distanceSquared > radiusSquared || distanceSquared < 0.01f) continue;
+
+                float distance = Mathf.Sqrt(distanceSquared);
+                if (Physics.Raycast(origin, ray / distance, out RaycastHit hit, distance + 0.35f))
+                {
+                    BasicEnemyAI visibleEnemy = hit.transform.GetComponentInParent<BasicEnemyAI>();
+                    if (visibleEnemy != enemy) continue;
+                }
+
+                if (distanceSquared < nearestAnyDistance)
+                {
+                    nearestAnyDistance = distanceSquared;
+                    nearestAny = enemy;
+                }
+                if (enemy.siegeRole == preferredRole && distanceSquared < nearestPreferredDistance)
+                {
+                    nearestPreferredDistance = distanceSquared;
+                    nearestPreferred = enemy;
+                }
+            }
+
+            return nearestPreferred != null ? nearestPreferred : nearestAny;
+        }
+
         public static BasicEnemyAI FindNearestVisibleThreat(
             Vector3 observerPosition, Vector3 aimOffset, float threatRadius)
         {
