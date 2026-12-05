@@ -18,6 +18,12 @@ namespace WildFrontier.World
         private float nextScanTime;
         private BasicEnemyAI target;
         private Light muzzleFlash;
+        private FortressDefenseStructure defenseStructure;
+
+        private void Awake()
+        {
+            defenseStructure = GetComponent<FortressDefenseStructure>();
+        }
 
         public void Configure(Transform head, Transform barrel, float attackRange, float attackDamage,
             float interval)
@@ -31,6 +37,13 @@ namespace WildFrontier.World
 
         private void Update()
         {
+            // A destroyed tower is silent until the player repairs or rebuilds it.
+            if (defenseStructure != null && !defenseStructure.IsIntact)
+            {
+                target = null;
+                return;
+            }
+
             if (Time.time >= nextScanTime || target == null || !target.isActiveAndEnabled)
             {
                 nextScanTime = Time.time + 0.35f;
