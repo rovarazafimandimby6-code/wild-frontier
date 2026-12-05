@@ -2519,6 +2519,7 @@ namespace WildFrontier.EditorTools
                 WildFrontier.World.FortressGuardPatrol watch =
                     guard.AddComponent<WildFrontier.World.FortressGuardPatrol>();
                 watch.Configure(0.1f, 0.1f, false);
+                watch.ConfigureWatchPost(name, 24f, 82f);
                 watch.SetSpear(spearShaft.transform);
             }
         }
