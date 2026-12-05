@@ -1,0 +1,103 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace WildFrontier.World
+{
+    public enum FortressMaterial { Timber, Stone, ScrapMetal, Components, Fuel }
+
+    /// <summary>Offline stockpile and persistent fortification progression.</summary>
+    public sealed class FortressDefenseManager : MonoBehaviour
+    {
+        private const string Prefix = "WildFrontier.V1.FortressDefense.";
+        private static readonly int[] Stock = new int[5];
+        private static readonly int[] Costs = { 12, 10, 8, 4, 0 };
+        private static bool loaded;
+
+        public static void Add(FortressMaterial material, int amount)
+        {
+            EnsureLoaded();
+            int index = (int)material;
+            if (index < 0 || index >= Stock.Length || amount <= 0) return;
+            Stock[index] += amount;
+            PlayerPrefs.SetInt(Prefix + "Stock" + index, Stock[index]);
+            PlayerPrefs.Save();
+        }
+
+        public static bool TryUpgrade(string upgradeId, out string message)
+        {
+            EnsureLoaded();
+            int level = PlayerPrefs.GetInt(Prefix + "Upgrade." + upgradeId, 0);
+            int timber = Costs[0] * (level + 1);
+            int stone = Costs[1] * (level + 1);
+            int metal = Costs[2] * (level + 1);
+            int components = Costs[3] * (level + 1);
+            if (Stock[0] < timber || Stock[1] < stone || Stock[2] < metal || Stock[3] < components)
+            {
+                message = "Matériaux insuffisants. Besoin : " + timber + " bois, " + stone
+                    + " pierres, " + metal + " ferrailles et " + components + " composants.";
+                return false;
+            }
+            Stock[0] -= timber; Stock[1] -= stone; Stock[2] -= metal; Stock[3] -= components;
+            PlayerPrefs.SetInt(Prefix + "Upgrade." + upgradeId, level + 1);
+            SaveStock();
+            message = "Fortification améliorée : " + upgradeId + " niveau " + (level + 1) + ".";
+            return true;
+        }
+
+        public static string GetStockSummary()
+        {
+            EnsureLoaded();
+            return "Bois " + Stock[0] + " | Pierre " + Stock[1] + " | Ferraille " + Stock[2]
+                + " | Composants " + Stock[3] + " | Carburant " + Stock[4];
+        }
+
+        private static void EnsureLoaded()
+        {
+            if (loaded) return;
+            for (int i = 0; i < Stock.Length; i++)
+                Stock[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Stock" + i, 0));
+            loaded = true;
+        }
+
+        private static void SaveStock()
+        {
+            for (int i = 0; i < Stock.Length; i++)
+                PlayerPrefs.SetInt(Prefix + "Stock" + i, Stock[i]);
+            PlayerPrefs.Save();
+        }
+    }
+
+    /// <summary>One-time searchable supply cache placed in the wilderness.</summary>
+    public sealed class FortressSupplyCache : MonoBehaviour
+    {
+        public static readonly List<FortressSupplyCache> ActiveCaches = new List<FortressSupplyCache>();
+        [SerializeField] private string cacheId;
+        [SerializeField] private string displayName;
+        [SerializeField] private FortressMaterial materialType;
+        [SerializeField, Min(1)] private int amount = 5;
+        private string SaveKey { get { return "WildFrontier.V1.SupplyCache." + cacheId; } }
+        public string DisplayName { get { return displayName; } }
+
+        public void Configure(string id, string title, FortressMaterial type, int quantity)
+        {
+            cacheId = id; displayName = title; materialType = type; amount = Mathf.Max(1, quantity);
+            if (PlayerPrefs.GetInt(SaveKey, 0) == 1) gameObject.SetActive(false);
+        }
+
+        private void OnEnable()
+        {
+            if (!ActiveCaches.Contains(this)) ActiveCaches.Add(this);
+        }
+
+        private void OnDisable() { ActiveCaches.Remove(this); }
+
+        public int Collect()
+        {
+            if (string.IsNullOrEmpty(cacheId) || PlayerPrefs.GetInt(SaveKey, 0) == 1) return 0;
+            PlayerPrefs.SetInt(SaveKey, 1);
+            PlayerPrefs.Save();
+            FortressDefenseManager.Add(materialType, amount);
+            return amount;
+        }
+    }
+}
