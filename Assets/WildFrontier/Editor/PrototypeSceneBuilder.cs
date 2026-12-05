@@ -2198,6 +2198,14 @@ namespace WildFrontier.EditorTools
             CreateBlock("Gate Right Pillar", new Vector3(3.5f, 2.5f, 24f), new Vector3(1.3f, 5f, 2f));
             CreateBlock("Gate Lintel", new Vector3(0f, 4.8f, 24f), new Vector3(8.3f, 0.8f, 2f));
 
+            // Heavy double-leaf timber gate; each leaf has its own solid collider.
+            Material gateWood = CreateEnemyMaterial(new Color(0.19f, 0.12f, 0.075f));
+            Material gateIron = CreateEnemyMaterial(new Color(0.25f, 0.28f, 0.29f));
+            Transform leftGate = CreateFortressGateLeaf("Fortress Gate Left Leaf",
+                new Vector3(-2.85f, 0f, 24f), new Vector3(1.425f, 1.7f, 0f), gateWood, gateIron);
+            Transform rightGate = CreateFortressGateLeaf("Fortress Gate Right Leaf",
+                new Vector3(2.85f, 0f, 24f), new Vector3(-1.425f, 1.7f, 0f), gateWood, gateIron);
+
             CreateWatchTower("Northwest Watchtower", new Vector3(-16f, 0f, 26f), stone, darkWood, roof);
             CreateWatchTower("Northeast Watchtower", new Vector3(16f, 0f, 26f), stone, darkWood, roof);
             CreateWatchTower("Southwest Watchtower", new Vector3(-16f, 0f, 50f), stone, darkWood, roof);
@@ -2258,6 +2266,48 @@ namespace WildFrontier.EditorTools
             ConfigureFortressStructure("Gate Left Pillar", "Pilier gauche de la porte", 220f);
             ConfigureFortressStructure("Gate Right Pillar", "Pilier droit de la porte", 220f);
             ConfigureFortressStructure("Gate Lintel", "Traverse de la porte", 180f);
+            ConfigureFortressStructure("Fortress Gate Left Panel", "Vantail gauche", 260f);
+            ConfigureFortressStructure("Fortress Gate Right Panel", "Vantail droit", 260f);
+            // The player owns the gate controller; it watches the siege alarm and animates both leaves.
+            GameObject gateControllerHost = GameObject.Find("Player");
+            if (gateControllerHost != null)
+            {
+                WildFrontier.World.FortressGateController gateController =
+                    gateControllerHost.GetComponent<WildFrontier.World.FortressGateController>();
+                if (gateController == null)
+                    gateController = gateControllerHost.AddComponent<WildFrontier.World.FortressGateController>();
+                gateController.Configure(leftGate, rightGate);
+            }
+        }
+
+        private static Transform CreateFortressGateLeaf(string name, Vector3 pivotPosition,
+            Vector3 panelLocalPosition, Material wood, Material iron)
+        {
+            GameObject pivot = new GameObject(name + " Pivot");
+            pivot.transform.position = pivotPosition;
+            GameObject panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            panel.name = name.Replace(" Leaf", " Panel");
+            panel.transform.SetParent(pivot.transform, false);
+            panel.transform.localPosition = panelLocalPosition;
+            panel.transform.localScale = new Vector3(2.85f, 3.4f, 0.42f);
+            panel.GetComponent<Renderer>().sharedMaterial = wood;
+
+            for (int i = 0; i < 4; i++)
+            {
+                GameObject brace = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                brace.name = "Gate Iron Brace";
+                brace.transform.SetParent(panel.transform, false);
+                brace.transform.localPosition = new Vector3(-0.43f + i * 0.29f, 0f, -0.22f);
+                brace.transform.localScale = new Vector3(0.045f, 3.35f, 0.035f);
+                brace.GetComponent<Renderer>().sharedMaterial = iron;
+                Object.DestroyImmediate(brace.GetComponent<Collider>());
+            }
+
+            WildFrontier.World.FortressDefenseStructure structure =
+                panel.AddComponent<WildFrontier.World.FortressDefenseStructure>();
+            structure.Configure(panel.name.ToLowerInvariant().Replace(" ", "_"),
+                name.Contains("Left") ? "Vantail gauche" : "Vantail droit", 260f);
+            return pivot.transform;
         }
 
         private static void ConfigureFortressStructure(string objectName, string title, float health)
