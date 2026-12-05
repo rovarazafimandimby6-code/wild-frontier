@@ -137,7 +137,7 @@ namespace WildFrontier.World
                 for (int i = FortressDefenseStructure.ActiveStructures.Count - 1; i >= 0; i--)
                 {
                     FortressDefenseStructure structure = FortressDefenseStructure.ActiveStructures[i];
-                    if (structure == null || !structure.IsIntact) continue;
+                    if (structure == null) continue;
                     float distance = Vector3.Distance(transform.position, structure.transform.position);
                     if (distance < structureDistance) { structureDistance = distance; nearestStructure = structure; }
                 }
@@ -187,10 +187,9 @@ namespace WildFrontier.World
             if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestStructure != null)
             {
                 dialogueStructure = nearestStructure;
-                bool upgraded = dialogueStructure.TryUpgrade(out string result);
+                dialogueStructure.TryUpgrade(out string result);
                 dialogueText.text = dialogueStructure.DisplayName + "\n\n" + result
                     + "\n\nStock : " + FortressDefenseManager.GetStockSummary();
-                if (upgraded) ShowRewardToast(FortressDefenseManager.GetUpgradeLevel(""), "FORTIFICATION");
                 dialoguePanel.SetActive(true);
                 buttonText.text = "FERMER";
                 return;
