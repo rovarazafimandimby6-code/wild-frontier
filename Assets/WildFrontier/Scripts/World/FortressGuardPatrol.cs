@@ -52,6 +52,8 @@ namespace WildFrontier.World
         [SerializeField, Min(0f)] private float pauseAtWaypoint = 1.8f;
         [SerializeField] private bool patrolEnabled = true;
         [SerializeField, Min(1f)] private float threatDetectionRange = 14f;
+        [SerializeField] private string assignedPost = "Patrouille";
+        [SerializeField, Range(15f, 120f)] private float postScanArc = 56f;
         [SerializeField, Min(0.1f)] private float threatScanInterval = 0.45f;
         [SerializeField, Min(0.1f)] private float alertHoldDuration = 2.5f;
         [SerializeField, Min(0.1f)] private float guardAttackRange = 2.3f;
@@ -63,6 +65,7 @@ namespace WildFrontier.World
         private int waypointIndex;
         private float pauseRemaining;
         private float watchBaseYaw;
+        private float postScanOffset;
         private Transform alertTarget;
         private float nextThreatScan;
         private float alertRemaining;
@@ -82,12 +85,25 @@ namespace WildFrontier.World
             patrolRadius = Mathf.Max(0.1f, radius);
             moveSpeed = Mathf.Max(0.1f, speed);
             patrolEnabled = patrol;
+            if (patrol) assignedPost = "Patrouille";
         }
+
+        /// <summary>Assigns a stationary watchman to a named defensive sector.</summary>
+        public void ConfigureWatchPost(string postName, float detectionRange, float scanArc = 56f)
+        {
+            patrolEnabled = false;
+            assignedPost = string.IsNullOrEmpty(postName) ? "Poste de garde" : postName;
+            threatDetectionRange = Mathf.Max(8f, detectionRange);
+            postScanArc = Mathf.Clamp(scanArc, 15f, 120f);
+        }
+
+        public string AssignedPost { get { return assignedPost; } }
 
         private void Start()
         {
             homePosition = transform.position;
             watchBaseYaw = transform.eulerAngles.y;
+            postScanOffset = Random.Range(-postScanArc * 0.18f, postScanArc * 0.18f);
             waypoints = new[]
             {
                 homePosition + new Vector3(-patrolRadius, 0f, -patrolRadius),
@@ -209,8 +225,8 @@ namespace WildFrontier.World
 
         private void ScanFromPost()
         {
-            float sweep = Mathf.Sin(Time.time * 0.55f) * 28f;
-            Quaternion desired = Quaternion.Euler(0f, watchBaseYaw + sweep, 0f);
+            float sweep = Mathf.Sin(Time.time * 0.42f) * (postScanArc * 0.5f);
+            Quaternion desired = Quaternion.Euler(0f, watchBaseYaw + postScanOffset + sweep, 0f);
             transform.rotation = Quaternion.Slerp(transform.rotation, desired, turnSpeed * Time.deltaTime);
         }
     }
