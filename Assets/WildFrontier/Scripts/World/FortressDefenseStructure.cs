@@ -63,11 +63,12 @@ namespace WildFrontier.World
             for (int i = ActiveStructures.Count - 1; i >= 0; i--)
             {
                 FortressDefenseStructure item = ActiveStructures[i];
-                if (item == null || !item.isActiveAndEnabled || !item.IsIntact)
+                if (item == null || !item.isActiveAndEnabled)
                 {
                     ActiveStructures.RemoveAt(i);
                     continue;
                 }
+                if (!item.IsIntact) continue;
                 float distance = (item.transform.position - position).sqrMagnitude;
                 if (distance < best) { best = distance; result = item; }
             }
@@ -76,11 +77,6 @@ namespace WildFrontier.World
 
         public bool TryUpgrade(out string message)
         {
-            if (destroyed)
-            {
-                message = "Cette structure est détruite. Elle doit d'abord être reconstruite.";
-                return false;
-            }
             if (!FortressDefenseManager.TryUpgrade(structureId, out message)) return false;
             maximumHealth = baseHealth + FortressDefenseManager.GetUpgradeLevel(structureId) * baseHealth * 0.35f;
             currentHealth = maximumHealth;
