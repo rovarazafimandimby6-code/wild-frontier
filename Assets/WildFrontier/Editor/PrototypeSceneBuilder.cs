@@ -603,6 +603,7 @@ namespace WildFrontier.EditorTools
 
             // The old world is being reclaimed: dense forest belts, brush and climbing growth.
             CreatePostApocalypticOvergrowth(forest, forestLight, earth, oldStone, timber);
+            CreateCivilizationRemnants();
 
             // Extend the existing highland stream into a rocky river and waterfall.
             CreateBodyPart("Outer River Channel", PrimitiveType.Cube, transformForWorld(),
@@ -818,6 +819,93 @@ namespace WildFrontier.EditorTools
                     new Vector3(x, 0.16f, z), new Vector3(0.55f, 0.22f, 0.42f),
                     i % 2 == 0 ? deadLeaves : oldStone);
             }
+        }
+
+        private static void CreateCivilizationRemnants()
+        {
+            Material crackedConcrete = CreateEnemyMaterial(new Color(0.34f, 0.33f, 0.29f));
+            Material fadedBrick = CreateEnemyMaterial(new Color(0.39f, 0.20f, 0.15f));
+            Material rustedMetal = CreateEnemyMaterial(new Color(0.29f, 0.18f, 0.13f));
+            Material rottenWood = CreateEnemyMaterial(new Color(0.23f, 0.16f, 0.10f));
+            Material dirtyGlass = CreateEnemyMaterial(new Color(0.22f, 0.29f, 0.27f));
+            Material fadedSign = CreateEnemyMaterial(new Color(0.39f, 0.36f, 0.27f));
+
+            // A former roadside service stop: a collapsed shelter, bench and broken sign.
+            CreateBodyPart("Abandoned Bus Stop Concrete Pad", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-25f, 0.12f, 2f), new Vector3(7f, 0.24f, 4.5f), crackedConcrete);
+            CreateBodyPart("Bus Stop Rear Wall", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-27.8f, 1.25f, 2f), new Vector3(0.22f, 2.5f, 4.2f), fadedBrick);
+            CreateBodyPart("Bus Stop Broken Roof", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-25f, 2.55f, 2f), new Vector3(6.5f, 0.22f, 4.1f), rustedMetal);
+            CreateBodyPart("Bus Stop Fallen Roof Panel", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-23.1f, 0.55f, 3.5f), new Vector3(2.8f, 0.16f, 1.5f), rustedMetal);
+            CreateBodyPart("Bus Stop Bench", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-25.2f, 0.58f, 0.7f), new Vector3(2.4f, 0.18f, 0.55f), rottenWood);
+            CreateBodyPart("Bus Stop Sign Post", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-21.1f, 1.4f, 0.1f), new Vector3(0.09f, 1.4f, 0.09f), rustedMetal);
+            CreateBodyPart("Bus Stop Faded Sign", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-21.1f, 2.65f, 0.1f), new Vector3(1.15f, 0.72f, 0.12f), fadedSign);
+
+            // A small abandoned roadside shop, visibly damaged but still recognizable.
+            CreateBodyPart("Ruined Roadside Shop Foundation", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(29f, 0.16f, -8f), new Vector3(8f, 0.32f, 6f), crackedConcrete);
+            CreateBodyPart("Ruined Shop Left Wall", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(25.2f, 1.35f, -8f), new Vector3(0.28f, 2.7f, 5.8f), fadedBrick);
+            CreateBodyPart("Ruined Shop Rear Wall", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(29f, 1.15f, -10.8f), new Vector3(7.5f, 2.3f, 0.28f), fadedBrick);
+            CreateBodyPart("Ruined Shop Torn Roof", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(30.2f, 2.65f, -8.1f), new Vector3(4.8f, 0.2f, 5.6f), rustedMetal);
+            CreateBodyPart("Ruined Shop Broken Window", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(29.8f, 1.55f, -8.15f), new Vector3(1.8f, 0.9f, 0.08f), dirtyGlass);
+            CreateBodyPart("Shop Fallen Signboard", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(33.6f, 0.55f, -6.2f), new Vector3(2.4f, 0.16f, 0.8f), fadedSign);
+            CreateBodyPart("Shop Rubble Pile", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(25.7f, 0.38f, -5.4f), new Vector3(2.1f, 0.65f, 1.5f), crackedConcrete);
+
+            // Old electricity infrastructure: leaning poles and slack, broken cable spans.
+            Vector3[] polePositions =
+            {
+                new Vector3(-18f, 0f, 12f), new Vector3(-31f, 0f, 8f),
+                new Vector3(-43f, 0f, 3f), new Vector3(18f, 0f, -2f)
+            };
+            for (int i = 0; i < polePositions.Length; i++)
+            {
+                GameObject pole = new GameObject("Abandoned Power Pole " + i);
+                pole.transform.position = polePositions[i];
+                pole.transform.rotation = Quaternion.Euler(0f, 0f, i % 2 == 0 ? -7f : 6f);
+                CreateBodyPart("Weathered Utility Post", PrimitiveType.Cylinder, pole.transform,
+                    new Vector3(0f, 3.2f, 0f), new Vector3(0.16f, 3.2f, 0.16f), rottenWood);
+                CreateBodyPart("Broken Cross Arm", PrimitiveType.Cube, pole.transform,
+                    new Vector3(0f, 5.8f, 0f), new Vector3(2.1f, 0.16f, 0.2f), rustedMetal);
+                CreateBodyPart("Insulator Left", PrimitiveType.Sphere, pole.transform,
+                    new Vector3(-0.82f, 5.95f, 0f), new Vector3(0.22f, 0.28f, 0.22f), dirtyGlass);
+                CreateBodyPart("Insulator Right", PrimitiveType.Sphere, pole.transform,
+                    new Vector3(0.82f, 5.95f, 0f), new Vector3(0.22f, 0.28f, 0.22f), dirtyGlass);
+            }
+            CreateBodyPart("Collapsed Utility Pole", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-38f, 0.28f, 1.5f), new Vector3(0.18f, 3.8f, 0.18f), rottenWood);
+
+            // Rural remains: a dry well, damaged fence and a half-buried water tank.
+            CreateBodyPart("Abandoned Stone Well Rim", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-49f, 0.42f, -18f), new Vector3(1.2f, 0.42f, 1.2f), crackedConcrete);
+            CreateBodyPart("Dry Well Dark Opening", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-49f, 0.86f, -18f), new Vector3(0.78f, 0.035f, 0.78f), rustedMetal);
+            for (int i = 0; i < 5; i++)
+            {
+                CreateBodyPart("Broken Homestead Fence Post " + i, PrimitiveType.Cube, transformForWorld(),
+                    new Vector3(-53f + i * 1.6f, 0.55f, -20.8f), new Vector3(0.16f, 1.1f, 0.16f), rottenWood);
+            }
+            CreateBodyPart("Abandoned Water Tank", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(35f, 0.8f, -14f), new Vector3(1.3f, 0.8f, 1.3f), rustedMetal);
+            CreateBodyPart("Water Tank Broken Support", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(35f, 0.18f, -14f), new Vector3(3.4f, 0.36f, 2.8f), crackedConcrete);
+
+            // Small traces of daily life left behind: scattered containers and a handcart.
+            CreateBarrel("Civilization Remnant Rusted Drum", new Vector3(27f, 0f, -4.5f), rustedMetal);
+            CreateBodyPart("Abandoned Handcart Frame", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-45.5f, 0.35f, -7f), new Vector3(2.2f, 0.16f, 1.1f), rustedMetal);
+            CreateBodyPart("Handcart Broken Handle", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-46.8f, 0.48f, -7f), new Vector3(0.07f, 1.2f, 0.07f), rottenWood);
         }
 
         private static void CreateOvergrowthTree(string name, Vector3 position, float scale,
