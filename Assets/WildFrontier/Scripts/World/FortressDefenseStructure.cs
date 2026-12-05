@@ -16,6 +16,7 @@ namespace WildFrontier.World
         [SerializeField] private Collider solidCollider;
 
         private float currentHealth;
+        private float maximumHealth;
         private Material runtimeMaterial;
         private Color intactColor;
         private bool destroyed;
@@ -38,10 +39,10 @@ namespace WildFrontier.World
             }
 
             int level = FortressDefenseManager.GetUpgradeLevel(structureId);
-            float maximum = baseHealth + level * baseHealth * 0.35f;
-            currentHealth = PlayerPrefs.GetFloat(HealthKey, maximum);
+            maximumHealth = baseHealth + level * baseHealth * 0.35f;
+            currentHealth = PlayerPrefs.GetFloat(HealthKey, maximumHealth);
             if (currentHealth <= 0f) BreakStructure();
-            else if (currentHealth > maximum) currentHealth = maximum;
+            else if (currentHealth > maximumHealth) currentHealth = maximumHealth;
             ApplyUpgradeVisual(level);
         }
 
@@ -71,6 +72,24 @@ namespace WildFrontier.World
                 if (distance < best) { best = distance; result = item; }
             }
             return result;
+        }
+
+        public bool TryUpgrade(out string message)
+        {
+            if (destroyed)
+            {
+                message = "Cette structure est détruite. Elle doit d'abord être reconstruite.";
+                return false;
+            }
+            if (!FortressDefenseManager.TryUpgrade(structureId, out message)) return false;
+            maximumHealth = baseHealth + FortressDefenseManager.GetUpgradeLevel(structureId) * baseHealth * 0.35f;
+            currentHealth = maximumHealth;
+            PlayerPrefs.SetFloat(HealthKey, currentHealth);
+            PlayerPrefs.Save();
+            if (solidCollider != null) solidCollider.enabled = true;
+            destroyed = false;
+            ApplyUpgradeVisual(FortressDefenseManager.GetUpgradeLevel(structureId));
+            return true;
         }
 
         public void ApplyDamage(float damage)
