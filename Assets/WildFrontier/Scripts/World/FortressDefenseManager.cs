@@ -44,6 +44,8 @@ namespace WildFrontier.World
             return true;
         }
 
+        public static int GetUpgradeLevel(string upgradeId) { EnsureLoaded(); return PlayerPrefs.GetInt(Prefix + "Upgrade." + upgradeId, 0); }
+
         public static string GetStockSummary()
         {
             EnsureLoaded();
