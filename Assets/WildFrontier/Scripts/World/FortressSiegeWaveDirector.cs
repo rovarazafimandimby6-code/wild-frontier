@@ -14,6 +14,10 @@ namespace WildFrontier.World
         [SerializeField, Min(5f)] private float firstWaveDelay = 22f;
         [SerializeField, Min(5f)] private float restBetweenWaves = 28f;
 
+        private static Material scoutMaterial;
+        private static Material raiderMaterial;
+        private static Material bruteMaterial;
+
         private readonly List<BasicEnemyAI> spawnedEnemies = new List<BasicEnemyAI>(10);
         private int waveNumber;
         private float nextWaveTime;
@@ -67,6 +71,12 @@ namespace WildFrontier.World
             {
                 waitingForWaveClear = false;
                 FortressBattleLedger.RecordWaveCleared();
+                // Small salvage cache rewards successful defence without flooding the economy.
+                FortressDefenseManager.Add(FortressMaterial.Timber, 2 + Mathf.Min(waveNumber, 3));
+                FortressDefenseManager.Add(FortressMaterial.Stone, 1);
+                FortressDefenseManager.Add(FortressMaterial.ScrapMetal, 1);
+                if (waveNumber % 3 == 0)
+                    FortressDefenseManager.Add(FortressMaterial.Components, 1);
                 nextWaveTime = Time.time + restBetweenWaves;
             }
             if (waitingForWaveClear || Time.time < nextWaveTime) return;
@@ -135,8 +145,7 @@ namespace WildFrontier.World
             Color roleColor = brute ? new Color(0.19f, 0.12f, 0.13f) :
                 scout ? new Color(0.24f, 0.31f, 0.22f) :
                 new Color(0.48f, 0.20f, 0.12f);
-            Material roleMaterial = new Material(Shader.Find("Standard"));
-            roleMaterial.color = roleColor;
+            Material roleMaterial = GetRoleMaterial(brute, scout, roleColor);
 
             CreateVisualPart(enemy.transform, PrimitiveType.Capsule, "Torso",
                 new Vector3(0f, 1.02f, 0f),
@@ -182,6 +191,29 @@ namespace WildFrontier.World
             ai.SetSiegeRole(brute ? BasicEnemyAI.SiegeRole.Brute :
                 scout ? BasicEnemyAI.SiegeRole.Scout : BasicEnemyAI.SiegeRole.Raider);
             return ai;
+        }
+
+        private static Material GetRoleMaterial(bool brute, bool scout, Color color)
+        {
+            if (brute)
+            {
+                if (bruteMaterial == null) bruteMaterial = CreateRoleMaterial(color);
+                return bruteMaterial;
+            }
+            if (scout)
+            {
+                if (scoutMaterial == null) scoutMaterial = CreateRoleMaterial(color);
+                return scoutMaterial;
+            }
+            if (raiderMaterial == null) raiderMaterial = CreateRoleMaterial(color);
+            return raiderMaterial;
+        }
+
+        private static Material CreateRoleMaterial(Color color)
+        {
+            Material material = new Material(Shader.Find("Standard"));
+            material.color = color;
+            return material;
         }
 
         private static void CreateVisualPart(Transform parent, PrimitiveType type, string partName,
