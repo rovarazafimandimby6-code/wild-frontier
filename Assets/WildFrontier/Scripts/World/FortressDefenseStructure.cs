@@ -23,6 +23,9 @@ namespace WildFrontier.World
         private float flashTimer;
 
         public bool IsIntact { get { return !destroyed && currentHealth > 0f; } }
+        public bool NeedsRepair { get { return destroyed || currentHealth < maximumHealth * 0.999f; } }
+        public bool IsDestroyed { get { return destroyed; } }
+        public float HealthFraction { get { return maximumHealth > 0f ? currentHealth / maximumHealth : 0f; } }
         public string DisplayName { get { return displayName; } }
 
         public void Configure(string id, string title, float health)
@@ -87,6 +90,25 @@ namespace WildFrontier.World
             destroyed = false;
             ApplyUpgradeVisual(FortressDefenseManager.GetUpgradeLevel(structureId));
             if (wasDestroyed) message = "Structure reconstruite et renforcée. " + message;
+            return true;
+        }
+
+        public bool TryRepair(out string message)
+        {
+            if (!NeedsRepair)
+            {
+                message = "Cette structure est déjà en bon état.";
+                return false;
+            }
+            if (!FortressDefenseManager.TryRepair(structureId, out message)) return false;
+
+            currentHealth = Mathf.Max(1f, maximumHealth * 0.65f);
+            PlayerPrefs.SetFloat(HealthKey, currentHealth);
+            PlayerPrefs.Save();
+            destroyed = false;
+            if (solidCollider != null) solidCollider.enabled = true;
+            if (runtimeMaterial != null) runtimeMaterial.color = intactColor;
+            message += " Solidité restaurée à 65 %.";
             return true;
         }
 
