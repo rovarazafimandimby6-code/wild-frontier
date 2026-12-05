@@ -23,6 +23,7 @@ namespace WildFrontier.World
         private float alarmRemaining;
         private float nextFlashTime;
         private bool configured;
+        private bool reserveReinforcementsDeployed;
 
         public static Vector3 ShelterPosition { get; private set; } = new Vector3(-1f, 0f, 37f);
 
@@ -51,6 +52,7 @@ namespace WildFrontier.World
                 {
                     CurrentThreat = threat.transform;
                     alarmRemaining = alarmHoldDuration;
+                    if (!IsUnderAttack) DeployReserveReinforcements();
                     IsUnderAttack = true;
                 }
                 else
@@ -75,6 +77,30 @@ namespace WildFrontier.World
             {
                 nextFlashTime = Time.time + flashInterval;
                 alarmLight.enabled = !alarmLight.enabled;
+            }
+        }
+
+        private void DeployReserveReinforcements()
+        {
+            if (reserveReinforcementsDeployed) return;
+            reserveReinforcementsDeployed = true;
+            Vector3 shelter = ShelterPosition;
+            for (int i = 0; i < 2; i++)
+            {
+                GameObject reserve = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                reserve.name = "Fortress Reserve Guard " + (i + 1);
+                reserve.transform.position = shelter + new Vector3(i == 0 ? -1.4f : 1.4f, 0f, -1.2f);
+                reserve.transform.localScale = new Vector3(0.82f, 1f, 0.82f);
+                Renderer body = reserve.GetComponent<Renderer>();
+                if (body != null)
+                {
+                    body.material = new Material(Shader.Find("Standard"));
+                    body.material.color = new Color(0.24f, 0.29f, 0.22f);
+                }
+                HealthComponent reserveHealth = reserve.AddComponent<HealthComponent>();
+                reserveHealth.SetMaxHealth(90f);
+                FortressGuardPatrol patrol = reserve.AddComponent<FortressGuardPatrol>();
+                patrol.Configure(1.8f, 0.9f, true);
             }
         }
 
