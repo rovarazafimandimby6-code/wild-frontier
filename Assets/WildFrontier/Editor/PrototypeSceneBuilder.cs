@@ -34,9 +34,11 @@ namespace WildFrontier.EditorTools
             GameObject player = CreatePlayer();
             WildFrontier.World.FortressGateController gateController =
                 player.AddComponent<WildFrontier.World.FortressGateController>();
-            gateController.Configure(
-                GameObject.Find("Fortress Gate Left Leaf Pivot").transform,
-                GameObject.Find("Fortress Gate Right Leaf Pivot").transform);
+            GameObject leftGatePivot = GameObject.Find("Fortress Gate Left Leaf Pivot");
+            GameObject rightGatePivot = GameObject.Find("Fortress Gate Right Leaf Pivot");
+            gateController.Configure(leftGatePivot.transform, rightGatePivot.transform,
+                leftGatePivot.GetComponentInChildren<WildFrontier.World.FortressDefenseStructure>(),
+                rightGatePivot.GetComponentInChildren<WildFrontier.World.FortressDefenseStructure>());
             WildFrontier.World.FortressSiegeManager siegeManager =
                 player.AddComponent<WildFrontier.World.FortressSiegeManager>();
             siegeManager.Configure(fortressAlarmLight, new Vector3(0f, 0f, 38f), 32f,
