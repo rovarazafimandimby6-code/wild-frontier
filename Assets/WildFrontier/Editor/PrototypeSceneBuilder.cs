@@ -28,6 +28,7 @@ namespace WildFrontier.EditorTools
             CreateMalagasyRoadsAndTerraces();
             CreateOuterWilds();
             CreateMysteryArtifacts();
+            CreateDefenseSupplyCaches();
             CreateFortressLife();
             GameObject player = CreatePlayer();
             CreateCompanions(player.transform);
@@ -132,6 +133,7 @@ namespace WildFrontier.EditorTools
             player.AddComponent<WildFrontier.Companions.SquadCommandController>();
             player.AddComponent<WildFrontier.World.WorldInteractionController>();
             player.AddComponent<WildFrontier.World.FortressQuestManager>();
+            player.AddComponent<WildFrontier.World.FortressDefenseManager>();
             player.AddComponent<WildFrontier.World.LocalGameSaveManager>();
             return player;
         }
@@ -2115,6 +2117,48 @@ namespace WildFrontier.EditorTools
                 new Vector3(1.05f, 1.25f, -0.2f), new Vector3(0.12f, 1.1f, 1.5f), rust);
             CreateBodyPart("Vehicle Rear Cargo", PrimitiveType.Cube, car.transform,
                 new Vector3(0f, 1.18f, -1.55f), new Vector3(1.9f, 0.55f, 1.1f), timber);
+        }
+
+        private static void CreateDefenseSupplyCaches()
+        {
+            Material timber = CreateEnemyMaterial(new Color(0.38f, 0.24f, 0.12f));
+            Material stone = CreateEnemyMaterial(new Color(0.42f, 0.43f, 0.40f));
+            Material metal = CreateEnemyMaterial(new Color(0.22f, 0.28f, 0.30f));
+            Material parts = CreateEnemyMaterial(new Color(0.52f, 0.43f, 0.22f));
+            Transform root = transformForWorld();
+
+            CreateSupplyCache(root, "SUPPLY - Forest Lumber", "Réserve de bois humide",
+                new Vector3(-96f, 0f, 66f), WildFrontier.World.FortressMaterial.Timber, 18, timber);
+            CreateSupplyCache(root, "SUPPLY - Quarry Stones", "Pierres de carrière",
+                new Vector3(72f, 0f, 48f), WildFrontier.World.FortressMaterial.Stone, 16, stone);
+            CreateSupplyCache(root, "SUPPLY - Abandoned Truck", "Ferraille du camion",
+                new Vector3(31f, 0f, 13f), WildFrontier.World.FortressMaterial.ScrapMetal, 14, metal);
+            CreateSupplyCache(root, "SUPPLY - Military Depot", "Caisse de composants militaires",
+                new Vector3(126f, 0f, 68f), WildFrontier.World.FortressMaterial.Components, 8, parts);
+            CreateSupplyCache(root, "SUPPLY - Airport Workshop", "Pièces de l'atelier aéroportuaire",
+                new Vector3(113f, 0f, -88f), WildFrontier.World.FortressMaterial.Components, 10, parts);
+            CreateSupplyCache(root, "SUPPLY - Desert Fuel", "Bidons de carburant enfouis",
+                new Vector3(88f, 0f, 103f), WildFrontier.World.FortressMaterial.Fuel, 12, metal);
+            CreateSupplyCache(root, "SUPPLY - River Stone", "Blocs de pierre près de la rivière",
+                new Vector3(48f, 0f, -52f), WildFrontier.World.FortressMaterial.Stone, 12, stone);
+            CreateSupplyCache(root, "SUPPLY - Roadside Scrap", "Débris métalliques de la route",
+                new Vector3(-54f, 0f, 31f), WildFrontier.World.FortressMaterial.ScrapMetal, 10, metal);
+        }
+
+        private static void CreateSupplyCache(Transform root, string objectName, string title,
+            Vector3 position, WildFrontier.World.FortressMaterial type, int amount, Material material)
+        {
+            GameObject cache = new GameObject(objectName);
+            cache.transform.SetParent(root, false);
+            cache.transform.position = position;
+            CreateBodyPart("Supply Cache Crate", PrimitiveType.Cube, cache.transform,
+                new Vector3(0f, 0.42f, 0f), new Vector3(1.2f, 0.84f, 0.9f), material);
+            CreateBodyPart("Supply Cache Lid", PrimitiveType.Cube, cache.transform,
+                new Vector3(0f, 0.87f, 0f), new Vector3(1.28f, 0.12f, 0.96f), material);
+            WildFrontier.World.FortressSupplyCache supply =
+                cache.AddComponent<WildFrontier.World.FortressSupplyCache>();
+            string id = objectName.Replace("SUPPLY - ", string.Empty).ToLowerInvariant().Replace(" ", "_");
+            supply.Configure(id, title, type, amount);
         }
 
         private static void CreateFortressLife()
