@@ -7,10 +7,10 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 ## Défense de la forteresse
 
 1. **Tours de garde automatisées** — quatre tours, acquisition des ennemis visibles, rotation et tirs limités. **CODE AJOUTÉ** ; compilation et test en attente.
-2. Réparation et reconstruction des tours avec les ressources de forteresse.
-3. Amélioration des tours par niveaux : portée, cadence ou dégâts, sans bonus excessif.
-4. Munitions et réserve de composants pour limiter les tirs continus.
-5. Priorité de tir configurable : ennemi proche, brute, tireur ou chef de raid.
+2. Réparation et reconstruction des tours avec les ressources de forteresse. **CODE AJOUTÉ** ; validation Unity/Android en attente.
+3. Amélioration des tours par niveaux : portée, cadence ou dégâts, sans bonus excessif. **CODE AJOUTÉ** ; validation Unity/Android en attente.
+4. Munitions et réserve de composants pour limiter les tirs continus. **CODE AJOUTÉ** : 24 tirs initiaux par tour ; recharge contre 1 ferraille + 1 composant ; validation Unity/Android en attente.
+5. Priorité de tir configurable : ennemi proche, brute, tireur ou chef de raid. **CODE AJOUTÉ** : tours avant ciblant les brutes, tours arrière les tireurs ; validation Unity/Android en attente.
 6. Indicateurs visuels de dégâts et d'état des tours.
 7. Postes de garde avec secteurs de surveillance distincts.
 8. Renforts de gardes déclenchés par l'alarme et les vagues.
