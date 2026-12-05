@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using WildFrontier.Combat;
 using WildFrontier.Enemies;
@@ -8,6 +9,42 @@ namespace WildFrontier.World
     /// <summary>Low-cost guard patrol and stationary watch behaviour.</summary>
     public sealed class FortressGuardPatrol : MonoBehaviour
     {
+        private static readonly List<FortressGuardPatrol> ActiveGuards = new List<FortressGuardPatrol>(8);
+        private HealthComponent health;
+        public bool IsAlive => health == null || health.IsAlive;
+
+        public static FortressGuardPatrol FindNearestAlive(Vector3 position, float maxDistance)
+        {
+            float best = maxDistance * maxDistance;
+            FortressGuardPatrol nearest = null;
+            for (int i = ActiveGuards.Count - 1; i >= 0; i--)
+            {
+                FortressGuardPatrol guard = ActiveGuards[i];
+                if (guard == null || !guard.isActiveAndEnabled || !guard.IsAlive)
+                { ActiveGuards.RemoveAt(i); continue; }
+                float distance = (guard.transform.position - position).sqrMagnitude;
+                if (distance < best) { best = distance; nearest = guard; }
+            }
+            return nearest;
+        }
+
+        private void Awake()
+        {
+            health = GetComponent<HealthComponent>();
+            if (health != null) health.Died += HandleDeath;
+        }
+        private void OnEnable() { if (!ActiveGuards.Contains(this)) ActiveGuards.Add(this); }
+        private void OnDisable() { ActiveGuards.Remove(this); }
+        private void OnDestroy() { ActiveGuards.Remove(this); if (health != null) health.Died -= HandleDeath; }
+        private void HandleDeath()
+        {
+            patrolEnabled = false;
+            alertTarget = null;
+            alertRemaining = 0f;
+            if (spearStrikeRoutine != null) StopCoroutine(spearStrikeRoutine);
+            if (spearTransform != null) spearTransform.localPosition = spearRestPosition;
+            enabled = false;
+        }
         [SerializeField, Min(0.1f)] private float patrolRadius = 1.5f;
         [SerializeField, Min(0.1f)] private float moveSpeed = 0.65f;
         [SerializeField, Min(0.1f)] private float turnSpeed = 4f;
