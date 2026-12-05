@@ -60,6 +60,7 @@ namespace WildFrontier.Enemies
         private float baseAttackDamage;
         private float leaderBoostRemaining;
         private float nextLeaderAuraTime;
+        private int preferredSiegeSide;
 
         private void Awake()
         {
@@ -182,6 +183,11 @@ namespace WildFrontier.Enemies
             ChoosePatrolPoint();
         }
 
+        public void SetAssaultSide(int side)
+        {
+            preferredSiegeSide = Mathf.Clamp(side, -1, 1);
+        }
+
         public void SetSiegeRole(SiegeRole role)
         {
             siegeRole = role;
@@ -241,10 +247,11 @@ namespace WildFrontier.Enemies
                     (combatTarget.position - transform.position).sqrMagnitude))
                     combatTarget = guard.transform;
 
+                int targetSide = siegeRole == SiegeRole.Raider ? preferredSiegeSide : 0;
                 WildFrontier.World.FortressDefenseStructure structure = hasBreachedFortification
                     ? null
                     : WildFrontier.World.FortressDefenseStructure.FindBestSiegeTarget(
-                        transform.position, siegeRole == SiegeRole.Brute ? 20f : 13f);
+                        transform.position, siegeRole == SiegeRole.Brute ? 20f : 13f, targetSide);
 
                 bool chooseStructure = structure != null &&
                     (combatTarget == null ||
