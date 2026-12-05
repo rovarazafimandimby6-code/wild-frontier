@@ -34,7 +34,7 @@ namespace WildFrontier.World
             if (Time.time >= nextScanTime || target == null || !target.isActiveAndEnabled)
             {
                 nextScanTime = Time.time + 0.35f;
-                target = BasicEnemyAI.FindNearestThreat(transform.position, range);
+                target = BasicEnemyAI.FindNearestVisibleThreat(transform.position, Vector3.up * 2f, range);
             }
 
             if (target == null) return;
