@@ -165,7 +165,9 @@ namespace WildFrontier.World
                 else if (nearestGate != null)
                     buttonText.text = nearestGate.ActionLabel;
                 else if (nearestStructure != null)
-                    buttonText.text = "RENFORCER : " + nearestStructure.DisplayName;
+                    buttonText.text = nearestStructure.NeedsRepair
+                        ? "RÉPARER : " + nearestStructure.DisplayName
+                        : "RENFORCER : " + nearestStructure.DisplayName;
             }
         }
 
@@ -205,7 +207,11 @@ namespace WildFrontier.World
             if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestStructure != null)
             {
                 dialogueStructure = nearestStructure;
-                dialogueStructure.TryUpgrade(out string result);
+                string result;
+                if (dialogueStructure.NeedsRepair)
+                    dialogueStructure.TryRepair(out result);
+                else
+                    dialogueStructure.TryUpgrade(out result);
                 dialogueText.text = dialogueStructure.DisplayName + "\n\n" + result
                     + "\n\nStock : " + FortressDefenseManager.GetStockSummary();
                 dialoguePanel.SetActive(true);
