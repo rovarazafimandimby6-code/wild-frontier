@@ -121,13 +121,13 @@ namespace WildFrontier.World
             }
             if (!FortressDefenseManager.TryRepair(structureId, out message)) return false;
 
-            currentHealth = Mathf.Max(1f, maximumHealth * 0.65f);
+            currentHealth = Mathf.Min(maximumHealth, currentHealth + maximumHealth * 0.35f);
             PlayerPrefs.SetFloat(HealthKey, currentHealth);
             PlayerPrefs.Save();
             destroyed = false;
             if (solidCollider != null) solidCollider.enabled = true;
             if (runtimeMaterial != null) runtimeMaterial.color = intactColor;
-            message += " Solidité restaurée à 65 %.";
+            message += " 35 % de la résistance maximale récupérée.";
             return true;
         }
 
