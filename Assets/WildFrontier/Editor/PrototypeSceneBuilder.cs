@@ -576,11 +576,11 @@ namespace WildFrontier.EditorTools
             CreateBlock("Market Stall Counter", new Vector3(2f, 0.65f, 36f), new Vector3(3.2f, 1.3f, 1f));
             CreateBlock("Market Stall Canopy", new Vector3(2f, 2f, 36f), new Vector3(3.8f, 0.25f, 1.8f));
 
-            CreateGuard("Gate Guard Left", new Vector3(-4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 0f, true, 1.25f, WildFrontier.World.MilitaryBranch.BastionGuard);
+            CreateGuard("Gate Guard Left", new Vector3(-4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 0f, true, 1.25f, WildFrontier.World.MilitaryBranch.GuardBattalion);
             CreateGuard("Gate Guard Right", new Vector3(4.8f, 0f, 22f), new Color(0.18f, 0.28f, 0.36f), 180f, true, 1.25f, WildFrontier.World.MilitaryBranch.BastionGuard);
-            CreateGuard("Courtyard Guard", new Vector3(0f, 0f, 41f), new Color(0.22f, 0.32f, 0.40f), 90f, true, 2f, WildFrontier.World.MilitaryBranch.InternalSecurity);
+            CreateGuard("Courtyard Guard", new Vector3(0f, 0f, 41f), new Color(0.22f, 0.32f, 0.40f), 90f, true, 2f, WildFrontier.World.MilitaryBranch.PoliceService);
             CreateGuard("Field Engineer Guard", new Vector3(8f, 0f, 43f), new Color(0.46f, 0.38f, 0.20f), 270f, true, 1.1f, WildFrontier.World.MilitaryBranch.FieldEngineers);
-            CreateGuard("West Tower Guard", new Vector3(-16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), 35f, false, 0f, WildFrontier.World.MilitaryBranch.FrontierScouts);
+            CreateGuard("West Tower Guard", new Vector3(-16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), 35f, false, 0f, WildFrontier.World.MilitaryBranch.ExploitationBattalion);
             CreateGuard("East Tower Guard", new Vector3(16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), -35f, false, 0f, WildFrontier.World.MilitaryBranch.FrontierScouts);
 
             CreateCivilian("Fortress Merchant", new Vector3(2f, 0f, 34f), new Color(0.52f, 0.30f, 0.14f), 210f, 0.25f, 0.08f, WildFrontier.World.FortressNPCWander.NPCActivity.Merchant);
@@ -630,11 +630,11 @@ namespace WildFrontier.EditorTools
             CreateBodyPart("Guard Spear Tip", PrimitiveType.Cylinder, guard.transform,
                 new Vector3(0.55f, 2.02f, 0f), new Vector3(0.09f, 0.22f, 0.09f),
                 CreateEnemyMaterial(new Color(0.62f, 0.64f, 0.66f)));
-            Color branchColor = branch == WildFrontier.World.MilitaryBranch.BastionGuard
+            Color branchColor = branch == WildFrontier.World.MilitaryBranch.GuardBattalion
                 ? new Color(0.22f, 0.48f, 0.72f)
-                : branch == WildFrontier.World.MilitaryBranch.FrontierScouts
+                : branch == WildFrontier.World.MilitaryBranch.ExploitationBattalion
                     ? new Color(0.28f, 0.62f, 0.34f)
-                    : branch == WildFrontier.World.MilitaryBranch.InternalSecurity
+                    : branch == WildFrontier.World.MilitaryBranch.PoliceService
                         ? new Color(0.72f, 0.24f, 0.18f)
                         : new Color(0.72f, 0.58f, 0.22f);
             CreateBodyPart("Military Branch Insignia", PrimitiveType.Cube, guard.transform,
