@@ -23,11 +23,33 @@ namespace WildFrontier.World
                 return;
             }
             Instance = this;
+            LoadProgress();
         }
 
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+        }
+
+
+        private const string SavePrefix = "WildFrontier.V1.Quest.";
+
+        private void LoadProgress()
+        {
+            completedDeliveries = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "Deliveries", 0));
+            experiencePoints = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "XP", 0));
+            int savedState = PlayerPrefs.GetInt(SavePrefix + "State", 0);
+            if (savedState < 0 || savedState > (int)DeliveryQuestState.Completed)
+                savedState = 0;
+            State = (DeliveryQuestState)savedState;
+        }
+
+        private void SaveProgress()
+        {
+            PlayerPrefs.SetInt(SavePrefix + "Deliveries", completedDeliveries);
+            PlayerPrefs.SetInt(SavePrefix + "XP", experiencePoints);
+            PlayerPrefs.SetInt(SavePrefix + "State", (int)State);
+            PlayerPrefs.Save();
         }
 
         public string GetQuestStatus()
@@ -53,6 +75,7 @@ namespace WildFrontier.World
                 if (State == DeliveryQuestState.NotStarted || State == DeliveryQuestState.Completed)
                 {
                     State = DeliveryQuestState.CarryingSupplies;
+                    SaveProgress();
                     return "Le villageois vous confie un colis de provisions.\n"
                         + "Livrez-le au marchand installe dans le fort.";
                 }
@@ -67,6 +90,7 @@ namespace WildFrontier.World
                     State = DeliveryQuestState.Completed;
                     completedDeliveries++;
                     experiencePoints += 50;
+                    SaveProgress();
                     return "Livraison reussie ! Le fort a recu ses provisions.\n"
                         + "Recompense : 50 XP. Vous pouvez reprendre une mission au village.";
                 }
