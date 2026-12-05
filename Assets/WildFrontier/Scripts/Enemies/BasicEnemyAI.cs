@@ -53,6 +53,7 @@ namespace WildFrontier.Enemies
         private float hitFlashRemaining;
         private float nextTargetSelectionTime;
         private bool targetIsStructure;
+        private bool hasBreachedFortification;
 
         private void Awake()
         {
@@ -174,8 +175,9 @@ namespace WildFrontier.Enemies
                     (combatTarget.position - transform.position).sqrMagnitude))
                     combatTarget = guard.transform;
 
-                WildFrontier.World.FortressDefenseStructure structure =
-                    WildFrontier.World.FortressDefenseStructure.FindNearest(transform.position, 13f);
+                WildFrontier.World.FortressDefenseStructure structure = hasBreachedFortification
+                    ? null
+                    : WildFrontier.World.FortressDefenseStructure.FindBestSiegeTarget(transform.position, 13f);
                 if (structure != null && (combatTarget == null ||
                     (structure.transform.position - transform.position).sqrMagnitude <
                     (combatTarget.position - transform.position).sqrMagnitude))
@@ -192,10 +194,34 @@ namespace WildFrontier.Enemies
 
             if (target != null && !IsTargetAlive(target))
             {
-                target = null;
-                targetIsStructure = false;
-                state = EnemyState.Return;
+                if (targetIsStructure)
+                {
+                    // A destroyed wall or gate is a breach: push through instead of attacking another wall.
+                    hasBreachedFortification = true;
+                    GameObject playerAfterBreach = GameObject.FindGameObjectWithTag("Player");
+                    if (playerAfterBreach != null && IsTargetAlive(playerAfterBreach.transform))
+                    {
+                        target = playerAfterBreach.transform;
+                        targetIsStructure = false;
+                        state = EnemyState.Chase;
+                        lastKnownTargetPosition = target.position;
+                        lostTargetTimer = 0f;
+                        nextTargetSelectionTime = Time.time + 1.25f;
+                    }
+                    else
+                    {
+                        target = null;
+                        targetIsStructure = false;
+                        state = EnemyState.Chase;
+                    }
+                }
+                else
+                {
+                    target = null;
+                    targetIsStructure = false;
+                    state = EnemyState.Return;
                 lostTargetTimer = 0f;
+                }
                 attackWindupActive = false;
                 if (visualMaterial != null) visualMaterial.color = originalVisualColor;
             }
