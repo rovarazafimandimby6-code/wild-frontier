@@ -2231,6 +2231,26 @@ namespace WildFrontier.EditorTools
             CreateTree("Courtyard Tree", new Vector3(13f, 0f, 47f), grass);
             CreateBarrel("Barrel A", new Vector3(7f, 0f, 33f), wood);
             CreateBarrel("Barrel B", new Vector3(8f, 0f, 33.8f), wood);
+
+            ConfigureFortressStructure("Fortress Front Wall Left", "Mur avant gauche", 320f);
+            ConfigureFortressStructure("Fortress Front Wall Right", "Mur avant droit", 320f);
+            ConfigureFortressStructure("Fortress Rear Wall", "Mur arrière", 380f);
+            ConfigureFortressStructure("Fortress Left Wall", "Mur ouest", 360f);
+            ConfigureFortressStructure("Fortress Right Wall", "Mur est", 360f);
+            ConfigureFortressStructure("Gate Left Pillar", "Pilier gauche de la porte", 220f);
+            ConfigureFortressStructure("Gate Right Pillar", "Pilier droit de la porte", 220f);
+            ConfigureFortressStructure("Gate Lintel", "Traverse de la porte", 180f);
+        }
+
+        private static void ConfigureFortressStructure(string objectName, string title, float health)
+        {
+            GameObject target = GameObject.Find(objectName);
+            if (target == null) return;
+            WildFrontier.World.FortressDefenseStructure structure =
+                target.GetComponent<WildFrontier.World.FortressDefenseStructure>();
+            if (structure == null)
+                structure = target.AddComponent<WildFrontier.World.FortressDefenseStructure>();
+            structure.Configure(objectName.ToLowerInvariant().Replace(" ", "_"), title, health);
         }
 
         private static void CreateWatchTower(string name, Vector3 position, Material stone, Material wood, Material roof)
