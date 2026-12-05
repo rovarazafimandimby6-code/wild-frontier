@@ -2231,6 +2231,9 @@ namespace WildFrontier.EditorTools
                     tower.AddComponent<WildFrontier.World.FortressWatchtowerTurret>();
                 turret.Configure("watchtower_" + (i + 1).ToString("00"),
                     head.transform, barrel.transform, 23f, 7f, 1.25f);
+                turret.SetTargetPriority(i < 2
+                    ? WildFrontier.World.FortressWatchtowerTurret.TargetPriority.Brute
+                    : WildFrontier.World.FortressWatchtowerTurret.TargetPriority.Ranged);
             }
         }
 
