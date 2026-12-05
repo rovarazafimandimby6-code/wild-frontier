@@ -11,10 +11,10 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 3. Amélioration des tours par niveaux : portée, cadence ou dégâts, sans bonus excessif. **CODE AJOUTÉ** ; validation Unity/Android en attente.
 4. Munitions et réserve de composants pour limiter les tirs continus. **CODE AJOUTÉ** : 24 tirs initiaux par tour ; recharge contre 1 ferraille + 1 composant ; validation Unity/Android en attente.
 5. Priorité de tir configurable : ennemi proche, brute, tireur ou chef de raid. **CODE AJOUTÉ** : tours avant ciblant les brutes, tours arrière les tireurs ; validation Unity/Android en attente.
-6. Indicateurs visuels de dégâts et d'état des tours.
-7. Postes de garde avec secteurs de surveillance distincts.
-8. Renforts de gardes déclenchés par l'alarme et les vagues.
-9. Système de relève des gardes blessés ou perdus.
+6. Indicateurs visuels de dégâts et d'état des tours. **CODE AJOUTÉ** : balise verte/ambre/rouge selon l'intégrité, signal ambre si munitions épuisées ; validation Unity/Android en attente.
+7. Postes de garde avec secteurs de surveillance distincts. **CODE AJOUTÉ** : postes nommés et arcs de balayage configurables, orientation propre à chaque garde ; validation Unity/Android en attente.
+8. Renforts de gardes déclenchés par l'alarme et les vagues. **CODE AJOUTÉ** : deux réservistes générés au premier déclenchement de l'alarme ; validation Unity/Android en attente.
+9. Système de relève des gardes blessés ou perdus. **CODE AJOUTÉ** : garde sous 30 % de santé se replie au refuge et récupère jusqu'à 75 % ; validation Unity/Android en attente.
 10. Barricades réparables avec états visuels progressifs.
 11. Portes de secours et points de repli pour les résidents.
 12. Récompenses de défense équilibrées selon les pertes et les dégâts subis.
@@ -73,5 +73,6 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 
 - Les lots précédents de siège et de coordination restent sur la branche `dev`.
 - Le nouveau système de tours a été ajouté dans `FortressWatchtowerTurret.cs` et intégré au constructeur de scène.
+- Les balises d'état, réservistes de siège et replis des gardes blessés sont codés ; ils restent à compiler et tester dans Unity/Android.
 - La sélection de cible des tours utilise une vérification de visibilité afin d'éviter de tirer à travers les murs.
 - **Aucun de ces ajouts n'est déclaré validé en jeu** tant qu'Unity n'a pas compilé la scène et qu'un test Android n'a pas été effectué.
