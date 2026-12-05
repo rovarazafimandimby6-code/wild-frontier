@@ -19,6 +19,7 @@ namespace WildFrontier.World
         private Text dialogueText;
         private Text questStatusText;
         private RectTransform rewardToastRect;
+        private Image rewardToastBackground;
         private Text rewardToastText;
         private Coroutine rewardToastRoutine;
 
@@ -127,7 +128,8 @@ namespace WildFrontier.World
             rewardToastRect.anchorMax = new Vector2(0.5f, 0.82f);
             rewardToastRect.anchoredPosition = Vector2.zero;
             rewardToastRect.sizeDelta = new Vector2(360f, 76f);
-            toast.GetComponent<Image>().color = new Color(0.12f, 0.34f, 0.19f, 0.94f);
+            rewardToastBackground = toast.GetComponent<Image>();
+            rewardToastBackground.color = new Color(0.12f, 0.34f, 0.19f, 0.94f);
             rewardToastText = CreateText("Reward Toast Text", toast.transform, 28, TextAnchor.MiddleCenter);
             rewardToastText.text = "+50 XP";
             toast.SetActive(false);
@@ -145,6 +147,10 @@ namespace WildFrontier.World
         {
             GameObject toast = rewardToastRect.gameObject;
             toast.SetActive(true);
+            rewardToastText.color = Color.white;
+            Color backgroundColor = rewardToastBackground.color;
+            backgroundColor.a = 0.94f;
+            rewardToastBackground.color = backgroundColor;
             float duration = 2.1f;
             float elapsed = 0f;
             while (elapsed < duration)
@@ -160,9 +166,15 @@ namespace WildFrontier.World
                     ? 1f - Mathf.Clamp01((progress - 0.72f) / 0.28f)
                     : 1f;
                 rewardToastText.color = color;
+                backgroundColor.a = progress > 0.72f
+                    ? 0.94f * (1f - Mathf.Clamp01((progress - 0.72f) / 0.28f))
+                    : 0.94f;
+                rewardToastBackground.color = backgroundColor;
                 yield return null;
             }
             rewardToastText.color = Color.white;
+            backgroundColor.a = 0.94f;
+            rewardToastBackground.color = backgroundColor;
             rewardToastRect.localScale = Vector3.one;
             toast.SetActive(false);
             rewardToastRoutine = null;
