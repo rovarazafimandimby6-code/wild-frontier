@@ -87,6 +87,23 @@ namespace WildFrontier.Enemies
             if (health != null) health.Died -= HandleDeath;
         }
 
+        public static int GetActiveAliveCount()
+        {
+            int count = 0;
+            for (int i = ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                BasicEnemyAI enemy = ActiveEnemies[i];
+                if (enemy == null || !enemy.isActiveAndEnabled ||
+                    enemy.health == null || !enemy.health.IsAlive)
+                {
+                    ActiveEnemies.RemoveAt(i);
+                    continue;
+                }
+                count++;
+            }
+            return count;
+        }
+
         public static BasicEnemyAI FindNearestAlive(Vector3 position, float maxDistance)
         {
             float bestDistanceSquared = maxDistance * maxDistance;
