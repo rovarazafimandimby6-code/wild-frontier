@@ -2216,8 +2216,8 @@ namespace WildFrontier.EditorTools
                 GameObject brace = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 brace.name = objectName + " - Metal Brace";
                 brace.transform.SetParent(barricade.transform, false);
-                brace.transform.localPosition = new Vector3(i * 0.32f, 0f, -0.53f);
-                brace.transform.localScale = new Vector3(0.09f, 1.12f, 0.08f);
+                brace.transform.localPosition = new Vector3(i * 0.32f / size.x, 0f, -0.53f / size.z);
+                brace.transform.localScale = new Vector3(0.09f / size.x, 1.12f / size.y, 0.08f / size.z);
                 brace.GetComponent<Renderer>().material = iron;
                 Collider braceCollider = brace.GetComponent<Collider>();
                 if (braceCollider != null) Object.DestroyImmediate(braceCollider);
