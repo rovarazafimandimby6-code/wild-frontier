@@ -601,6 +601,9 @@ namespace WildFrontier.EditorTools
                 CreateTree("Southern Forest Tree " + i, new Vector3(x, 0f, 56f), forest);
             }
 
+            // The old world is being reclaimed: dense forest belts, brush and climbing growth.
+            CreatePostApocalypticOvergrowth(forest, forestLight, earth, oldStone, timber);
+
             // Extend the existing highland stream into a rocky river and waterfall.
             CreateBodyPart("Outer River Channel", PrimitiveType.Cube, transformForWorld(),
                 new Vector3(43f, 0.02f, 14f), new Vector3(4.2f, 0.06f, 28f), water);
@@ -716,6 +719,153 @@ namespace WildFrontier.EditorTools
             }
             CreateRoadSegment("River Road Timber Barrier", new Vector3(41.2f, 0.92f, 10.2f),
                 new Vector3(41.2f, 0.92f, 13.1f), 0.18f, timber);
+        }
+
+        private static void CreatePostApocalypticOvergrowth(Material deepLeaves,
+            Material brightLeaves, Material earth, Material oldStone, Material timber)
+        {
+            Material bark = CreateEnemyMaterial(new Color(0.19f, 0.13f, 0.085f));
+            Material moss = CreateEnemyMaterial(new Color(0.18f, 0.30f, 0.13f));
+            Material fern = CreateEnemyMaterial(new Color(0.24f, 0.39f, 0.16f));
+            Material deadLeaves = CreateEnemyMaterial(new Color(0.31f, 0.25f, 0.16f));
+            Material darkRuin = CreateEnemyMaterial(new Color(0.27f, 0.29f, 0.25f));
+
+            // Broad forest wall around the playable perimeter; leave the strategic roads readable.
+            for (int i = 0; i < 13; i++)
+            {
+                float z = -43f + i * 7.5f;
+                float offset = (i % 3) * 2.1f;
+                CreateOvergrowthTree("Western Forest Giant " + i,
+                    new Vector3(-59f + offset, 0f, z), 1.0f + (i % 4) * 0.22f,
+                    i % 2 == 0 ? deepLeaves : brightLeaves, bark);
+                CreateOvergrowthTree("Eastern Forest Giant " + i,
+                    new Vector3(59f - offset, 0f, z + 1.8f), 1.05f + (i % 3) * 0.25f,
+                    i % 2 == 0 ? brightLeaves : deepLeaves, bark);
+            }
+
+            // Additional interior tree clusters make the forest feel continuous, not like a border.
+            Vector3[] forestPositions =
+            {
+                new Vector3(-34f, 0f, 36f), new Vector3(-27f, 0f, 43f),
+                new Vector3(-18f, 0f, 51f), new Vector3(18f, 0f, 51f),
+                new Vector3(29f, 0f, 45f), new Vector3(34f, 0f, 37f),
+                new Vector3(-55f, 0f, -29f), new Vector3(-49f, 0f, -37f),
+                new Vector3(52f, 0f, -30f), new Vector3(48f, 0f, -39f),
+                new Vector3(-32f, 0f, 8f), new Vector3(33f, 0f, -2f),
+                new Vector3(-28f, 0f, -47f), new Vector3(27f, 0f, -52f)
+            };
+            for (int i = 0; i < forestPositions.Length; i++)
+            {
+                CreateOvergrowthTree("Interior Reclaimed Tree " + i, forestPositions[i],
+                    0.82f + (i % 4) * 0.16f, i % 2 == 0 ? deepLeaves : brightLeaves, bark);
+            }
+
+            // Low vegetation, ferns and tangled brush fill empty ground without blocking paths.
+            for (int i = 0; i < 42; i++)
+            {
+                float x = -54f + (i % 7) * 17f + ((i % 2) * 2.4f);
+                float z = -49f + (i / 7) * 18f + ((i % 3) * 2.1f);
+                if (Mathf.Abs(x) < 7f && z > 10f && z < 31f) continue;
+                CreateForestBrush("Overgrown Fern Cluster " + i,
+                    new Vector3(x, 0f, z), i % 2 == 0 ? fern : moss, earth);
+            }
+
+            // Nature breaks through old roads and covers the abandoned homestead.
+            CreateBodyPart("Moss Carpet at Abandoned House", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(-43f, 0.12f, -13f), new Vector3(7.4f, 0.22f, 5.6f), moss);
+            CreateBodyPart("Collapsed Wall Moss", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(-45.7f, 1.25f, -13.8f), new Vector3(1.5f, 0.45f, 2.2f), moss);
+            CreateBodyPart("Ruin Rubble A", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(-39.7f, 0.32f, -15.1f), new Vector3(1.7f, 0.45f, 1.1f), oldStone);
+            CreateBodyPart("Ruin Rubble B", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(-47.3f, 0.28f, -10.4f), new Vector3(1.2f, 0.38f, 1.4f), darkRuin);
+
+            // Vines hang from damaged structures and old roadside barriers.
+            for (int i = 0; i < 7; i++)
+            {
+                float x = -46.5f + i * 1.05f;
+                CreateBodyPart("Ruin Hanging Vine " + i, PrimitiveType.Cylinder, transformForWorld(),
+                    new Vector3(x, 1.65f - (i % 3) * 0.22f, -15.55f),
+                    new Vector3(0.045f, 1.25f + (i % 2) * 0.35f, 0.045f), fern);
+            }
+
+            // Fallen trunks and dead trees create a quiet post-apocalyptic atmosphere.
+            CreateBodyPart("Fallen Forest Trunk A", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-31f, 0.48f, 30f), new Vector3(0.38f, 3.6f, 0.38f), bark);
+            CreateBodyPart("Fallen Forest Trunk B", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(29f, 0.42f, -43f), new Vector3(0.32f, 2.8f, 0.32f), bark);
+            CreateDeadTree("Dead Tree Silhouette A", new Vector3(-37f, 0f, -34f), bark);
+            CreateDeadTree("Dead Tree Silhouette B", new Vector3(37f, 0f, 39f), bark);
+
+            // Grass and moss reclaim broken sections of asphalt, but keep a drivable center line.
+            for (int i = 0; i < 9; i++)
+            {
+                float z = 18.5f + i * 1.6f;
+                CreateBodyPart("Roadside Grass Intrusion West " + i, PrimitiveType.Sphere,
+                    transformForWorld(), new Vector3(-26f - (i % 2) * 0.7f, 0.14f, z),
+                    new Vector3(0.65f, 0.18f, 0.95f), i % 2 == 0 ? moss : fern);
+                CreateBodyPart("Roadside Grass Intrusion East " + i, PrimitiveType.Sphere,
+                    transformForWorld(), new Vector3(25f + (i % 2) * 0.7f, 0.14f, z + 4f),
+                    new Vector3(0.62f, 0.17f, 0.9f), i % 2 == 0 ? fern : moss);
+            }
+
+            // Small debris and leaf piles around forgotten roadside infrastructure.
+            for (int i = 0; i < 12; i++)
+            {
+                float x = -48f + (i % 4) * 2.1f;
+                float z = 8f + (i / 4) * 3.2f;
+                CreateBodyPart("Old Road Debris " + i, PrimitiveType.Sphere, transformForWorld(),
+                    new Vector3(x, 0.16f, z), new Vector3(0.55f, 0.22f, 0.42f),
+                    i % 2 == 0 ? deadLeaves : oldStone);
+            }
+        }
+
+        private static void CreateOvergrowthTree(string name, Vector3 position, float scale,
+            Material leaves, Material bark)
+        {
+            GameObject tree = new GameObject(name);
+            tree.transform.position = position;
+            tree.transform.localScale = Vector3.one * scale;
+            CreateBodyPart("Thick Old Trunk", PrimitiveType.Cylinder, tree.transform,
+                new Vector3(0f, 2.1f, 0f), new Vector3(0.52f, 2.1f, 0.52f), bark);
+            CreateBodyPart("Large Canopy Core", PrimitiveType.Sphere, tree.transform,
+                new Vector3(0f, 4.4f, 0f), new Vector3(3.5f, 3.6f, 3.3f), leaves);
+            CreateBodyPart("Canopy Left Mass", PrimitiveType.Sphere, tree.transform,
+                new Vector3(-1.55f, 4.0f, 0.35f), new Vector3(2.6f, 2.7f, 2.8f), leaves);
+            CreateBodyPart("Canopy Right Mass", PrimitiveType.Sphere, tree.transform,
+                new Vector3(1.45f, 4.35f, -0.45f), new Vector3(2.8f, 2.9f, 2.7f), leaves);
+            CreateBodyPart("Exposed Root", PrimitiveType.Cylinder, tree.transform,
+                new Vector3(-0.62f, 0.25f, 0.45f), new Vector3(0.18f, 1.05f, 0.18f), bark)
+                .transform.localRotation = Quaternion.Euler(0f, 0f, 62f);
+        }
+
+        private static void CreateForestBrush(string name, Vector3 position,
+            Material leaves, Material earth)
+        {
+            GameObject cluster = new GameObject(name);
+            cluster.transform.position = position;
+            CreateBodyPart("Brush Base", PrimitiveType.Sphere, cluster.transform,
+                new Vector3(0f, 0.28f, 0f), new Vector3(1.65f, 0.48f, 1.35f), earth);
+            CreateBodyPart("Fern Frond Left", PrimitiveType.Capsule, cluster.transform,
+                new Vector3(-0.35f, 0.72f, 0f), new Vector3(0.22f, 0.78f, 0.22f), leaves)
+                .transform.localRotation = Quaternion.Euler(0f, 0f, -42f);
+            CreateBodyPart("Fern Frond Right", PrimitiveType.Capsule, cluster.transform,
+                new Vector3(0.38f, 0.66f, 0.18f), new Vector3(0.2f, 0.7f, 0.2f), leaves)
+                .transform.localRotation = Quaternion.Euler(0f, 0f, 42f);
+        }
+
+        private static void CreateDeadTree(string name, Vector3 position, Material bark)
+        {
+            GameObject tree = new GameObject(name);
+            tree.transform.position = position;
+            CreateBodyPart("Dead Trunk", PrimitiveType.Cylinder, tree.transform,
+                new Vector3(0f, 2.0f, 0f), new Vector3(0.34f, 2.0f, 0.34f), bark);
+            CreateBodyPart("Broken Branch Left", PrimitiveType.Cylinder, tree.transform,
+                new Vector3(-0.65f, 2.85f, 0f), new Vector3(0.13f, 0.95f, 0.13f), bark)
+                .transform.localRotation = Quaternion.Euler(0f, 0f, -58f);
+            CreateBodyPart("Broken Branch Right", PrimitiveType.Cylinder, tree.transform,
+                new Vector3(0.55f, 3.1f, 0f), new Vector3(0.12f, 0.8f, 0.12f), bark)
+                .transform.localRotation = Quaternion.Euler(0f, 0f, 52f);
         }
 
         private static void CreateRoadSign(string name, Vector3 position, float yaw, string label)
