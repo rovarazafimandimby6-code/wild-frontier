@@ -66,6 +66,7 @@ namespace WildFrontier.World
             if (waitingForWaveClear && spawnedEnemies.Count == 0)
             {
                 waitingForWaveClear = false;
+                FortressBattleLedger.RecordWaveCleared();
                 nextWaveTime = Time.time + restBetweenWaves;
             }
             if (waitingForWaveClear || Time.time < nextWaveTime) return;
