@@ -14,37 +14,41 @@ namespace WildFrontier.World
         [SerializeField] private NPCDialogueType dialogueType = NPCDialogueType.Resident;
         [SerializeField] private NPCQuestRole questRole = NPCQuestRole.None;
         [SerializeField] private MilitaryBranch militaryBranch = MilitaryBranch.None;
+        [SerializeField] private string rankTitle = "Soldat";
 
         public string DisplayName { get { return displayName; } }
         public NPCQuestRole QuestRole { get { return questRole; } }
         public MilitaryBranch Branch { get { return militaryBranch; } }
+        public string RankTitle { get { return rankTitle; } }
 
         private void OnEnable() { if (!ActiveNPCs.Contains(this)) ActiveNPCs.Add(this); }
         private void OnDisable() { ActiveNPCs.Remove(this); }
 
         public void Configure(string npcName, NPCDialogueType type, NPCQuestRole role = NPCQuestRole.None,
-            MilitaryBranch branch = MilitaryBranch.None)
+            MilitaryBranch branch = MilitaryBranch.None, string rank = "Soldat")
         {
             displayName = npcName;
             dialogueType = type;
             questRole = role;
             militaryBranch = branch;
+            rankTitle = string.IsNullOrEmpty(rank) ? "Soldat" : rank;
         }
 
         private string GetMilitaryDialogue()
         {
+            string rankPrefix = rankTitle == "Soldat" ? "Soldat" : rankTitle;
             switch (militaryBranch)
             {
                 case MilitaryBranch.GuardBattalion:
-                    return "Bataillon de Garde — Nous protégeons les forteresses, les remparts, les portes et les postes stratégiques.";
+                    return rankPrefix + " • Bataillon de Garde — Nous protégeons les forteresses, les remparts, les portes et les postes stratégiques.";
                 case MilitaryBranch.ExploitationBattalion:
-                    return "Bataillon d’Exploitation — Nous partons en expédition hors des fortifications, explorons les territoires et sécurisons les itinéraires.";
+                    return rankPrefix + " • Bataillon d’Exploitation — Nous partons en expédition hors des fortifications, explorons les territoires et sécurisons les itinéraires.";
                 case MilitaryBranch.PoliceService:
-                    return "Police du territoire — Nous faisons respecter les règles, contrôlons les accès et intervenons lors des troubles.";
+                    return rankPrefix + " • Police du territoire — Nous faisons respecter les règles, contrôlons les accès et intervenons lors des troubles.";
                 case MilitaryBranch.FieldEngineers:
-                    return "Corps du Génie — Nous réparons les ponts, fortifions les postes et entretenons les défenses.";
+                    return rankPrefix + " • Corps du Génie — Nous réparons les ponts, fortifions les postes et entretenons les défenses.";
                 default:
-                    return "Soldat du Fortress — Signalez toute menace à la garnison.";
+                    return rankPrefix + " du Fortress — Signalez toute menace à la garnison.";
             }
         }
 
