@@ -82,7 +82,7 @@ namespace WildFrontier.World
         private void ApplyUpgradeStats()
         {
             if (defenseStructure == null || baseRange <= 0f) return;
-            int level = FortressDefenseManager.GetUpgradeLevel("watchtower_" + towerId);
+            int level = FortressDefenseManager.GetUpgradeLevel(towerId);
             if (level == appliedUpgradeLevel) return;
             appliedUpgradeLevel = level;
             range = baseRange + Mathf.Min(level, 4) * 1.5f;
