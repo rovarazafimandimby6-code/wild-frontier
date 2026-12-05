@@ -30,7 +30,11 @@ namespace WildFrontier.EditorTools
             CreateMysteryArtifacts();
             CreateDefenseSupplyCaches();
             CreateFortressLife();
+            Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
+            WildFrontier.World.FortressSiegeManager siegeManager =
+                player.AddComponent<WildFrontier.World.FortressSiegeManager>();
+            siegeManager.Configure(fortressAlarmLight, new Vector3(0f, 0f, 38f), 32f);
             CreateCompanions(player.transform);
             CreateEnemy(player.transform, "Raider léger", new Vector3(0f, 0f, 10f),
                 0.82f, 0.86f, new Color(0.72f, 0.48f, 0.16f),
@@ -2159,6 +2163,19 @@ namespace WildFrontier.EditorTools
                 cache.AddComponent<WildFrontier.World.FortressSupplyCache>();
             string id = objectName.Replace("SUPPLY - ", string.Empty).ToLowerInvariant().Replace(" ", "_");
             supply.Configure(id, title, type, amount);
+        }
+
+        private static Light CreateFortressAlarm()
+        {
+            GameObject beacon = new GameObject("Fortress Siege Alarm Beacon");
+            beacon.transform.position = new Vector3(0f, 6.2f, 24f);
+            Light alarm = beacon.AddComponent<Light>();
+            alarm.type = LightType.Point;
+            alarm.color = new Color(1f, 0.08f, 0.035f);
+            alarm.range = 20f;
+            alarm.intensity = 0f;
+            alarm.enabled = false;
+            return alarm;
         }
 
         private static void CreateFortressLife()
