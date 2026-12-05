@@ -218,6 +218,13 @@ namespace WildFrontier.World
                 leader ? BasicEnemyAI.SiegeRole.Leader :
                 scout ? BasicEnemyAI.SiegeRole.Scout : BasicEnemyAI.SiegeRole.Raider;
             ai.SetSiegeRole(role);
+            // Raiders split their pressure between west and east fortifications.
+            // Specialists keep their own priorities: scouts harass defenders,
+            // shooters hold distance, and brutes attack the weakest nearby barrier.
+            if (role == BasicEnemyAI.SiegeRole.Raider)
+                ai.SetAssaultSide(index % 2 == 0 ? -1 : 1);
+            else
+                ai.SetAssaultSide(0);
             return ai;
         }
 
