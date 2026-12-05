@@ -48,6 +48,12 @@ namespace WildFrontier.World
                     CloseDialogue();
                 return;
             }
+            if (dialogueArtifact != null)
+            {
+                if (Vector3.Distance(transform.position, dialogueArtifact.transform.position) > interactionRange + 2f)
+                    CloseDialogue();
+                return;
+            }
 
             scanTimer -= Time.deltaTime;
             if (scanTimer > 0f) return;
