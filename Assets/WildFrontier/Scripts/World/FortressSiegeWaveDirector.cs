@@ -42,15 +42,15 @@ namespace WildFrontier.World
             PruneDeadEnemies();
             if (Time.time < nextWaveTime) return;
 
-            int alive = BasicEnemyAI.GetActiveAliveCount();
-            if (alive >= maximumActiveEnemies)
+            int activeTotal = BasicEnemyAI.GetActiveAliveCount();
+            if (activeTotal >= maximumActiveEnemies)
             {
                 nextWaveTime = Time.time + 8f;
                 return;
             }
 
             // A new wave begins only after the previous spawned group is cleared.
-            if (alive > 0)
+            if (spawnedEnemies.Count > 0)
             {
                 nextWaveTime = Time.time + 8f;
                 return;
@@ -58,7 +58,7 @@ namespace WildFrontier.World
 
             waveNumber++;
             int desiredCount = Mathf.Min(4, 2 + waveNumber);
-            int availableSlots = Mathf.Max(0, maximumActiveEnemies - BasicEnemyAI.GetActiveAliveCount());
+            int availableSlots = Mathf.Max(0, maximumActiveEnemies - activeTotal);
             int spawnCount = Mathf.Min(desiredCount, availableSlots);
             for (int i = 0; i < spawnCount; i++)
             {
