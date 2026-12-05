@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,6 +18,9 @@ namespace WildFrontier.World
         private GameObject dialoguePanel;
         private Text dialogueText;
         private Text questStatusText;
+        private RectTransform rewardToastRect;
+        private Text rewardToastText;
+        private Coroutine rewardToastRoutine;
 
         private void Start()
         {
@@ -30,6 +34,7 @@ namespace WildFrontier.World
 
             CreateInterface(canvas.transform);
             CreateQuestStatus(canvas.transform);
+            CreateRewardToast(canvas.transform);
         }
 
         private void Update()
@@ -88,9 +93,15 @@ namespace WildFrontier.World
 
             if (nearestNPC == null) return;
             dialogueNPC = nearestNPC;
+            int previousXP = FortressQuestManager.Instance != null
+                ? FortressQuestManager.Instance.ExperiencePoints : 0;
             string message = FortressQuestManager.Instance != null
                 ? FortressQuestManager.Instance.InteractWith(dialogueNPC)
                 : dialogueNPC.GetDialogue();
+            int currentXP = FortressQuestManager.Instance != null
+                ? FortressQuestManager.Instance.ExperiencePoints : previousXP;
+            if (currentXP > previousXP)
+                ShowRewardToast(currentXP - previousXP);
             dialogueText.text = dialogueNPC.DisplayName + "\n\n" + message;
             RefreshQuestStatus();
             dialoguePanel.SetActive(true);
@@ -104,6 +115,58 @@ namespace WildFrontier.World
             FindNearestNPC();
         }
 
+
+
+        private void CreateRewardToast(Transform parent)
+        {
+            GameObject toast = new GameObject("Quest Reward Toast",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            toast.transform.SetParent(parent, false);
+            rewardToastRect = toast.GetComponent<RectTransform>();
+            rewardToastRect.anchorMin = new Vector2(0.5f, 0.82f);
+            rewardToastRect.anchorMax = new Vector2(0.5f, 0.82f);
+            rewardToastRect.anchoredPosition = Vector2.zero;
+            rewardToastRect.sizeDelta = new Vector2(360f, 76f);
+            toast.GetComponent<Image>().color = new Color(0.12f, 0.34f, 0.19f, 0.94f);
+            rewardToastText = CreateText("Reward Toast Text", toast.transform, 28, TextAnchor.MiddleCenter);
+            rewardToastText.text = "+50 XP";
+            toast.SetActive(false);
+        }
+
+        private void ShowRewardToast(int amount)
+        {
+            if (rewardToastRect == null || rewardToastText == null) return;
+            if (rewardToastRoutine != null) StopCoroutine(rewardToastRoutine);
+            rewardToastText.text = "+" + amount + " XP  •  LIVRAISON";
+            rewardToastRoutine = StartCoroutine(RewardToastAnimation());
+        }
+
+        private IEnumerator RewardToastAnimation()
+        {
+            GameObject toast = rewardToastRect.gameObject;
+            toast.SetActive(true);
+            float duration = 2.1f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float progress = Mathf.Clamp01(elapsed / duration);
+                float pop = progress < 0.18f
+                    ? Mathf.Lerp(0.82f, 1.08f, progress / 0.18f)
+                    : Mathf.Lerp(1.08f, 1f, Mathf.Clamp01((progress - 0.18f) / 0.22f));
+                rewardToastRect.localScale = Vector3.one * pop;
+                Color color = rewardToastText.color;
+                color.a = progress > 0.72f
+                    ? 1f - Mathf.Clamp01((progress - 0.72f) / 0.28f)
+                    : 1f;
+                rewardToastText.color = color;
+                yield return null;
+            }
+            rewardToastText.color = Color.white;
+            rewardToastRect.localScale = Vector3.one;
+            toast.SetActive(false);
+            rewardToastRoutine = null;
+        }
 
         private void CreateQuestStatus(Transform parent)
         {
