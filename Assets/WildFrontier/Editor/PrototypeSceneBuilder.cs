@@ -1294,8 +1294,141 @@ namespace WildFrontier.EditorTools
                 new Vector3(6.2f, 0.2f, 3.2f), dryWood);
             CreateBodyPart("Lake Fisher Old Net Frame", PrimitiveType.Cube, transformForWorld(),
                 new Vector3(69f, 1.0f, -42f), new Vector3(2.8f, 1.8f, 0.12f), rust);
+
             CreateRoadSign("Lake Shore Trail Marker", new Vector3(49f, 0f, -39f),
                 165f, "OLD FISHING CAMP");
+
+            CreateForgottenFootballGround();
+            CreateMemorialStones();
+        }
+
+        private static void CreateForgottenFootballGround()
+        {
+            Material grass = CreateEnemyMaterial(new Color(0.20f, 0.29f, 0.16f));
+            Material fadedLine = CreateEnemyMaterial(new Color(0.66f, 0.64f, 0.53f));
+            Material concrete = CreateEnemyMaterial(new Color(0.39f, 0.38f, 0.34f));
+            Material rust = CreateEnemyMaterial(new Color(0.31f, 0.16f, 0.10f));
+            Material fadedBlue = CreateEnemyMaterial(new Color(0.25f, 0.31f, 0.32f));
+
+            // An old regional football ground, now cracked and partly reclaimed.
+            Vector3 center = new Vector3(-82f, 0f, 105f);
+            CreateBodyPart("Forgotten Football Stadium Pitch", PrimitiveType.Cube,
+                transformForWorld(), center + new Vector3(0f, 0.08f, 0f),
+                new Vector3(48f, 0.16f, 29f), grass);
+            CreateBodyPart("Stadium Pitch Center Line", PrimitiveType.Cube,
+                transformForWorld(), center + new Vector3(0f, 0.17f, 0f),
+                new Vector3(0.16f, 0.025f, 28f), fadedLine);
+            CreateBodyPart("Stadium Center Circle", PrimitiveType.Cylinder,
+                transformForWorld(), center + new Vector3(0f, 0.18f, 0f),
+                new Vector3(8f, 0.025f, 8f), fadedLine);
+            CreateBodyPart("Stadium North Penalty Box", PrimitiveType.Cube,
+                transformForWorld(), center + new Vector3(0f, 0.18f, 10f),
+                new Vector3(18f, 0.025f, 0.12f), fadedLine);
+            CreateBodyPart("Stadium South Penalty Box", PrimitiveType.Cube,
+                transformForWorld(), center + new Vector3(0f, 0.18f, -10f),
+                new Vector3(18f, 0.025f, 0.12f), fadedLine);
+
+            // Broken goals and rusted floodlight frames.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float z = side * 14.8f;
+                CreateBodyPart("Stadium Goal Crossbar " + side, PrimitiveType.Cube,
+                    transformForWorld(), center + new Vector3(0f, 2.2f, z),
+                    new Vector3(7.4f, 0.16f, 0.16f), concrete);
+                for (int post = -1; post <= 1; post += 2)
+                    CreateBodyPart("Stadium Goal Post " + side + " " + post, PrimitiveType.Cube,
+                        transformForWorld(), center + new Vector3(post * 3.6f, 1.1f, z),
+                        new Vector3(0.16f, 2.2f, 0.16f), concrete);
+                CreateBodyPart("Stadium Goal Net Remnant " + side, PrimitiveType.Cube,
+                    transformForWorld(), center + new Vector3(0f, 1.05f, z + side * 1.4f),
+                    new Vector3(7f, 2f, 0.08f), fadedBlue);
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                float x = -108f + i * 17f;
+                CreateBodyPart("Stadium Floodlight Tower " + i, PrimitiveType.Cylinder,
+                    transformForWorld(), new Vector3(x, 7.5f, 84f),
+                    new Vector3(0.22f, 7.5f, 0.22f), rust);
+                CreateBodyPart("Stadium Floodlight Frame " + i, PrimitiveType.Cube,
+                    transformForWorld(), new Vector3(x, 14.9f, 84f),
+                    new Vector3(2.4f, 0.35f, 0.3f), concrete);
+            }
+
+            // Uneven terraces and broken seating on the west and east sides.
+            for (int row = 0; row < 5; row++)
+            {
+                for (int seat = 0; seat < 9; seat++)
+                {
+                    if ((row == 1 && seat == 3) || (row == 3 && seat == 6) ||
+                        (row == 4 && seat == 1)) continue;
+                    float x = -105f + seat * 5.8f;
+                    float z = 86f - row * 2.0f;
+                    CreateBodyPart("Stadium West Stand Broken Tier " + row + "-" + seat,
+                        PrimitiveType.Cube, transformForWorld(),
+                        new Vector3(x, 0.55f + row * 0.42f, z),
+                        new Vector3(5.1f, 0.38f, 1.5f), row % 2 == 0 ? concrete : fadedBlue);
+                }
+            }
+            for (int row = 0; row < 3; row++)
+            {
+                for (int seat = 0; seat < 7; seat++)
+                {
+                    if ((row == 0 && seat == 2) || (row == 2 && seat == 5)) continue;
+                    CreateBodyPart("Stadium East Stand Ruin " + row + "-" + seat,
+                        PrimitiveType.Cube, transformForWorld(),
+                        new Vector3(-101f + seat * 6.2f, 0.5f + row * 0.45f, 124f + row * 1.8f),
+                        new Vector3(5.4f, 0.36f, 1.6f), concrete);
+                }
+            }
+
+            CreateBlock("Stadium Collapsed Entrance Wall", new Vector3(-82f, 1.0f, 78f),
+                new Vector3(18f, 2f, 0.45f), concrete);
+            CreateBodyPart("Stadium Fallen Scoreboard", PrimitiveType.Cube,
+                transformForWorld(), new Vector3(-108f, 0.7f, 112f),
+                new Vector3(5.2f, 0.35f, 2.2f), rust);
+            CreateBodyPart("Stadium Abandoned Bench", PrimitiveType.Cube,
+                transformForWorld(), new Vector3(-59f, 0.45f, 95f),
+                new Vector3(4.2f, 0.18f, 0.55f), rust);
+            CreateRoadSign("Forgotten Stadium Trail Sign", new Vector3(-82f, 0f, 72f),
+                0f, "OLD FOOTBALL GROUND");
+        }
+
+        private static void CreateMemorialStones()
+        {
+            Material stone = CreateEnemyMaterial(new Color(0.48f, 0.45f, 0.38f));
+            Material darkStone = CreateEnemyMaterial(new Color(0.28f, 0.29f, 0.27f));
+            Material bronze = CreateEnemyMaterial(new Color(0.36f, 0.25f, 0.13f));
+
+            // A small abandoned memorial plaza with Malagasy-style standing stones.
+            CreateBlock("Forgotten Memorial Plaza", new Vector3(-20f, 0.12f, 112f),
+                new Vector3(25f, 0.24f, 19f), darkStone);
+            for (int i = 0; i < 5; i++)
+            {
+                float x = -28f + i * 4f;
+                float height = 2.8f + (i % 3) * 0.65f;
+                GameObject stoneMarker = CreateBodyPart("Memorial Standing Stone " + i,
+                    PrimitiveType.Cube, transformForWorld(),
+                    new Vector3(x, height * 0.5f + 0.25f, 111f),
+                    new Vector3(0.72f, height, 0.62f), stone);
+                stoneMarker.transform.rotation = Quaternion.Euler(0f, (i % 2) * 8f - 4f, (i % 3) * 2f);
+                CreateBodyPart("Memorial Stone Base " + i, PrimitiveType.Cube,
+                    transformForWorld(), new Vector3(x, 0.42f, 111f),
+                    new Vector3(1.35f, 0.5f, 1.2f), darkStone);
+            }
+            CreateBlock("Memorial Main Plinth", new Vector3(-20f, 0.85f, 118f),
+                new Vector3(3.6f, 1.7f, 1.8f), stone);
+            CreateBodyPart("Memorial Bronze Emblem", PrimitiveType.Cylinder,
+                transformForWorld(), new Vector3(-20f, 1.85f, 117f),
+                new Vector3(0.72f, 0.12f, 0.72f), bronze);
+            CreateRoadSign("Memorial Plaza Marker", new Vector3(-20f, 0f, 125f),
+                180f, "MEMORIAL SITE");
+            for (int i = 0; i < 4; i++)
+            {
+                CreateBodyPart("Memorial Broken Pillar " + i, PrimitiveType.Cylinder,
+                    transformForWorld(), new Vector3(-34f + i * 9f, 0.7f, 102f),
+                    new Vector3(0.38f, 0.7f + (i % 2) * 0.35f, 0.38f), stone);
+            }
         }
 
         private static void CreateOvergrowthTree(string name, Vector3 position, float scale,
