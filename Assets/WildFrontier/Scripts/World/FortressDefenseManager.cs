@@ -44,6 +44,27 @@ namespace WildFrontier.World
             return true;
         }
 
+        public static bool TryRepair(string structureId, out string message)
+        {
+            EnsureLoaded();
+            const int timber = 4;
+            const int stone = 3;
+            const int metal = 2;
+            const int components = 1;
+            if (Stock[0] < timber || Stock[1] < stone || Stock[2] < metal || Stock[3] < components)
+            {
+                message = "Réparation impossible. Besoin : 4 bois, 3 pierres, 2 ferrailles et 1 composant.";
+                return false;
+            }
+            Stock[0] -= timber;
+            Stock[1] -= stone;
+            Stock[2] -= metal;
+            Stock[3] -= components;
+            SaveStock();
+            message = "Réparation effectuée avec des matériaux. La structure reste vulnérable aux prochaines attaques.";
+            return true;
+        }
+
         public static int GetUpgradeLevel(string upgradeId) { EnsureLoaded(); return PlayerPrefs.GetInt(Prefix + "Upgrade." + upgradeId, 0); }
 
         public static string GetStockSummary()
