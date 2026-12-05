@@ -1,0 +1,77 @@
+# WILD FRONTIER — Batch de 50 lots de développement
+
+Branche cible : `dev`  
+Périmètre : première zone jouable, forteresse, combat, exploration et stabilité Android.  
+Règle : un lot n'est marqué terminé qu'après modification du code et vérification disponible. Une compilation Unity et un test sur appareil restent nécessaires avant validation runtime.
+
+## Défense de la forteresse
+
+1. **Tours de garde automatisées** — quatre tours, acquisition des ennemis visibles, rotation et tirs limités. **CODE AJOUTÉ** ; compilation et test en attente.
+2. Réparation et reconstruction des tours avec les ressources de forteresse.
+3. Amélioration des tours par niveaux : portée, cadence ou dégâts, sans bonus excessif.
+4. Munitions et réserve de composants pour limiter les tirs continus.
+5. Priorité de tir configurable : ennemi proche, brute, tireur ou chef de raid.
+6. Indicateurs visuels de dégâts et d'état des tours.
+7. Postes de garde avec secteurs de surveillance distincts.
+8. Renforts de gardes déclenchés par l'alarme et les vagues.
+9. Système de relève des gardes blessés ou perdus.
+10. Barricades réparables avec états visuels progressifs.
+11. Portes de secours et points de repli pour les résidents.
+12. Récompenses de défense équilibrées selon les pertes et les dégâts subis.
+
+## Ennemis et tactiques de siège
+
+13. Groupes d'assaut séparés entre front, flanc ouest et flanc est.
+14. Rôle de briseur qui cible les structures les plus fragiles.
+15. Tireurs qui gardent une distance et changent de position si leur ligne de tir est bloquée.
+16. Chefs de raid avec aura limitée et temps de récupération.
+17. Éclaireurs qui tentent de détourner les gardes.
+18. Ennemis qui abandonnent une cible inaccessible après un délai.
+19. Détection de congestion pour réduire les ennemis empilés au même endroit.
+20. Retraite des ennemis blessés lorsque leur rôle le permet.
+21. Réactions distinctes aux alarmes, aux tirs et aux destructions.
+22. Renforts ennemis arrivant depuis plusieurs zones d'approche.
+23. Composition des vagues avec plafonds stricts selon les performances.
+24. Difficulté progressive sans hausse brutale des dégâts.
+
+## Joueur, escouade et PNJ
+
+25. Ordres d'escouade plus précis : suivre, tenir une position, défendre, attaquer.
+26. Rappel automatique des compagnons trop éloignés.
+27. Protection du joueur à terre par le compagnon gardien.
+28. Réanimation ou récupération du joueur avec coût et délai équilibrés.
+29. Réactions des PNJ civils pendant les alertes.
+30. Affectation des gardes aux tours, à la porte et aux réserves.
+31. Dialogue contextuel des officiers après chaque vague.
+32. Marchand et ingénieur avec interactions adaptées aux ressources disponibles.
+
+## Exploration et monde
+
+33. Points d'intérêt extérieurs avec risques et récompenses distincts.
+34. Petites bases militaires abandonnées avec accès et couverture cohérents.
+35. Aéroport abandonné avec zones de fouille et dangers.
+36. Ruines, maisons et véhicules avec objets récupérables.
+37. Forêt dense avec visibilité réduite et sons d'ambiance.
+38. Désert avec repères, abris et points d'eau.
+39. Rivière, cascade et berges avec collisions et passages.
+40. Routes dégradées qui relient les lieux stratégiques.
+41. Artefacts avec indices environnementaux et découverte persistante.
+42. Décors malagasy supplémentaires sans caricature : architecture, marchés, végétation et reliefs.
+
+## Survie, progression et qualité
+
+43. Inventaire de survie avec poids ou capacité limitée.
+44. Fabrication simple de consommables et matériaux de réparation.
+45. Sauvegarde locale robuste avec versionnement et valeurs par défaut.
+46. Réglages de difficulté et accessibilité des commandes tactiles.
+47. Optimisation des matériaux, lumières, colliders et objets temporaires.
+48. Distance d'activation des PNJ, animaux et ennemis pour Android bas de gamme.
+49. Vérification des scènes, références manquantes et composants requis dans l'éditeur.
+50. Profil de test Android : mémoire, FPS, chauffe, temps de chargement et stabilité.
+
+## État de la livraison
+
+- Les lots précédents de siège et de coordination restent sur la branche `dev`.
+- Le nouveau système de tours a été ajouté dans `FortressWatchtowerTurret.cs` et intégré au constructeur de scène.
+- La sélection de cible des tours utilise une vérification de visibilité afin d'éviter de tirer à travers les murs.
+- **Aucun de ces ajouts n'est déclaré validé en jeu** tant qu'Unity n'a pas compilé la scène et qu'un test Android n'a pas été effectué.
