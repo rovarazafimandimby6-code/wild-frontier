@@ -21,6 +21,7 @@ namespace WildFrontier.World
         private Color intactColor;
         private bool destroyed;
         private float flashTimer;
+        private Vector3 originalLocalScale;
 
         public bool IsIntact { get { return !destroyed && currentHealth > 0f; } }
         public bool NeedsRepair { get { return destroyed || currentHealth < maximumHealth * 0.999f; } }
@@ -33,6 +34,7 @@ namespace WildFrontier.World
             structureId = id;
             displayName = title;
             baseHealth = Mathf.Max(1f, health);
+            originalLocalScale = transform.localScale;
             if (visualRenderer == null) visualRenderer = GetComponentInChildren<Renderer>();
             if (solidCollider == null) solidCollider = GetComponent<Collider>();
             if (visualRenderer != null)
@@ -45,7 +47,12 @@ namespace WildFrontier.World
             maximumHealth = baseHealth + level * baseHealth * 0.35f;
             currentHealth = PlayerPrefs.GetFloat(HealthKey, maximumHealth);
             if (currentHealth <= 0f) BreakStructure();
-            else if (currentHealth > maximumHealth) currentHealth = maximumHealth;
+            else
+            {
+                if (currentHealth > maximumHealth) currentHealth = maximumHealth;
+                destroyed = false;
+                if (solidCollider != null) solidCollider.enabled = true;
+            }
             ApplyUpgradeVisual(level);
             if (!destroyed) UpdateDamageVisual();
         }
@@ -235,8 +242,10 @@ namespace WildFrontier.World
 
         private void ApplyUpgradeVisual(int level)
         {
-            if (level <= 0 || transform == null) return;
-            transform.localScale *= 1f + Mathf.Min(level, 3) * 0.035f;
+            if (transform == null) return;
+            // Always derive scale from the authored size; never multiply an already-upgraded
+            // scale, otherwise every scene reload would enlarge the structure again.
+            transform.localScale = originalLocalScale * (1f + Mathf.Min(level, 3) * 0.035f);
             if (runtimeMaterial != null)
                 runtimeMaterial.color = Color.Lerp(intactColor, new Color(0.28f, 0.32f, 0.34f), Mathf.Min(level, 3) * 0.12f);
         }
