@@ -226,7 +226,7 @@ namespace WildFrontier.Enemies
                 if (visualMaterial != null) visualMaterial.color = originalVisualColor;
             }
 
-            bool seesTarget = CanSeeTarget();
+            bool seesTarget = hasBreachedFortification && target != null ? true : CanSeeTarget();
             if (seesTarget)
             {
                 state = EnemyState.Chase;
