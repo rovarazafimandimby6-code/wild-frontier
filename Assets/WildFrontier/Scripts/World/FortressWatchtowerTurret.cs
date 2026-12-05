@@ -28,10 +28,25 @@ namespace WildFrontier.World
         private BasicEnemyAI target;
         private Light muzzleFlash;
         private FortressDefenseStructure defenseStructure;
+        private Renderer statusRenderer;
+        private float nextStatusRefresh;
 
         private void Awake()
         {
             defenseStructure = GetComponent<FortressDefenseStructure>();
+            GameObject status = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            status.name = "Watchtower Status Beacon";
+            status.transform.SetParent(transform, false);
+            status.transform.localPosition = new Vector3(0f, 4.95f, 0f);
+            status.transform.localScale = Vector3.one * 0.24f;
+            Collider statusCollider = status.GetComponent<Collider>();
+            if (statusCollider != null) Destroy(statusCollider);
+            statusRenderer = status.GetComponent<Renderer>();
+            if (statusRenderer != null)
+            {
+                statusRenderer.material = new Material(Shader.Find("Standard"));
+                statusRenderer.material.EnableKeyword("_EMISSION");
+            }
         }
 
         public void SetTargetPriority(TargetPriority priority) { targetPriority = priority; }
@@ -92,6 +107,22 @@ namespace WildFrontier.World
             range = baseRange + Mathf.Min(level, 4) * 1.5f;
             damage = baseDamage + Mathf.Min(level, 4) * 1.5f;
             shotInterval = Mathf.Max(0.75f, baseShotInterval - Mathf.Min(level, 4) * 0.08f);
+        }
+
+        private void RefreshStatusBeacon()
+        {
+            if (statusRenderer == null) return;
+            Color status = defenseStructure == null || !defenseStructure.IsIntact
+                ? new Color(0.28f, 0.025f, 0.02f)
+                : defenseStructure.HealthFraction < 0.25f
+                    ? new Color(1f, 0.06f, 0.02f)
+                    : defenseStructure.HealthFraction < 0.5f
+                        ? new Color(1f, 0.48f, 0.02f)
+                        : new Color(0.08f, 0.85f, 0.22f);
+            if (ammunition <= 0 && defenseStructure != null && defenseStructure.IsIntact)
+                status = new Color(0.95f, 0.72f, 0.04f);
+            statusRenderer.material.color = status;
+            statusRenderer.material.SetColor("_EmissionColor", status * 1.4f);
         }
 
         private void Update()
