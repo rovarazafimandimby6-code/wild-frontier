@@ -613,6 +613,8 @@ namespace WildFrontier.EditorTools
         {
             GameObject guard = new GameObject(name);
             guard.transform.position = position;
+            WildFrontier.Combat.HealthComponent guardHealth = guard.AddComponent<WildFrontier.Combat.HealthComponent>();
+            guardHealth.SetMaxHealth(140f);
             WildFrontier.World.FortressNPCInteraction guardInteraction =
                 guard.AddComponent<WildFrontier.World.FortressNPCInteraction>();
             guardInteraction.Configure(name, WildFrontier.World.NPCDialogueType.Guard);
