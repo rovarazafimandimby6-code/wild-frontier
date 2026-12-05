@@ -24,8 +24,11 @@ namespace WildFrontier.World
         private float nextFlashTime;
         private bool configured;
 
-        public void Configure(Light beacon, Vector3 center, float radius)
+        public static Vector3 ShelterPosition { get; private set; } = new Vector3(-8f, 0f, 39f);
+
+        public void Configure(Light beacon, Vector3 center, float radius, Vector3 shelterPosition)
         {
+            ShelterPosition = shelterPosition;
             alarmLight = beacon;
             fortressCenter = center;
             perimeterRadius = Mathf.Max(1f, radius);
