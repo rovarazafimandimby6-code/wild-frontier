@@ -11,7 +11,9 @@ namespace WildFrontier.World
         [SerializeField, Min(0.05f)] private float scanInterval = 0.25f;
 
         private FortressNPCInteraction nearestNPC;
+        private MysteryArtifact nearestArtifact;
         private FortressNPCInteraction dialogueNPC;
+        private MysteryArtifact dialogueArtifact;
         private float scanTimer;
         private Button interactionButton;
         private Text buttonText;
@@ -76,19 +78,56 @@ namespace WildFrontier.World
             }
 
             nearestNPC = candidate;
+            nearestArtifact = null;
+            if (nearestNPC == null)
+            {
+                float artifactDistance = interactionRange;
+                for (int i = MysteryArtifact.ActiveArtifacts.Count - 1; i >= 0; i--)
+                {
+                    MysteryArtifact artifact = MysteryArtifact.ActiveArtifacts[i];
+                    if (artifact == null)
+                    {
+                        MysteryArtifact.ActiveArtifacts.RemoveAt(i);
+                        continue;
+                    }
+                    float distance = Vector3.Distance(transform.position, artifact.transform.position);
+                    if (distance < artifactDistance)
+                    {
+                        artifactDistance = distance;
+                        nearestArtifact = artifact;
+                    }
+                }
+            }
+
             if (interactionButton != null)
             {
-                interactionButton.gameObject.SetActive(nearestNPC != null);
+                bool hasTarget = nearestNPC != null || nearestArtifact != null;
+                interactionButton.gameObject.SetActive(hasTarget);
                 if (nearestNPC != null)
                     buttonText.text = "PARLER : " + nearestNPC.DisplayName;
+                else if (nearestArtifact != null)
+                    buttonText.text = "EXAMINER : " + nearestArtifact.DisplayName;
             }
         }
 
         private void HandleInteraction()
         {
-            if (dialogueNPC != null)
+            if (dialogueNPC != null || dialogueArtifact != null)
             {
                 CloseDialogue();
+                return;
+            }
+
+            if (nearestNPC == null && nearestArtifact != null)
+            {
+                dialogueArtifact = nearestArtifact;
+                bool firstDiscovery = dialogueArtifact.TryDiscover(out int reward);
+                if (firstDiscovery) ShowRewardToast(reward, "ARTEFACT DECOUVERT");
+                dialogueText.text = dialogueArtifact.DisplayName + "\n\n" + dialogueArtifact.Description
+                    + (firstDiscovery ? "\n\nDécouverte enregistrée." : "\n\nDéjà découvert.");
+                RefreshQuestStatus();
+                dialoguePanel.SetActive(true);
+                buttonText.text = "FERMER";
                 return;
             }
 
@@ -112,6 +151,7 @@ namespace WildFrontier.World
         private void CloseDialogue()
         {
             dialogueNPC = null;
+            dialogueArtifact = null;
             if (dialoguePanel != null) dialoguePanel.SetActive(false);
             FindNearestNPC();
         }
@@ -135,11 +175,11 @@ namespace WildFrontier.World
             toast.SetActive(false);
         }
 
-        private void ShowRewardToast(int amount)
+        private void ShowRewardToast(int amount, string reason = "LIVRAISON")
         {
             if (rewardToastRect == null || rewardToastText == null) return;
             if (rewardToastRoutine != null) StopCoroutine(rewardToastRoutine);
-            rewardToastText.text = "+" + amount + " XP  •  LIVRAISON";
+            rewardToastText.text = "+" + amount + " XP  •  " + reason;
             rewardToastRoutine = StartCoroutine(RewardToastAnimation());
         }
 
