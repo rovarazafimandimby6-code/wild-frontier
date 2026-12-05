@@ -619,7 +619,7 @@ namespace WildFrontier.EditorTools
             guard.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             CreateHumanoidVisual(guard.transform, 1.8f, 1f, uniform,
                 new Color(0.68f, 0.48f, 0.34f), new Color(0.58f, 0.48f, 0.24f), name);
-            CreateBodyPart("Guard Spear Shaft", PrimitiveType.Cylinder, guard.transform,
+            GameObject spearShaft = CreateBodyPart("Guard Spear Shaft", PrimitiveType.Cylinder, guard.transform,
                 new Vector3(0.55f, 1.05f, 0f), new Vector3(0.035f, 0.95f, 0.035f),
                 CreateEnemyMaterial(new Color(0.24f, 0.15f, 0.08f)));
             CreateBodyPart("Guard Spear Tip", PrimitiveType.Cylinder, guard.transform,
@@ -634,12 +634,14 @@ namespace WildFrontier.EditorTools
                 WildFrontier.World.FortressGuardPatrol guardPatrol =
                     guard.AddComponent<WildFrontier.World.FortressGuardPatrol>();
                 guardPatrol.Configure(patrolRadius, 0.65f, true);
+                guardPatrol.SetSpear(spearShaft.transform);
             }
             else
             {
                 WildFrontier.World.FortressGuardPatrol watch =
                     guard.AddComponent<WildFrontier.World.FortressGuardPatrol>();
                 watch.Configure(0.1f, 0.1f, false);
+                watch.SetSpear(spearShaft.transform);
             }
         }
 
