@@ -73,6 +73,9 @@ namespace WildFrontier.World
         private Transform spearTransform;
         private Vector3 spearRestPosition;
         private Coroutine spearStrikeRoutine;
+        private bool retreatingToShelter;
+        private bool recoveringAtShelter;
+        private float recoveryElapsed;
 
         public void SetSpear(Transform spear)
         {
@@ -179,6 +182,43 @@ namespace WildFrontier.World
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
             transform.position = Vector3.MoveTowards(transform.position,
                 waypoints[waypointIndex], moveSpeed * Time.deltaTime);
+        }
+
+        private void HandleWoundedRetreat()
+        {
+            alertTarget = null;
+            alertRemaining = 0f;
+            Vector3 shelter = FortressSiegeManager.ShelterPosition;
+            Vector3 destination = new Vector3(shelter.x, transform.position.y, shelter.z);
+            float distance = Vector3.Distance(transform.position, destination);
+            if (distance > 1.8f)
+            {
+                recoveringAtShelter = false;
+                Vector3 direction = destination - transform.position;
+                direction.y = 0f;
+                if (direction.sqrMagnitude > 0.01f)
+                {
+                    Quaternion facing = Quaternion.LookRotation(direction.normalized, Vector3.up);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, facing, turnSpeed * Time.deltaTime);
+                }
+                transform.position = Vector3.MoveTowards(transform.position, destination, moveSpeed * 2.1f * Time.deltaTime);
+                return;
+            }
+            recoveringAtShelter = true;
+            recoveryElapsed += Time.deltaTime;
+            if (health != null && health.IsAlive)
+            {
+                health.Restore(5f * Time.deltaTime);
+                if (health.CurrentHealth >= health.MaxHealth * 0.75f)
+                {
+                    retreatingToShelter = false;
+                    recoveringAtShelter = false;
+                    recoveryElapsed = 0f;
+                    homePosition = transform.position;
+                    waypoints = null;
+                    pauseRemaining = 1f;
+                }
+            }
         }
 
         private void ScanForThreats()
