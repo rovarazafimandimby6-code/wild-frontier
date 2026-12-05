@@ -1,0 +1,109 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace WildFrontier.World
+{
+    /// <summary>Damageable fortress obstacle that hostile creatures can attack.</summary>
+    public sealed class FortressDefenseStructure : MonoBehaviour
+    {
+        public static readonly List<FortressDefenseStructure> ActiveStructures =
+            new List<FortressDefenseStructure>();
+
+        [SerializeField] private string structureId;
+        [SerializeField] private string displayName;
+        [SerializeField, Min(1f)] private float baseHealth = 180f;
+        [SerializeField] private Renderer visualRenderer;
+        [SerializeField] private Collider solidCollider;
+
+        private float currentHealth;
+        private Material runtimeMaterial;
+        private Color intactColor;
+        private bool destroyed;
+        private float flashTimer;
+
+        public bool IsIntact { get { return !destroyed && currentHealth > 0f; } }
+        public string DisplayName { get { return displayName; } }
+
+        public void Configure(string id, string title, float health)
+        {
+            structureId = id;
+            displayName = title;
+            baseHealth = Mathf.Max(1f, health);
+            if (visualRenderer == null) visualRenderer = GetComponentInChildren<Renderer>();
+            if (solidCollider == null) solidCollider = GetComponent<Collider>();
+            if (visualRenderer != null)
+            {
+                runtimeMaterial = visualRenderer.material;
+                intactColor = runtimeMaterial.color;
+            }
+
+            int level = FortressDefenseManager.GetUpgradeLevel(structureId);
+            float maximum = baseHealth + level * baseHealth * 0.35f;
+            currentHealth = PlayerPrefs.GetFloat(HealthKey, maximum);
+            if (currentHealth <= 0f) BreakStructure();
+            else if (currentHealth > maximum) currentHealth = maximum;
+            ApplyUpgradeVisual(level);
+        }
+
+        private string HealthKey { get { return "WildFrontier.V1.StructureHealth." + structureId; } }
+
+        private void OnEnable()
+        {
+            if (!ActiveStructures.Contains(this)) ActiveStructures.Add(this);
+        }
+
+        private void OnDisable() { ActiveStructures.Remove(this); }
+        private void OnDestroy() { ActiveStructures.Remove(this); }
+
+        public static FortressDefenseStructure FindNearest(Vector3 position, float radius)
+        {
+            float best = radius * radius;
+            FortressDefenseStructure result = null;
+            for (int i = ActiveStructures.Count - 1; i >= 0; i--)
+            {
+                FortressDefenseStructure item = ActiveStructures[i];
+                if (item == null || !item.isActiveAndEnabled || !item.IsIntact)
+                {
+                    ActiveStructures.RemoveAt(i);
+                    continue;
+                }
+                float distance = (item.transform.position - position).sqrMagnitude;
+                if (distance < best) { best = distance; result = item; }
+            }
+            return result;
+        }
+
+        public void ApplyDamage(float damage)
+        {
+            if (!IsIntact || damage <= 0f) return;
+            currentHealth = Mathf.Max(0f, currentHealth - damage);
+            PlayerPrefs.SetFloat(HealthKey, currentHealth);
+            PlayerPrefs.Save();
+            flashTimer = 0.12f;
+            if (currentHealth <= 0f) BreakStructure();
+        }
+
+        private void Update()
+        {
+            if (flashTimer <= 0f || runtimeMaterial == null) return;
+            flashTimer -= Time.deltaTime;
+            runtimeMaterial.color = flashTimer > 0f
+                ? new Color(0.9f, 0.22f, 0.12f, 1f) : intactColor;
+        }
+
+        private void BreakStructure()
+        {
+            destroyed = true;
+            if (solidCollider != null) solidCollider.enabled = false;
+            if (runtimeMaterial != null) runtimeMaterial.color = new Color(0.16f, 0.12f, 0.1f);
+        }
+
+        private void ApplyUpgradeVisual(int level)
+        {
+            if (level <= 0 || transform == null) return;
+            transform.localScale *= 1f + Mathf.Min(level, 3) * 0.035f;
+            if (runtimeMaterial != null)
+                runtimeMaterial.color = Color.Lerp(intactColor, new Color(0.28f, 0.32f, 0.34f), Mathf.Min(level, 3) * 0.12f);
+        }
+    }
+}
