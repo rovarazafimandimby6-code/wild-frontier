@@ -13,6 +13,13 @@ namespace WildFrontier.World
         public static int StructuresDestroyed { get { return PlayerPrefs.GetInt(StructureLossKey, 0); } }
         public static int WavesCleared { get { return PlayerPrefs.GetInt(WaveClearKey, 0); } }
 
+        public static string GetSummary()
+        {
+            return "Vagues repoussées : " + WavesCleared +
+                " | Gardes perdus : " + GuardsLost +
+                " | Structures détruites : " + StructuresDestroyed;
+        }
+
         public static void RecordGuardLost()
         {
             PlayerPrefs.SetInt(GuardLossKey, GuardsLost + 1);
