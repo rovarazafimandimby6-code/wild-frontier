@@ -56,13 +56,17 @@ namespace WildFrontier.World
         public void Interact()
         {
             if (!configured) return;
-            bool repaired = false;
-            string repairMessage;
-            if (leftPanel != null && leftPanel.NeedsRepair)
-                repaired |= leftPanel.TryRepair(out repairMessage);
-            if (rightPanel != null && rightPanel.NeedsRepair)
-                repaired |= rightPanel.TryRepair(out repairMessage);
-            if (repaired) return;
+            bool needsRepair = (leftPanel != null && leftPanel.NeedsRepair) ||
+                (rightPanel != null && rightPanel.NeedsRepair);
+            if (needsRepair)
+            {
+                string repairMessage;
+                if (leftPanel != null && leftPanel.NeedsRepair)
+                    leftPanel.TryRepair(out repairMessage);
+                if (rightPanel != null && rightPanel.NeedsRepair)
+                    rightPanel.TryRepair(out repairMessage);
+                return;
+            }
             if (FortressSiegeManager.IsUnderAttack) return;
             SetOpen(!opening, true);
         }
