@@ -149,6 +149,8 @@ namespace WildFrontier.World
                 scout ? BasicEnemyAI.CombatStyle.Agile : BasicEnemyAI.CombatStyle.Balanced;
             ai.Configure(scout ? 42f : 38f, scout ? 1.8f : 1.35f, speed,
                 damage, cooldown, range, scout ? 3.5f : 2f, 180f, style, windup);
+            ai.SetSiegeRole(brute ? BasicEnemyAI.SiegeRole.Brute :
+                scout ? BasicEnemyAI.SiegeRole.Scout : BasicEnemyAI.SiegeRole.Raider);
             return ai;
         }
 
