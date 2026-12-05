@@ -12,6 +12,7 @@ namespace WildFrontier.World
 
         private FortressNPCInteraction nearestNPC;
         private MysteryArtifact nearestArtifact;
+        private FortressSupplyCache nearestSupply;
         private FortressNPCInteraction dialogueNPC;
         private MysteryArtifact dialogueArtifact;
         private float scanTimer;
@@ -85,6 +86,7 @@ namespace WildFrontier.World
 
             nearestNPC = candidate;
             nearestArtifact = null;
+            nearestSupply = null;
             if (nearestNPC == null)
             {
                 float artifactDistance = interactionRange;
@@ -105,14 +107,28 @@ namespace WildFrontier.World
                 }
             }
 
+            if (nearestNPC == null && nearestArtifact == null)
+            {
+                float supplyDistance = interactionRange;
+                for (int i = FortressSupplyCache.ActiveCaches.Count - 1; i >= 0; i--)
+                {
+                    FortressSupplyCache cache = FortressSupplyCache.ActiveCaches[i];
+                    if (cache == null) { FortressSupplyCache.ActiveCaches.RemoveAt(i); continue; }
+                    float distance = Vector3.Distance(transform.position, cache.transform.position);
+                    if (distance < supplyDistance) { supplyDistance = distance; nearestSupply = cache; }
+                }
+            }
+
             if (interactionButton != null)
             {
-                bool hasTarget = nearestNPC != null || nearestArtifact != null;
+                bool hasTarget = nearestNPC != null || nearestArtifact != null || nearestSupply != null;
                 interactionButton.gameObject.SetActive(hasTarget);
                 if (nearestNPC != null)
                     buttonText.text = "PARLER : " + nearestNPC.DisplayName;
                 else if (nearestArtifact != null)
                     buttonText.text = "EXAMINER : " + nearestArtifact.DisplayName;
+                else if (nearestSupply != null)
+                    buttonText.text = "RÉCUPÉRER : " + nearestSupply.DisplayName;
             }
         }
 
@@ -121,6 +137,23 @@ namespace WildFrontier.World
             if (dialogueNPC != null || dialogueArtifact != null)
             {
                 CloseDialogue();
+                return;
+            }
+
+            if (nearestNPC == null && nearestArtifact == null && nearestSupply != null)
+            {
+                int amount = nearestSupply.Collect();
+                if (amount > 0)
+                {
+                    dialogueText.text = nearestSupply.DisplayName + "\n\n"
+                        + "Matériaux récupérés : " + amount + " unités.\n"
+                        + "Stock du fort : " + FortressDefenseManager.GetStockSummary();
+                    ShowRewardToast(amount, "MATÉRIAUX");
+                    nearestSupply.gameObject.SetActive(false);
+                    RefreshQuestStatus();
+                    dialoguePanel.SetActive(true);
+                    buttonText.text = "FERMER";
+                }
                 return;
             }
 
