@@ -1300,6 +1300,8 @@ namespace WildFrontier.EditorTools
 
             CreateForgottenFootballGround();
             CreateMemorialStones();
+            CreateAbandonedMilitaryBase();
+            CreateAbandonedAirport();
         }
 
         private static void CreateForgottenFootballGround()
@@ -1392,6 +1394,164 @@ namespace WildFrontier.EditorTools
                 new Vector3(4.2f, 0.18f, 0.55f), rust);
             CreateRoadSign("Forgotten Stadium Trail Sign", new Vector3(-82f, 0f, 72f),
                 0f, "OLD FOOTBALL GROUND");
+        }
+
+        private static void CreateAbandonedMilitaryBase()
+        {
+            Material concrete = CreateEnemyMaterial(new Color(0.34f, 0.34f, 0.30f));
+            Material darkConcrete = CreateEnemyMaterial(new Color(0.23f, 0.24f, 0.22f));
+            Material rust = CreateEnemyMaterial(new Color(0.30f, 0.16f, 0.10f));
+            Material fadedGreen = CreateEnemyMaterial(new Color(0.27f, 0.32f, 0.23f));
+            Material sandbag = CreateEnemyMaterial(new Color(0.47f, 0.43f, 0.32f));
+
+            // Remote military compound, abandoned after the collapse.
+            Vector3 c = new Vector3(105f, 0f, 66f);
+            CreateBlock("Abandoned Military Base Parade Ground", c + new Vector3(0f, 0.12f, 0f),
+                new Vector3(42f, 0.24f, 34f), darkConcrete);
+            CreateBlock("Military Base North Wall", c + new Vector3(0f, 1.3f, 17f),
+                new Vector3(42f, 2.6f, 0.8f), concrete);
+            CreateBlock("Military Base West Wall", c + new Vector3(-21f, 1.3f, 0f),
+                new Vector3(0.8f, 2.6f, 34f), concrete);
+            CreateBlock("Military Base East Wall", c + new Vector3(21f, 1.3f, 0f),
+                new Vector3(0.8f, 2.6f, 34f), concrete);
+            CreateBlock("Military Base Broken South Wall A", c + new Vector3(-15f, 0.8f, -17f),
+                new Vector3(12f, 1.6f, 0.8f), concrete);
+            CreateBlock("Military Base Broken South Wall B", c + new Vector3(17f, 0.7f, -17f),
+                new Vector3(8f, 1.4f, 0.8f), concrete);
+
+            // Cracked entrance and a collapsed checkpoint barrier.
+            CreateBlock("Military Gate Left Pillar", c + new Vector3(-4f, 2f, -17f),
+                new Vector3(1.2f, 4f, 1.2f), darkConcrete);
+            CreateBlock("Military Gate Right Pillar", c + new Vector3(4f, 2f, -17f),
+                new Vector3(1.2f, 4f, 1.2f), darkConcrete);
+            CreateBodyPart("Fallen Gate Barrier", PrimitiveType.Cube, transformForWorld(),
+                c + new Vector3(0f, 0.28f, -18f), new Vector3(8f, 0.22f, 0.35f), rust)
+                .transform.rotation = Quaternion.Euler(0f, 0f, 8f);
+
+            // Barracks and command block with damaged roofs and dark openings.
+            CreateBlock("Abandoned Barracks Shell", c + new Vector3(-10f, 1.8f, 7f),
+                new Vector3(12f, 3.6f, 8f), fadedGreen);
+            CreateBlock("Barracks Broken Roof Slab", c + new Vector3(-8f, 3.9f, 8f),
+                new Vector3(8f, 0.35f, 7f), rust);
+            CreateBlock("Barracks Empty Doorway", c + new Vector3(-10f, 1.1f, 2.85f),
+                new Vector3(1.8f, 2.2f, 0.12f), darkConcrete);
+            CreateBlock("Abandoned Command Building", c + new Vector3(10f, 2f, 8f),
+                new Vector3(10f, 4f, 8f), concrete);
+            CreateBlock("Command Building Fallen Roof", c + new Vector3(12f, 4.15f, 8f),
+                new Vector3(7f, 0.35f, 6f), rust);
+
+            // Low watch post, sandbag nests, radio mast and damaged antenna.
+            CreateBlock("Military Watch Post", c + new Vector3(17f, 3f, 14f),
+                new Vector3(5f, 6f, 5f), fadedGreen);
+            CreateBlock("Watch Post Roof", c + new Vector3(17f, 6.2f, 14f),
+                new Vector3(6f, 0.5f, 6f), rust);
+            for (int i = 0; i < 5; i++)
+            {
+                CreateBodyPart("Abandoned Sandbag " + i, PrimitiveType.Cube, transformForWorld(),
+                    c + new Vector3(-15f + i * 1.4f, 0.45f, -7f),
+                    new Vector3(1.5f, 0.65f, 0.75f), sandbag);
+            }
+            CreateBodyPart("Military Radio Mast", PrimitiveType.Cylinder, transformForWorld(),
+                c + new Vector3(3f, 7f, 13f), new Vector3(0.12f, 7f, 0.12f), rust);
+            CreateBodyPart("Bent Radio Antenna", PrimitiveType.Cylinder, transformForWorld(),
+                c + new Vector3(4.1f, 11.4f, 13f), new Vector3(0.07f, 2.2f, 0.07f), rust)
+                .transform.rotation = Quaternion.Euler(0f, 0f, 22f);
+
+            // Forgotten transport, fuel storage and scattered equipment.
+            CreateBodyPart("Military Utility Truck Chassis", PrimitiveType.Cube, transformForWorld(),
+                c + new Vector3(-2f, 0.95f, -5f), new Vector3(6.5f, 1.1f, 2.8f), fadedGreen);
+            CreateBodyPart("Military Truck Cabin", PrimitiveType.Cube, transformForWorld(),
+                c + new Vector3(0f, 2f, -5f), new Vector3(2.6f, 1.3f, 2.6f), rust);
+            for (int i = 0; i < 4; i++)
+            {
+                CreateBodyPart("Military Truck Wheel " + i, PrimitiveType.Cylinder, transformForWorld(),
+                    c + new Vector3(-4.2f + (i % 2) * 4.4f, 0.62f, -6.1f + (i / 2) * 2.2f),
+                    new Vector3(0.62f, 0.22f, 0.62f), darkConcrete)
+                    .transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                CreateBodyPart("Leaking Fuel Drum " + i, PrimitiveType.Cylinder, transformForWorld(),
+                    c + new Vector3(7f + i * 1.5f, 0.65f, -8f),
+                    new Vector3(0.48f, 0.65f, 0.48f), rust);
+            }
+            CreateBlock("Collapsed Military Storage Crate", c + new Vector3(-17f, 0.45f, 10f),
+                new Vector3(2.8f, 0.9f, 2.4f), rust);
+            CreateRoadSign("Abandoned Military Base Sign", c + new Vector3(0f, 0f, -25f),
+                0f, "ABANDONED MILITARY BASE");
+        }
+
+        private static void CreateAbandonedAirport()
+        {
+            Material asphalt = CreateEnemyMaterial(new Color(0.20f, 0.21f, 0.20f));
+            Material fadedMarking = CreateEnemyMaterial(new Color(0.68f, 0.65f, 0.52f));
+            Material concrete = CreateEnemyMaterial(new Color(0.42f, 0.41f, 0.36f));
+            Material rust = CreateEnemyMaterial(new Color(0.31f, 0.17f, 0.11f));
+            Material dirtyWhite = CreateEnemyMaterial(new Color(0.57f, 0.56f, 0.49f));
+            Material glass = CreateEnemyMaterial(new Color(0.18f, 0.27f, 0.27f));
+
+            // A remote regional airport: runway, apron, terminal, hangar and a grounded wreck.
+            Vector3 c = new Vector3(92f, 0f, -103f);
+            CreateBlock("Overgrown Airport Runway", c + new Vector3(0f, 0.08f, 0f),
+                new Vector3(112f, 0.16f, 15f), asphalt);
+            CreateBlock("Airport Runway Center Stripe", c + new Vector3(0f, 0.18f, 0f),
+                new Vector3(93f, 0.035f, 0.22f), fadedMarking);
+            for (int i = 0; i < 11; i++)
+            {
+                CreateBlock("Faded Runway Dash " + i, c + new Vector3(-49f + i * 9.8f, 0.2f, 0f),
+                    new Vector3(3.2f, 0.035f, 0.16f), fadedMarking);
+            }
+            CreateBlock("Airport Apron", c + new Vector3(0f, 0.1f, 18f),
+                new Vector3(58f, 0.2f, 22f), concrete);
+
+            // Terminal with shattered glazing and a collapsed canopy.
+            CreateBlock("Abandoned Airport Terminal", c + new Vector3(-13f, 2.2f, 34f),
+                new Vector3(24f, 4.4f, 10f), dirtyWhite);
+            CreateBlock("Terminal Dirty Glass Front", c + new Vector3(-13f, 2.1f, 28.85f),
+                new Vector3(17f, 2.8f, 0.12f), glass);
+            CreateBlock("Terminal Fallen Canopy", c + new Vector3(-7f, 3.9f, 26f),
+                new Vector3(12f, 0.35f, 4f), rust);
+            CreateBlock("Terminal Broken Wing", c + new Vector3(-27f, 1.5f, 36f),
+                new Vector3(4f, 3f, 7f), concrete);
+
+            // Hangar with a torn-open front and rusted roof beams.
+            CreateBlock("Airport Hangar Left Wall", c + new Vector3(27f, 4f, 34f),
+                new Vector3(2f, 8f, 16f), concrete);
+            CreateBlock("Airport Hangar Right Wall", c + new Vector3(48f, 4f, 34f),
+                new Vector3(2f, 8f, 16f), concrete);
+            CreateBlock("Airport Hangar Rear Wall", c + new Vector3(37f, 4f, 42f),
+                new Vector3(22f, 8f, 1.5f), concrete);
+            CreateBlock("Airport Hangar Roof Beam", c + new Vector3(37f, 8.1f, 34f),
+                new Vector3(24f, 0.55f, 18f), rust);
+            CreateBlock("Hangar Fallen Door", c + new Vector3(37f, 0.35f, 25f),
+                new Vector3(13f, 0.45f, 2.2f), rust);
+
+            // Control tower, tilted mast and dark observation windows.
+            CreateBlock("Airport Control Tower Base", c + new Vector3(-39f, 3f, 34f),
+                new Vector3(7f, 6f, 7f), concrete);
+            CreateBlock("Airport Control Tower Cabin", c + new Vector3(-39f, 7.2f, 34f),
+                new Vector3(9f, 2.2f, 9f), glass);
+            CreateBlock("Airport Control Tower Roof", c + new Vector3(-39f, 8.5f, 34f),
+                new Vector3(10f, 0.5f, 10f), rust);
+            CreateBodyPart("Airport Bent Beacon Mast", PrimitiveType.Cylinder, transformForWorld(),
+                c + new Vector3(-42f, 11f, 34f), new Vector3(0.08f, 3f, 0.08f), rust)
+                .transform.rotation = Quaternion.Euler(0f, 0f, 14f);
+
+            // Grounded, damaged light aircraft silhouette; no active aircraft or weapons.
+            CreateBodyPart("Abandoned Aircraft Fuselage", PrimitiveType.Capsule, transformForWorld(),
+                c + new Vector3(3f, 1.5f, 16f), new Vector3(1.05f, 1.1f, 7.5f), dirtyWhite)
+                .transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            CreateBodyPart("Abandoned Aircraft Main Wing", PrimitiveType.Cube, transformForWorld(),
+                c + new Vector3(3f, 1.55f, 16f), new Vector3(18f, 0.28f, 2.6f), fadedGreen);
+            CreateBodyPart("Abandoned Aircraft Tail Wing", PrimitiveType.Cube, transformForWorld(),
+                c + new Vector3(3f, 2.2f, 22.3f), new Vector3(7f, 0.22f, 1.5f), rust);
+            CreateBodyPart("Aircraft Broken Tail Fin", PrimitiveType.Cube, transformForWorld(),
+                c + new Vector3(3f, 2.8f, 22.7f), new Vector3(0.25f, 2.2f, 1.4f), dirtyWhite)
+                .transform.rotation = Quaternion.Euler(0f, 0f, -18f);
+            CreateBodyPart("Aircraft Missing Engine Cover", PrimitiveType.Cylinder, transformForWorld(),
+                c + new Vector3(-5f, 1.4f, 16f), new Vector3(0.7f, 0.8f, 0.7f), rust);
+            CreateRoadSign("Abandoned Airport Road Sign", c + new Vector3(-5f, 0f, 55f),
+                0f, "ABANDONED AIRPORT");
         }
 
         private static void CreateMemorialStones()
