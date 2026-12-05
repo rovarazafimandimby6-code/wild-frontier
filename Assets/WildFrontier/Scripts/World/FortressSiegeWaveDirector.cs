@@ -18,6 +18,7 @@ namespace WildFrontier.World
         private int waveNumber;
         private float nextWaveTime;
         private bool started;
+        private bool waitingForWaveClear;
 
         public int CurrentWave { get { return waveNumber; } }
         public int ActiveWaveEnemyCount
@@ -31,8 +32,12 @@ namespace WildFrontier.World
         public int TotalActiveEnemyCount { get { return BasicEnemyAI.GetActiveAliveCount(); } }
         public bool IsNextWaveImminent
         {
-            get { return waveNumber > 0 && spawnedEnemies.Count == 0 &&
-                nextWaveTime > Time.time && nextWaveTime - Time.time <= 6f; }
+            get
+            {
+                PruneDeadEnemies();
+                return !waitingForWaveClear && spawnedEnemies.Count == 0 &&
+                    nextWaveTime > Time.time && nextWaveTime - Time.time <= 6f;
+            }
         }
 
         public void Configure(Vector3 center, float radius, int enemyCap,
@@ -56,17 +61,17 @@ namespace WildFrontier.World
         private void Update()
         {
             PruneDeadEnemies();
-            if (Time.time < nextWaveTime) return;
+
+            // The inter-wave rest starts only after every enemy in the previous wave is defeated.
+            if (waitingForWaveClear && spawnedEnemies.Count == 0)
+            {
+                waitingForWaveClear = false;
+                nextWaveTime = Time.time + restBetweenWaves;
+            }
+            if (waitingForWaveClear || Time.time < nextWaveTime) return;
 
             int activeTotal = BasicEnemyAI.GetActiveAliveCount();
             if (activeTotal >= maximumActiveEnemies)
-            {
-                nextWaveTime = Time.time + 8f;
-                return;
-            }
-
-            // A new wave begins only after the previous spawned group is cleared.
-            if (spawnedEnemies.Count > 0)
             {
                 nextWaveTime = Time.time + 8f;
                 return;
@@ -88,7 +93,15 @@ namespace WildFrontier.World
                 return;
             }
 
-            nextWaveTime = Time.time + restBetweenWaves;
+            if (spawnCount > 0)
+            {
+                waitingForWaveClear = true;
+                nextWaveTime = float.PositiveInfinity;
+            }
+            else
+            {
+                nextWaveTime = Time.time + 8f;
+            }
         }
 
         private void PruneDeadEnemies()
