@@ -15,7 +15,6 @@ namespace WildFrontier.World
         private Quaternion leftOpen;
         private Quaternion rightOpen;
         private bool configured;
-        private bool manuallyOpen;
         private bool wasUnderAttack;
         private bool opening;
 
@@ -26,7 +25,7 @@ namespace WildFrontier.World
             return configured ? Vector3.Distance(position, (leftLeaf.position + rightLeaf.position) * 0.5f) : float.MaxValue;
         }
         public bool IsInRange(Vector3 position) { return DistanceFrom(position) <= interactionRange; }
-        public string ActionLabel { get { return IsOpen ? "FERMER LA PORTE" : "OUVRIR LA PORTE"; } }
+        public string ActionLabel { get { return opening ? "FERMER LA PORTE" : "OUVRIR LA PORTE"; } }
 
         public void Configure(Transform left, Transform right)
         {
@@ -44,8 +43,7 @@ namespace WildFrontier.World
         public void Interact()
         {
             if (!configured) return;
-            manuallyOpen = !IsOpen;
-            SetOpen(manuallyOpen, true);
+            SetOpen(!opening, true);
         }
 
         private void Update()
@@ -54,7 +52,6 @@ namespace WildFrontier.World
             bool siege = IsUnderSiege();
             if (siege && !wasUnderAttack)
             {
-                manuallyOpen = false;
                 SetOpen(false, true);
             }
             wasUnderAttack = siege;
