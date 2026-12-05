@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using WildFrontier.Combat;
 using WildFrontier.Enemies;
@@ -28,6 +29,15 @@ namespace WildFrontier.World
         private float nextThreatScan;
         private float alertRemaining;
         private float nextGuardAttackTime;
+        private Transform spearTransform;
+        private Vector3 spearRestPosition;
+        private Coroutine spearStrikeRoutine;
+
+        public void SetSpear(Transform spear)
+        {
+            spearTransform = spear;
+            if (spearTransform != null) spearRestPosition = spearTransform.localPosition;
+        }
 
         public void Configure(float radius, float speed, bool patrol = true)
         {
@@ -74,6 +84,11 @@ namespace WildFrontier.World
                         if (enemyHealth != null && enemyHealth.IsAlive)
                         {
                             enemyHealth.ApplyDamage(guardAttackDamage);
+                            if (spearTransform != null)
+                            {
+                                if (spearStrikeRoutine != null) StopCoroutine(spearStrikeRoutine);
+                                spearStrikeRoutine = StartCoroutine(SpearStrike());
+                            }
                             BasicEnemyAI enemyAI = alertTarget.GetComponent<BasicEnemyAI>();
                             if (enemyAI != null) enemyAI.PlayHitFeedback();
                             nextGuardAttackTime = Time.time + guardAttackCooldown;
@@ -135,6 +150,23 @@ namespace WildFrontier.World
                 if (alertTarget == null && alertRemaining <= 0f)
                     alertRemaining = 0f;
             }
+        }
+
+        private IEnumerator SpearStrike()
+        {
+            Vector3 thrustPosition = spearRestPosition + Vector3.forward * 0.48f;
+            float elapsed = 0f;
+            const float duration = 0.22f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float curve = t < 0.5f ? t * 2f : (1f - t) * 2f;
+                spearTransform.localPosition = Vector3.Lerp(spearRestPosition, thrustPosition, curve);
+                yield return null;
+            }
+            spearTransform.localPosition = spearRestPosition;
+            spearStrikeRoutine = null;
         }
 
         private void ScanFromPost()
