@@ -10,7 +10,7 @@ namespace WildFrontier.World
     {
         [SerializeField] private Vector3 fortressCenter = new Vector3(0f, 0f, 38f);
         [SerializeField, Min(8f)] private float spawnRadius = 27f;
-        [SerializeField, Range(1, 10)] private int maximumActiveEnemies = 10;
+        [SerializeField, Range(1, 16)] private int maximumActiveEnemies = 16;
         [SerializeField, Min(5f)] private float firstWaveDelay = 22f;
         [SerializeField, Min(5f)] private float restBetweenWaves = 28f;
 
@@ -18,7 +18,7 @@ namespace WildFrontier.World
         private static Material raiderMaterial;
         private static Material bruteMaterial;
 
-        private readonly List<BasicEnemyAI> spawnedEnemies = new List<BasicEnemyAI>(10);
+        private readonly List<BasicEnemyAI> spawnedEnemies = new List<BasicEnemyAI>(16);
         private int waveNumber;
         private float nextWaveTime;
         private bool started;
@@ -49,7 +49,7 @@ namespace WildFrontier.World
         {
             fortressCenter = center;
             spawnRadius = Mathf.Max(8f, radius);
-            maximumActiveEnemies = Mathf.Clamp(enemyCap, 1, 10);
+            maximumActiveEnemies = Mathf.Clamp(enemyCap, 1, 16);
             firstWaveDelay = Mathf.Max(5f, initialDelay);
             restBetweenWaves = Mathf.Max(5f, waveRest);
             nextWaveTime = Time.time + firstWaveDelay;
@@ -89,7 +89,7 @@ namespace WildFrontier.World
             }
 
             waveNumber++;
-            int desiredCount = Mathf.Min(4, 2 + waveNumber);
+            int desiredCount = Mathf.Min(6, 3 + waveNumber);
             int availableSlots = Mathf.Max(0, maximumActiveEnemies - activeTotal);
             int spawnCount = Mathf.Min(desiredCount, availableSlots);
             for (int i = 0; i < spawnCount; i++)
