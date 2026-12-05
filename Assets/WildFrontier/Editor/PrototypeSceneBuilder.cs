@@ -622,8 +622,83 @@ namespace WildFrontier.EditorTools
             guardInteraction.Configure(name, WildFrontier.World.NPCDialogueType.Guard,
                 WildFrontier.World.NPCQuestRole.None, branch);
             guard.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+            // Each military branch has its own uniform silhouette and equipment.
+            Color armorColor;
+            Color trimColor;
+            switch (branch)
+            {
+                case WildFrontier.World.MilitaryBranch.GuardBattalion:
+                    uniform = new Color(0.10f, 0.20f, 0.34f);       // dark fortress blue
+                    armorColor = new Color(0.42f, 0.48f, 0.55f);
+                    trimColor = new Color(0.76f, 0.78f, 0.78f);
+                    break;
+                case WildFrontier.World.MilitaryBranch.ExploitationBattalion:
+                    uniform = new Color(0.24f, 0.31f, 0.18f);       // field olive
+                    armorColor = new Color(0.38f, 0.34f, 0.23f);
+                    trimColor = new Color(0.68f, 0.56f, 0.34f);
+                    break;
+                case WildFrontier.World.MilitaryBranch.PoliceService:
+                    uniform = new Color(0.16f, 0.18f, 0.21f);       // charcoal police uniform
+                    armorColor = new Color(0.28f, 0.30f, 0.34f);
+                    trimColor = new Color(0.72f, 0.16f, 0.14f);
+                    break;
+                default:
+                    uniform = new Color(0.46f, 0.34f, 0.16f);       // engineer ochre
+                    armorColor = new Color(0.34f, 0.25f, 0.14f);
+                    trimColor = new Color(0.82f, 0.68f, 0.30f);
+                    break;
+            }
+
             CreateHumanoidVisual(guard.transform, 1.8f, 1f, uniform,
-                new Color(0.68f, 0.48f, 0.34f), new Color(0.58f, 0.48f, 0.24f), name);
+                new Color(0.68f, 0.48f, 0.34f), armorColor, name);
+
+            if (branch == WildFrontier.World.MilitaryBranch.GuardBattalion)
+            {
+                CreateBodyPart("Guard Steel Helmet", PrimitiveType.Sphere, guard.transform,
+                    new Vector3(0f, 1.78f, 0f), new Vector3(0.34f, 0.20f, 0.32f),
+                    CreateEnemyMaterial(armorColor));
+                CreateBodyPart("Guard Helmet Crest", PrimitiveType.Cube, guard.transform,
+                    new Vector3(0f, 1.96f, 0f), new Vector3(0.22f, 0.035f, 0.08f),
+                    CreateEnemyMaterial(trimColor));
+            }
+            else if (branch == WildFrontier.World.MilitaryBranch.ExploitationBattalion)
+            {
+                CreateBodyPart("Scout Field Cap", PrimitiveType.Cube, guard.transform,
+                    new Vector3(0f, 1.83f, 0f), new Vector3(0.56f, 0.12f, 0.48f),
+                    CreateEnemyMaterial(uniform));
+                CreateBodyPart("Scout Expedition Pack", PrimitiveType.Cube, guard.transform,
+                    new Vector3(0f, 1.05f, 0.30f), new Vector3(0.48f, 0.58f, 0.25f),
+                    CreateEnemyMaterial(trimColor));
+                CreateBodyPart("Scout Bedroll", PrimitiveType.Cylinder, guard.transform,
+                    new Vector3(0f, 1.34f, 0.43f), new Vector3(0.13f, 0.28f, 0.13f),
+                    CreateEnemyMaterial(new Color(0.42f, 0.29f, 0.16f)));
+            }
+            else if (branch == WildFrontier.World.MilitaryBranch.PoliceService)
+            {
+                CreateBodyPart("Police Beret", PrimitiveType.Sphere, guard.transform,
+                    new Vector3(0f, 1.84f, 0f), new Vector3(0.34f, 0.10f, 0.31f),
+                    CreateEnemyMaterial(uniform));
+                CreateBodyPart("Police Chest Badge", PrimitiveType.Cube, guard.transform,
+                    new Vector3(0.12f, 1.36f, -0.22f), new Vector3(0.12f, 0.16f, 0.045f),
+                    CreateEnemyMaterial(trimColor));
+                CreateBodyPart("Police Shoulder Stripe", PrimitiveType.Cube, guard.transform,
+                    new Vector3(0.31f, 1.48f, -0.02f), new Vector3(0.12f, 0.24f, 0.18f),
+                    CreateEnemyMaterial(trimColor));
+            }
+            else
+            {
+                CreateBodyPart("Engineer Work Helmet", PrimitiveType.Cube, guard.transform,
+                    new Vector3(0f, 1.82f, 0f), new Vector3(0.58f, 0.13f, 0.48f),
+                    CreateEnemyMaterial(trimColor));
+                CreateBodyPart("Engineer Tool Pack", PrimitiveType.Cube, guard.transform,
+                    new Vector3(0f, 1.03f, 0.30f), new Vector3(0.50f, 0.52f, 0.24f),
+                    CreateEnemyMaterial(armorColor));
+                CreateBodyPart("Engineer Belt Pouch", PrimitiveType.Cube, guard.transform,
+                    new Vector3(0.34f, 0.83f, -0.05f), new Vector3(0.18f, 0.22f, 0.16f),
+                    CreateEnemyMaterial(trimColor));
+            }
+
             GameObject spearShaft = CreateBodyPart("Guard Spear Shaft", PrimitiveType.Cylinder, guard.transform,
                 new Vector3(0.55f, 1.05f, 0f), new Vector3(0.035f, 0.95f, 0.035f),
                 CreateEnemyMaterial(new Color(0.24f, 0.15f, 0.08f)));
