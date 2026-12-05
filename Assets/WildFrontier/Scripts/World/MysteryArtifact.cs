@@ -1,0 +1,52 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace WildFrontier.World
+{
+    /// <summary>Persistent, offline discovery record for a hidden world relic.</summary>
+    public sealed class MysteryArtifact : MonoBehaviour
+    {
+        public static readonly List<MysteryArtifact> ActiveArtifacts = new List<MysteryArtifact>();
+
+        [SerializeField] private string artifactId;
+        [SerializeField] private string displayName;
+        [SerializeField, TextArea(2, 5)] private string description;
+        [SerializeField, Min(0)] private int experienceReward = 25;
+
+        private string SaveKey { get { return "WildFrontier.V1.Artifact." + artifactId; } }
+        public string DisplayName { get { return displayName; } }
+        public string Description { get { return description; } }
+
+        public void Configure(string id, string title, string details, int reward)
+        {
+            artifactId = id;
+            displayName = title;
+            description = details;
+            experienceReward = Mathf.Max(0, reward);
+        }
+
+        private void OnEnable()
+        {
+            if (!ActiveArtifacts.Contains(this)) ActiveArtifacts.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            ActiveArtifacts.Remove(this);
+        }
+
+        public bool TryDiscover(out int reward)
+        {
+            reward = 0;
+            if (string.IsNullOrEmpty(artifactId)) return false;
+            if (PlayerPrefs.GetInt(SaveKey, 0) == 1) return false;
+
+            PlayerPrefs.SetInt(SaveKey, 1);
+            PlayerPrefs.SetInt("WildFrontier.V1.Artifact.DiscoveryCount",
+                PlayerPrefs.GetInt("WildFrontier.V1.Artifact.DiscoveryCount", 0) + 1);
+            PlayerPrefs.Save();
+            reward = experienceReward;
+            return true;
+        }
+    }
+}
