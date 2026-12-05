@@ -78,6 +78,25 @@ namespace WildFrontier.World
             return result;
         }
 
+        public static FortressDefenseStructure FindNearestRepairable(Vector3 position, float radius)
+        {
+            float best = radius * radius;
+            FortressDefenseStructure result = null;
+            for (int i = ActiveStructures.Count - 1; i >= 0; i--)
+            {
+                FortressDefenseStructure item = ActiveStructures[i];
+                if (item == null || !item.isActiveAndEnabled)
+                {
+                    ActiveStructures.RemoveAt(i);
+                    continue;
+                }
+                if (!item.NeedsRepair) continue;
+                float distance = (item.transform.position - position).sqrMagnitude;
+                if (distance < best) { best = distance; result = item; }
+            }
+            return result;
+        }
+
         public bool TryUpgrade(out string message)
         {
             bool wasDestroyed = destroyed;
