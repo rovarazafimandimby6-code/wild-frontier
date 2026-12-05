@@ -581,7 +581,17 @@ namespace WildFrontier.EditorTools
             CreateGuard("Courtyard Guard", new Vector3(0f, 0f, 41f), new Color(0.22f, 0.32f, 0.40f), 90f, true, 2f, WildFrontier.World.MilitaryBranch.PoliceService);
             CreateGuard("Field Engineer Guard", new Vector3(8f, 0f, 43f), new Color(0.46f, 0.38f, 0.20f), 270f, true, 1.1f, WildFrontier.World.MilitaryBranch.FieldEngineers);
             CreateGuard("West Tower Guard", new Vector3(-16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), 35f, false, 0f, WildFrontier.World.MilitaryBranch.ExploitationBattalion);
-            CreateGuard("East Tower Guard", new Vector3(16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), -35f, false, 0f, WildFrontier.World.MilitaryBranch.ExploitationBattalion);
+            CreateGuard("East Tower Guard", new Vector3(16f, 4.1f, 26f), new Color(0.28f, 0.30f, 0.34f), -35f, false, 0f, WildFrontier.World.MilitaryBranch.GuardBattalion);
+
+            // Command staff: one officer for each corps, visibly distinct from enlisted guards.
+            CreateGuard("Commandant de garnison", new Vector3(-8f, 0f, 33f), Color.white, 180f, false, 0f,
+                WildFrontier.World.MilitaryBranch.GuardBattalion, "Commandant");
+            CreateGuard("Capitaine d’exploitation", new Vector3(13f, 0f, 45f), Color.white, 225f, false, 0f,
+                WildFrontier.World.MilitaryBranch.ExploitationBattalion, "Capitaine");
+            CreateGuard("Commissaire du territoire", new Vector3(-1f, 0f, 45f), Color.white, 0f, false, 0f,
+                WildFrontier.World.MilitaryBranch.PoliceService, "Commissaire");
+            CreateGuard("Chef du génie", new Vector3(8f, 0f, 46f), Color.white, 90f, false, 0f,
+                WildFrontier.World.MilitaryBranch.FieldEngineers, "Chef de corps");
 
             CreateCivilian("Fortress Merchant", new Vector3(2f, 0f, 34f), new Color(0.52f, 0.30f, 0.14f), 210f, 0.25f, 0.08f, WildFrontier.World.FortressNPCWander.NPCActivity.Merchant);
             CreateCivilian("Fortress Resident A", new Vector3(-5f, 0f, 34f), new Color(0.36f, 0.43f, 0.24f), 20f, 2.8f, 0.36f);
@@ -611,7 +621,7 @@ namespace WildFrontier.EditorTools
         }
 
         private static void CreateGuard(string name, Vector3 position, Color uniform, float yaw, bool patrol, float patrolRadius,
-            WildFrontier.World.MilitaryBranch branch)
+            WildFrontier.World.MilitaryBranch branch, string rank = "Soldat")
         {
             GameObject guard = new GameObject(name);
             guard.transform.position = position;
@@ -620,7 +630,7 @@ namespace WildFrontier.EditorTools
             WildFrontier.World.FortressNPCInteraction guardInteraction =
                 guard.AddComponent<WildFrontier.World.FortressNPCInteraction>();
             guardInteraction.Configure(name, WildFrontier.World.NPCDialogueType.Guard,
-                WildFrontier.World.NPCQuestRole.None, branch);
+                WildFrontier.World.NPCQuestRole.None, branch, rank);
             guard.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
 
             // Each military branch has its own uniform silhouette and equipment.
@@ -650,7 +660,8 @@ namespace WildFrontier.EditorTools
                     break;
             }
 
-            CreateHumanoidVisual(guard.transform, 1.8f, 1f, uniform,
+            float bodyHeight = rank == "Soldat" ? 1.8f : 1.9f;
+            CreateHumanoidVisual(guard.transform, bodyHeight, rank == "Soldat" ? 1f : 1.06f, uniform,
                 new Color(0.68f, 0.48f, 0.34f), armorColor, name);
 
             if (branch == WildFrontier.World.MilitaryBranch.GuardBattalion)
@@ -697,6 +708,21 @@ namespace WildFrontier.EditorTools
                 CreateBodyPart("Engineer Belt Pouch", PrimitiveType.Cube, guard.transform,
                     new Vector3(0.34f, 0.83f, -0.05f), new Vector3(0.18f, 0.22f, 0.16f),
                     CreateEnemyMaterial(trimColor));
+            }
+
+            if (rank != "Soldat")
+            {
+                // Officer shoulder boards and chest bars make command ranks readable at a glance.
+                Material officerMetal = CreateEnemyMaterial(new Color(0.88f, 0.72f, 0.30f));
+                CreateBodyPart("Officer Left Shoulder Board", PrimitiveType.Cube, guard.transform,
+                    new Vector3(-0.31f, 1.55f, -0.02f), new Vector3(0.25f, 0.08f, 0.20f), officerMetal);
+                CreateBodyPart("Officer Right Shoulder Board", PrimitiveType.Cube, guard.transform,
+                    new Vector3(0.31f, 1.55f, -0.02f), new Vector3(0.25f, 0.08f, 0.20f), officerMetal);
+                CreateBodyPart("Officer Chest Bar", PrimitiveType.Cube, guard.transform,
+                    new Vector3(0.13f, 1.43f, -0.22f), new Vector3(0.20f, 0.07f, 0.045f), officerMetal);
+                if (rank == "Commandant" || rank == "Commissaire" || rank == "Chef de corps")
+                    CreateBodyPart("Senior Officer Collar Mark", PrimitiveType.Cube, guard.transform,
+                        new Vector3(-0.16f, 1.57f, -0.18f), new Vector3(0.12f, 0.09f, 0.045f), officerMetal);
             }
 
             GameObject spearShaft = CreateBodyPart("Guard Spear Shaft", PrimitiveType.Cylinder, guard.transform,
