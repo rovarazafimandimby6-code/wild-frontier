@@ -7,6 +7,8 @@ namespace WildFrontier.World
     /// <summary>Low-cost automated watchtower weapon for the first fortress defence loop.</summary>
     public sealed class FortressWatchtowerTurret : MonoBehaviour
     {
+        public enum TargetPriority { Nearest, Brute, Ranged, Leader }
+        [SerializeField] private TargetPriority targetPriority = TargetPriority.Nearest;
         [SerializeField, Min(2f)] private float range = 23f;
         [SerializeField, Min(0f)] private float damage = 7f;
         [SerializeField, Min(0.1f)] private float shotInterval = 1.25f;
@@ -31,6 +33,8 @@ namespace WildFrontier.World
         {
             defenseStructure = GetComponent<FortressDefenseStructure>();
         }
+
+        public void SetTargetPriority(TargetPriority priority) { targetPriority = priority; }
 
         public bool NeedsAmmo { get { EnsureAmmunitionLoaded(); return ammunition <= 0; } }
         public int Ammunition { get { EnsureAmmunitionLoaded(); return ammunition; } }
@@ -105,7 +109,14 @@ namespace WildFrontier.World
             if (Time.time >= nextScanTime || target == null || !target.isActiveAndEnabled)
             {
                 nextScanTime = Time.time + 0.35f;
-                target = BasicEnemyAI.FindNearestVisibleThreat(transform.position, Vector3.up * 2f, range);
+                target = targetPriority == TargetPriority.Nearest
+                    ? BasicEnemyAI.FindNearestVisibleThreat(transform.position, Vector3.up * 2f, range)
+                    : BasicEnemyAI.FindVisibleThreatWithPriority(transform.position, Vector3.up * 2f,
+                        range, targetPriority == TargetPriority.Brute
+                            ? BasicEnemyAI.SiegeRole.Brute
+                            : targetPriority == TargetPriority.Ranged
+                                ? BasicEnemyAI.SiegeRole.Ranged
+                                : BasicEnemyAI.SiegeRole.Leader);
             }
 
             if (target == null) return;
