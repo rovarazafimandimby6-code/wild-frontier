@@ -46,7 +46,7 @@ namespace WildFrontier.EditorTools
                 new Vector3(-1f, 0f, 37f));
             WildFrontier.World.FortressSiegeWaveDirector waveDirector =
                 player.AddComponent<WildFrontier.World.FortressSiegeWaveDirector>();
-            waveDirector.Configure(new Vector3(0f, 0f, 38f), 26f, 10, 22f, 28f);
+            waveDirector.Configure(new Vector3(0f, 0f, 38f), 26f, 16, 22f, 28f);
             CreateCompanions(player.transform);
             CreateEnemy(player.transform, "Raider léger", new Vector3(0f, 0f, 10f),
                 0.82f, 0.86f, new Color(0.72f, 0.48f, 0.16f),
@@ -60,6 +60,14 @@ namespace WildFrontier.EditorTools
                 1.24f, 1.16f, new Color(0.28f, 0.16f, 0.22f),
                 190f, 17f, 1f, 2.2f, 24f, 2f, 2.2f, 6f, 140f,
                 BasicEnemyAI.CombatStyle.Heavy, 0.72f);
+            CreateEnemy(player.transform, "Éclaireur de flanc", new Vector3(-22f, 0f, 30f),
+                0.9f, 0.82f, new Color(0.28f, 0.38f, 0.24f),
+                58f, 38f, 2.2f, 4.4f, 8f, 0.9f, 1.45f, 5f, 115f,
+                BasicEnemyAI.CombatStyle.Agile, 0.06f);
+            CreateEnemy(player.transform, "Pillard de flanc", new Vector3(22f, 0f, 30f),
+                1.04f, 1.02f, new Color(0.48f, 0.17f, 0.13f),
+                112f, 34f, 1.6f, 3.2f, 15f, 1.35f, 1.85f, 5f, 125f,
+                BasicEnemyAI.CombatStyle.Balanced, 0.2f);
             Camera camera = CreateCamera(player.transform);
             CreateTouchUI(player, camera);
 
