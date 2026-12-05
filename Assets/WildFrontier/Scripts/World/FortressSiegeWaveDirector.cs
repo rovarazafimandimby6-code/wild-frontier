@@ -19,6 +19,22 @@ namespace WildFrontier.World
         private float nextWaveTime;
         private bool started;
 
+        public int CurrentWave { get { return waveNumber; } }
+        public int ActiveWaveEnemyCount
+        {
+            get
+            {
+                PruneDeadEnemies();
+                return spawnedEnemies.Count;
+            }
+        }
+        public int TotalActiveEnemyCount { get { return BasicEnemyAI.GetActiveAliveCount(); } }
+        public bool IsNextWaveImminent
+        {
+            get { return waveNumber > 0 && spawnedEnemies.Count == 0 &&
+                nextWaveTime > Time.time && nextWaveTime - Time.time <= 6f; }
+        }
+
         public void Configure(Vector3 center, float radius, int enemyCap,
             float initialDelay, float waveRest)
         {
