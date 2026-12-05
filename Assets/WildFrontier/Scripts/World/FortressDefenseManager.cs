@@ -65,6 +65,27 @@ namespace WildFrontier.World
             return true;
         }
 
+        public static bool TryLoadWatchtowerAmmo(out int rounds, out string message)
+        {
+            EnsureLoaded();
+            const int scrapCost = 1;
+            const int componentCost = 1;
+            rounds = 0;
+            if (Stock[(int)FortressMaterial.ScrapMetal] < scrapCost ||
+                Stock[(int)FortressMaterial.Components] < componentCost)
+            {
+                message = "Munitions indisponibles. Besoin : 1 ferraille et 1 composant.";
+                return false;
+            }
+
+            Stock[(int)FortressMaterial.ScrapMetal] -= scrapCost;
+            Stock[(int)FortressMaterial.Components] -= componentCost;
+            rounds = 24;
+            SaveStock();
+            message = "24 cartouches préparées pour la tour.";
+            return true;
+        }
+
         public static int GetUpgradeLevel(string upgradeId) { EnsureLoaded(); return PlayerPrefs.GetInt(Prefix + "Upgrade." + upgradeId, 0); }
 
         public static string GetStockSummary()
