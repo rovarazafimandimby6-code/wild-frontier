@@ -88,9 +88,17 @@ namespace WildFrontier.World
 
         public static FortressDefenseStructure FindBestSiegeTarget(Vector3 position, float radius)
         {
+            return FindBestSiegeTarget(position, radius, 0);
+        }
+
+        public static FortressDefenseStructure FindBestSiegeTarget(
+            Vector3 position, float radius, int preferredSide)
+        {
             float radiusSquared = radius * radius;
             float bestScore = float.MaxValue;
             FortressDefenseStructure result = null;
+            FortressDefenseStructure fallback = null;
+            float fallbackScore = float.MaxValue;
 
             for (int i = ActiveStructures.Count - 1; i >= 0; i--)
             {
@@ -105,9 +113,20 @@ namespace WildFrontier.World
                 float distanceSquared = (item.transform.position - position).sqrMagnitude;
                 if (distanceSquared > radiusSquared) continue;
 
-                // Nearby damaged defenses are more attractive than healthy walls.
+                // Damaged defenses remain attractive; flankers prefer their assigned side.
                 float damagePriority = (1f - item.HealthFraction) * radiusSquared * 0.65f;
                 float score = distanceSquared - damagePriority;
+                if (score < fallbackScore)
+                {
+                    fallbackScore = score;
+                    fallback = item;
+                }
+
+                bool onPreferredSide = preferredSide == 0 ||
+                    (preferredSide < 0 && item.transform.position.x < -2f) ||
+                    (preferredSide > 0 && item.transform.position.x > 2f);
+                if (!onPreferredSide) continue;
+
                 if (score < bestScore)
                 {
                     bestScore = score;
@@ -115,7 +134,8 @@ namespace WildFrontier.World
                 }
             }
 
-            return result;
+            // If a flank has no reachable structure, do not leave the raider idle.
+            return result != null ? result : fallback;
         }
 
         public static FortressDefenseStructure FindNearestRepairable(Vector3 position, float radius)
