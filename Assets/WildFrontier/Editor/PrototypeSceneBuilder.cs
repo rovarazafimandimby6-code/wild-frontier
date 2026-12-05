@@ -27,6 +27,7 @@ namespace WildFrontier.EditorTools
             CreateMalagasyMarketAndLivestock();
             CreateMalagasyRoadsAndTerraces();
             CreateOuterWilds();
+            CreateMysteryArtifacts();
             CreateFortressLife();
             GameObject player = CreatePlayer();
             CreateCompanions(player.transform);
@@ -212,6 +213,169 @@ namespace WildFrontier.EditorTools
 
 
 
+
+
+        private static void CreateMysteryArtifacts()
+        {
+            // Quiet, unexplained relics are scattered across the wilderness.
+            // Some are exposed; others are deliberately obscured by terrain props.
+            Material ancientStone = CreateEnemyMaterial(new Color(0.19f, 0.22f, 0.20f));
+            Material wornStone = CreateEnemyMaterial(new Color(0.36f, 0.34f, 0.27f));
+            Material oxidizedMetal = CreateEnemyMaterial(new Color(0.20f, 0.29f, 0.27f));
+            Material fadedBrass = CreateEnemyMaterial(new Color(0.48f, 0.35f, 0.16f));
+            Material coldGlass = CreateEnemyMaterial(new Color(0.16f, 0.34f, 0.36f));
+            Transform root = transformForWorld();
+            GameObject relic;
+
+            // A broken standing stone beside an old road: visible from a distance.
+            relic = new GameObject("MYSTERY - Roadside Broken Sentinel");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(-61f, 0f, 34f);
+            CreateBodyPart("Sentinel Lower Slab", PrimitiveType.Cube, relic.transform,
+                new Vector3(0f, 0.9f, 0f), new Vector3(1.1f, 1.8f, 0.48f), ancientStone);
+            GameObject sentinelTop = CreateBodyPart("Sentinel Fallen Crown", PrimitiveType.Cube,
+                relic.transform, new Vector3(0.48f, 1.7f, 0.18f),
+                new Vector3(0.9f, 0.38f, 0.42f), wornStone);
+            sentinelTop.transform.localRotation = Quaternion.Euler(0f, 0f, 31f);
+            for (int i = 0; i < 3; i++)
+            {
+                GameObject cut = CreateBodyPart("Sentinel Carved Groove", PrimitiveType.Cube,
+                    relic.transform, new Vector3(-0.12f + i * 0.12f, 1.05f + i * 0.2f, -0.247f),
+                    new Vector3(0.045f, 0.12f, 0.018f), fadedBrass);
+                cut.transform.localRotation = Quaternion.Euler(0f, 0f, -18f);
+            }
+
+            // A half-hidden ring of stones deep beneath the forest canopy.
+            relic = new GameObject("MYSTERY - Forest Whisper Circle");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(-111f, 0f, 83f);
+            for (int i = 0; i < 9; i++)
+            {
+                float angle = i * 40f * Mathf.Deg2Rad;
+                GameObject stone = CreateBodyPart("Whisper Circle Stone", PrimitiveType.Cube,
+                    relic.transform, new Vector3(Mathf.Sin(angle) * 2.2f, 0.28f,
+                        Mathf.Cos(angle) * 2.2f), new Vector3(0.48f, 0.55f, 0.38f), ancientStone);
+                stone.transform.localRotation = Quaternion.Euler(0f, i * 17f, i % 2 == 0 ? 8f : -7f);
+            }
+            CreateBodyPart("Whisper Circle Center Token", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(0f, 0.12f, 0f), new Vector3(0.42f, 0.12f, 0.42f), coldGlass);
+
+            // An old Malagasy-inspired shrine fragment near the Rova ruins.
+            relic = new GameObject("MYSTERY - Highland Ancestral Fragment");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(-43f, 0f, -20f);
+            CreateBodyPart("Ancestral Pedestal", PrimitiveType.Cube, relic.transform,
+                new Vector3(0f, 0.32f, 0f), new Vector3(1.5f, 0.64f, 1.2f), wornStone);
+            CreateBodyPart("Ancestral Upright", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(0f, 1.12f, 0f), new Vector3(0.24f, 0.82f, 0.24f), ancientStone);
+            CreateBodyPart("Ancestral Crown", PrimitiveType.Sphere, relic.transform,
+                new Vector3(0f, 2.02f, 0f), new Vector3(0.42f, 0.42f, 0.42f), fadedBrass);
+            CreateBodyPart("Ancestral Offering Bowl", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(1.05f, 0.24f, 0.42f), new Vector3(0.42f, 0.16f, 0.42f), oxidizedMetal);
+
+            // A sealed container tucked into the collapsed airport hangar.
+            relic = new GameObject("MYSTERY - Airport Sealed Case");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(119f, 0f, -94f);
+            GameObject caseBody = CreateBodyPart("Sealed Case Body", PrimitiveType.Cube,
+                relic.transform, new Vector3(0f, 0.42f, 0f),
+                new Vector3(1.25f, 0.84f, 0.82f), oxidizedMetal);
+            caseBody.transform.localRotation = Quaternion.Euler(0f, 13f, 7f);
+            CreateBodyPart("Sealed Case Lock", PrimitiveType.Cube, relic.transform,
+                new Vector3(0f, 0.48f, -0.43f), new Vector3(0.2f, 0.28f, 0.06f), fadedBrass);
+            CreateBodyPart("Case Glass Fragment", PrimitiveType.Sphere, relic.transform,
+                new Vector3(0.48f, 0.18f, 0.52f), new Vector3(0.18f, 0.08f, 0.18f), coldGlass);
+
+            // A tablet almost swallowed by the desert dune.
+            relic = new GameObject("MYSTERY - Buried Desert Tablet");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(96f, 0f, 111f);
+            GameObject tablet = CreateBodyPart("Desert Tablet", PrimitiveType.Cube, relic.transform,
+                new Vector3(0f, 0.32f, 0f), new Vector3(0.82f, 1.05f, 0.22f), ancientStone);
+            tablet.transform.localRotation = Quaternion.Euler(0f, 0f, -24f);
+            for (int i = 0; i < 4; i++)
+                CreateBodyPart("Tablet Mark", PrimitiveType.Cube, relic.transform,
+                    new Vector3(-0.12f, 0.18f + i * 0.15f, -0.116f),
+                    new Vector3(0.26f, 0.035f, 0.018f), fadedBrass);
+
+            // A strange signal instrument hidden behind the military compound.
+            relic = new GameObject("MYSTERY - Silent Signal Device");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(137f, 0f, 71f);
+            CreateBodyPart("Signal Device Base", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(0f, 0.18f, 0f), new Vector3(0.72f, 0.18f, 0.72f), oxidizedMetal);
+            CreateBodyPart("Signal Device Mast", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(0f, 1.18f, 0f), new Vector3(0.07f, 1.05f, 0.07f), fadedBrass);
+            CreateBodyPart("Signal Device Core", PrimitiveType.Sphere, relic.transform,
+                new Vector3(0f, 2.28f, 0f), new Vector3(0.42f, 0.42f, 0.42f), coldGlass);
+            for (int i = 0; i < 4; i++)
+            {
+                GameObject arm = CreateBodyPart("Signal Device Antenna", PrimitiveType.Cube,
+                    relic.transform, new Vector3(Mathf.Sin(i * 90f * Mathf.Deg2Rad) * 0.7f,
+                        1.75f, Mathf.Cos(i * 90f * Mathf.Deg2Rad) * 0.7f),
+                    new Vector3(0.9f, 0.045f, 0.07f), oxidizedMetal);
+                arm.transform.localRotation = Quaternion.Euler(0f, i * 90f, 0f);
+            }
+
+            // A small idol is concealed at the roots of a fallen giant tree.
+            relic = new GameObject("MYSTERY - Rootbound Idol");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(-91f, 0f, 116f);
+            CreateBodyPart("Rootbound Idol Body", PrimitiveType.Capsule, relic.transform,
+                new Vector3(0f, 0.58f, 0f), new Vector3(0.28f, 0.58f, 0.25f), wornStone);
+            CreateBodyPart("Rootbound Idol Face", PrimitiveType.Sphere, relic.transform,
+                new Vector3(0f, 1.28f, 0.02f), new Vector3(0.38f, 0.32f, 0.28f), ancientStone);
+            CreateBodyPart("Idol Left Eye", PrimitiveType.Sphere, relic.transform,
+                new Vector3(-0.12f, 1.31f, -0.23f), new Vector3(0.065f, 0.065f, 0.035f), coldGlass);
+            CreateBodyPart("Idol Right Eye", PrimitiveType.Sphere, relic.transform,
+                new Vector3(0.12f, 1.31f, -0.23f), new Vector3(0.065f, 0.065f, 0.035f), coldGlass);
+
+            // A drowned marker on the lake edge, partly hidden by reeds and stones.
+            relic = new GameObject("MYSTERY - Lake Submerged Marker");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(62f, 0f, -77f);
+            CreateBodyPart("Lake Marker Stem", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(0f, 0.34f, 0f), new Vector3(0.18f, 0.48f, 0.18f), ancientStone);
+            CreateBodyPart("Lake Marker Cap", PrimitiveType.Cube, relic.transform,
+                new Vector3(0f, 0.82f, 0f), new Vector3(0.9f, 0.14f, 0.42f), wornStone);
+            CreateBodyPart("Lake Marker Glass", PrimitiveType.Sphere, relic.transform,
+                new Vector3(0f, 0.94f, 0f), new Vector3(0.16f, 0.16f, 0.16f), coldGlass);
+
+            // A forgotten roadside cache, deliberately not signposted.
+            relic = new GameObject("MYSTERY - Roadside Buried Cache");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(18f, 0f, 52f);
+            GameObject cache = CreateBodyPart("Buried Cache Lid", PrimitiveType.Cube, relic.transform,
+                new Vector3(0f, 0.16f, 0f), new Vector3(0.92f, 0.24f, 0.72f), oxidizedMetal);
+            cache.transform.localRotation = Quaternion.Euler(0f, 19f, 12f);
+            CreateBodyPart("Cache Seal", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(0f, 0.31f, -0.18f), new Vector3(0.12f, 0.04f, 0.12f), fadedBrass);
+
+            // A wind chime of old metal fragments in the dry river valley.
+            relic = new GameObject("MYSTERY - Ravine Bone Chimes");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(47f, 0f, 18f);
+            CreateBodyPart("Chime Upright", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(0f, 1.5f, 0f), new Vector3(0.06f, 1.5f, 0.06f), wornStone);
+            for (int i = 0; i < 5; i++)
+            {
+                GameObject fragment = CreateBodyPart("Hanging Chime Fragment", PrimitiveType.Cube,
+                    relic.transform, new Vector3(-0.8f + i * 0.4f, 0.55f + (i % 2) * 0.2f, 0f),
+                    new Vector3(0.12f, 0.58f, 0.08f), fadedBrass);
+                fragment.transform.localRotation = Quaternion.Euler(0f, 0f, (i % 2 == 0) ? 12f : -12f);
+            }
+
+            // Broken fragments form a faint trail toward a second hidden object.
+            for (int i = 0; i < 7; i++)
+            {
+                float t = i / 6f;
+                GameObject fragment = CreateBodyPart("Unexplained Trail Fragment", PrimitiveType.Cube,
+                    root, Vector3.Lerp(new Vector3(-58f, 0.08f, 42f),
+                        new Vector3(-69f, 0.08f, 55f), t),
+                    new Vector3(0.16f, 0.12f, 0.12f), wornStone);
+                fragment.transform.localRotation = Quaternion.Euler(0f, i * 29f, i * 4f);
+            }
+        }
 
         private static void CreateMalagasyLandmarks()
         {
