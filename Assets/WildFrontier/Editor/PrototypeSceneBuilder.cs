@@ -554,6 +554,15 @@ namespace WildFrontier.EditorTools
             // Two small defensive posts on the outer approaches to the main fortress.
             CreateSmallOutpost("West Road Outpost", new Vector3(-43f, 0f, 18f), stone, timber, oldStone);
             CreateSmallOutpost("East River Outpost", new Vector3(43f, 0f, 36f), stone, timber, oldStone);
+            Material outpostRoad = CreateEnemyMaterial(new Color(0.40f, 0.27f, 0.17f));
+            CreateRoadSegment("West Patrol Track", new Vector3(-7f, 0.04f, 21f),
+                new Vector3(-43f, 0.04f, 18f), 2.6f, outpostRoad);
+            CreateRoadSegment("East River Patrol Track", new Vector3(8f, 0.04f, 22f),
+                new Vector3(43f, 0.04f, 36f), 2.6f, outpostRoad);
+            CreateGuard("West Outpost Sentry", new Vector3(-43f, 0f, 14f),
+                Color.white, 0f, true, 1f, WildFrontier.World.MilitaryBranch.GuardBattalion);
+            CreateGuard("East Outpost Sentry", new Vector3(43f, 0f, 32f),
+                Color.white, 180f, true, 1f, WildFrontier.World.MilitaryBranch.ExploitationBattalion);
 
             // Abandoned highland homestead, partly collapsed and reclaimed by vegetation.
             GameObject ruin = new GameObject("Abandoned Highland House");
