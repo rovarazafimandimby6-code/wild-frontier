@@ -30,6 +30,7 @@ namespace WildFrontier.EditorTools
             CreateMysteryArtifacts();
             CreateDefenseSupplyCaches();
             CreateFortressLife();
+            CreateFortressApproachBarricades();
             Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
             WildFrontier.World.FortressGateController gateController =
@@ -2174,6 +2175,53 @@ namespace WildFrontier.EditorTools
                 cache.AddComponent<WildFrontier.World.FortressSupplyCache>();
             string id = objectName.Replace("SUPPLY - ", string.Empty).ToLowerInvariant().Replace(" ", "_");
             supply.Configure(id, title, type, amount);
+        }
+
+        private static void CreateFortressApproachBarricades()
+        {
+            // Repairable defensive obstacles cover the most exposed approaches.
+            Material timber = CreateEnemyMaterial(new Color(0.30f, 0.19f, 0.10f));
+            Material iron = CreateEnemyMaterial(new Color(0.24f, 0.29f, 0.31f));
+            CreateApproachBarricade("North Approach Barricade", "Barricade nord",
+                new Vector3(0f, 0.85f, 18.2f), new Vector3(5.4f, 1.7f, 0.55f),
+                150f, timber, iron, 0f);
+            CreateApproachBarricade("West Approach Barricade", "Barricade ouest",
+                new Vector3(-14.4f, 0.8f, 31f), new Vector3(0.55f, 1.6f, 4.8f),
+                135f, timber, iron, 0f);
+            CreateApproachBarricade("East Approach Barricade", "Barricade est",
+                new Vector3(14.4f, 0.8f, 31f), new Vector3(0.55f, 1.6f, 4.8f),
+                135f, timber, iron, 0f);
+            CreateApproachBarricade("South Yard Barricade", "Barricade arrière",
+                new Vector3(0f, 0.75f, 55.2f), new Vector3(6.5f, 1.5f, 0.5f),
+                120f, timber, iron, 0f);
+        }
+
+        private static void CreateApproachBarricade(string objectName, string title,
+            Vector3 position, Vector3 size, float health, Material timber, Material iron, float yaw)
+        {
+            GameObject barricade = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            barricade.name = objectName;
+            barricade.transform.position = position;
+            barricade.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            barricade.transform.localScale = size;
+            barricade.GetComponent<Renderer>().material = timber;
+            WildFrontier.World.FortressDefenseStructure defense =
+                barricade.AddComponent<WildFrontier.World.FortressDefenseStructure>();
+            string id = objectName.ToLowerInvariant().Replace(" ", "_");
+            defense.Configure(id, title, health);
+
+            // Metal braces make the obstacle read as a reinforced field barricade.
+            for (int i = -1; i <= 1; i++)
+            {
+                GameObject brace = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                brace.name = objectName + " - Metal Brace";
+                brace.transform.SetParent(barricade.transform, false);
+                brace.transform.localPosition = new Vector3(i * 0.32f, 0f, -0.53f);
+                brace.transform.localScale = new Vector3(0.09f, 1.12f, 0.08f);
+                brace.GetComponent<Renderer>().material = iron;
+                Collider braceCollider = brace.GetComponent<Collider>();
+                if (braceCollider != null) Object.DestroyImmediate(braceCollider);
+            }
         }
 
         private static Light CreateFortressAlarm()
