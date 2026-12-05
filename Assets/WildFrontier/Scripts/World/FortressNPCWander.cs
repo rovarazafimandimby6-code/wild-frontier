@@ -17,6 +17,7 @@ namespace WildFrontier.World
         private Vector3 destination;
         private float pauseRemaining;
         private bool moving;
+        private bool evacuating;
 
         public void Configure(float radius, float speed, NPCActivity role = NPCActivity.Resident)
         {
@@ -49,6 +50,32 @@ namespace WildFrontier.World
 
         private void Update()
         {
+            if (FortressSiegeManager.IsUnderAttack)
+            {
+                evacuating = true;
+                destination = FortressSiegeManager.ShelterPosition;
+                Vector3 shelterPoint = new Vector3(destination.x, transform.position.y, destination.z);
+                Vector3 shelterDirection = shelterPoint - transform.position;
+                if (shelterDirection.sqrMagnitude <= 0.64f)
+                {
+                    moving = false;
+                    return;
+                }
+                shelterDirection.Normalize();
+                Quaternion shelterRotation = Quaternion.LookRotation(shelterDirection, Vector3.up);
+                transform.rotation = Quaternion.Slerp(transform.rotation, shelterRotation, turnSpeed * Time.deltaTime);
+                float evacuationSpeed = Mathf.Max(moveSpeed * 1.8f, 1.1f);
+                transform.position = Vector3.MoveTowards(transform.position, shelterPoint, evacuationSpeed * Time.deltaTime);
+                moving = true;
+                return;
+            }
+
+            if (evacuating)
+            {
+                evacuating = false;
+                ChooseNextDestination();
+            }
+
             if (!moving)
             {
                 pauseRemaining -= Time.deltaTime;
