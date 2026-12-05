@@ -50,7 +50,7 @@ namespace WildFrontier.World
         {
             if (!configured) return;
             bool siege = IsUnderSiege();
-            if (siege && !wasUnderAttack)
+            if (siege && (!wasUnderAttack || opening))
             {
                 SetOpen(false, true);
             }
