@@ -78,6 +78,38 @@ namespace WildFrontier.World
             return result;
         }
 
+        public static FortressDefenseStructure FindBestSiegeTarget(Vector3 position, float radius)
+        {
+            float radiusSquared = radius * radius;
+            float bestScore = float.MaxValue;
+            FortressDefenseStructure result = null;
+
+            for (int i = ActiveStructures.Count - 1; i >= 0; i--)
+            {
+                FortressDefenseStructure item = ActiveStructures[i];
+                if (item == null || !item.isActiveAndEnabled)
+                {
+                    ActiveStructures.RemoveAt(i);
+                    continue;
+                }
+                if (!item.IsIntact) continue;
+
+                float distanceSquared = (item.transform.position - position).sqrMagnitude;
+                if (distanceSquared > radiusSquared) continue;
+
+                // Nearby damaged defenses are more attractive than healthy walls.
+                float damagePriority = (1f - item.HealthFraction) * radiusSquared * 0.65f;
+                float score = distanceSquared - damagePriority;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    result = item;
+                }
+            }
+
+            return result;
+        }
+
         public static FortressDefenseStructure FindNearestRepairable(Vector3 position, float radius)
         {
             float best = radius * radius;
