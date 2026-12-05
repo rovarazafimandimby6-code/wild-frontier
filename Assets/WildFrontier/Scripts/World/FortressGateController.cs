@@ -7,6 +7,8 @@ namespace WildFrontier.World
     {
         [SerializeField] private Transform leftLeaf;
         [SerializeField] private Transform rightLeaf;
+        [SerializeField] private FortressDefenseStructure leftPanel;
+        [SerializeField] private FortressDefenseStructure rightPanel;
         [SerializeField, Min(0.1f)] private float swingSpeed = 105f;
         [SerializeField, Min(0f)] private float interactionRange = 3.4f;
 
@@ -25,12 +27,23 @@ namespace WildFrontier.World
             return configured ? Vector3.Distance(position, (leftLeaf.position + rightLeaf.position) * 0.5f) : float.MaxValue;
         }
         public bool IsInRange(Vector3 position) { return DistanceFrom(position) <= interactionRange; }
-        public string ActionLabel { get { return opening ? "FERMER LA PORTE" : "OUVRIR LA PORTE"; } }
+        public string ActionLabel
+        {
+            get
+            {
+                if ((leftPanel != null && leftPanel.NeedsRepair) ||
+                    (rightPanel != null && rightPanel.NeedsRepair)) return "RÉPARER LA PORTE";
+                return opening ? "FERMER LA PORTE" : "OUVRIR LA PORTE";
+            }
+        }
 
-        public void Configure(Transform left, Transform right)
+        public void Configure(Transform left, Transform right,
+            FortressDefenseStructure leftStructure, FortressDefenseStructure rightStructure)
         {
             leftLeaf = left;
             rightLeaf = right;
+            leftPanel = leftStructure;
+            rightPanel = rightStructure;
             if (leftLeaf == null || rightLeaf == null) return;
             leftClosed = leftLeaf.localRotation;
             rightClosed = rightLeaf.localRotation;
@@ -43,6 +56,14 @@ namespace WildFrontier.World
         public void Interact()
         {
             if (!configured) return;
+            bool repaired = false;
+            string repairMessage;
+            if (leftPanel != null && leftPanel.NeedsRepair)
+                repaired |= leftPanel.TryRepair(out repairMessage);
+            if (rightPanel != null && rightPanel.NeedsRepair)
+                repaired |= rightPanel.TryRepair(out repairMessage);
+            if (repaired) return;
+            if (FortressSiegeManager.IsUnderAttack) return;
             SetOpen(!opening, true);
         }
 
