@@ -1218,6 +1218,84 @@ namespace WildFrontier.EditorTools
                     transformForWorld(), new Vector3(12f + i * 13f, 1.2f + (i % 2), -103f),
                     new Vector3(4.2f, 2.3f, 3.8f), cliffRock);
             }
+
+            CreateBiomeLandmarks(forest, bark, desertRock, dryWood, stone);
+        }
+
+        private static void CreateBiomeLandmarks(Material forest, Material bark,
+            Material desertRock, Material dryWood, Material lakeStone)
+        {
+            Material rust = CreateEnemyMaterial(new Color(0.34f, 0.16f, 0.09f));
+            Material fadedCloth = CreateEnemyMaterial(new Color(0.39f, 0.35f, 0.25f));
+            Material paleStone = CreateEnemyMaterial(new Color(0.57f, 0.53f, 0.43f));
+
+            // FOREST: a forgotten field station swallowed by roots and undergrowth.
+            CreateBlock("Forest Abandoned Field Station Floor", new Vector3(-99f, 0.16f, -51f),
+                new Vector3(8f, 0.32f, 6f), lakeStone);
+            CreateBlock("Forest Field Station Rear Wall", new Vector3(-99f, 1.45f, -54f),
+                new Vector3(7.5f, 2.6f, 0.3f), bark);
+            CreateBlock("Forest Field Station Broken Side Wall", new Vector3(-103f, 1.0f, -51f),
+                new Vector3(0.3f, 1.8f, 4.5f), bark);
+            CreateBlock("Forest Field Station Fallen Roof", new Vector3(-97f, 2.35f, -50f),
+                new Vector3(5.5f, 0.22f, 3.2f), dryWood);
+            CreateBodyPart("Forest Field Station Radio Mast", PrimitiveType.Cylinder,
+                transformForWorld(), new Vector3(-94f, 3.3f, -54f),
+                new Vector3(0.12f, 3.3f, 0.12f), rust);
+            CreateBodyPart("Forest Field Station Signal Dish", PrimitiveType.Cylinder,
+                transformForWorld(), new Vector3(-94f, 5.9f, -54f),
+                new Vector3(0.8f, 0.08f, 0.8f), paleStone);
+            CreateBodyPart("Forest Station Overgrown Boulder", PrimitiveType.Sphere,
+                transformForWorld(), new Vector3(-104f, 0.7f, -47f),
+                new Vector3(2.8f, 1.2f, 2.4f), forest);
+            CreateRoadSign("Forest Station Trail Marker", new Vector3(-91f, 0f, -45f),
+                28f, "FIELD STATION");
+
+            // DESERT: a half-buried supply truck and a damaged long-range beacon.
+            GameObject truck = new GameObject("Desert Half Buried Supply Truck");
+            truck.transform.position = new Vector3(91f, 0.18f, 88f);
+            truck.transform.rotation = Quaternion.Euler(0f, 24f, -7f);
+            CreateBodyPart("Truck Rusted Chassis", PrimitiveType.Cube, truck.transform,
+                new Vector3(0f, 0.75f, 0f), new Vector3(5.8f, 0.65f, 2.5f), rust);
+            CreateBodyPart("Truck Cab", PrimitiveType.Cube, truck.transform,
+                new Vector3(-1.55f, 1.65f, 0f), new Vector3(2.25f, 1.35f, 2.35f), dryWood);
+            CreateBodyPart("Truck Windshield", PrimitiveType.Cube, truck.transform,
+                new Vector3(-1.55f, 1.8f, -1.19f), new Vector3(1.5f, 0.72f, 0.06f), paleStone);
+            for (int i = 0; i < 4; i++)
+                CreateBodyPart("Truck Wheel " + i, PrimitiveType.Cylinder, truck.transform,
+                    new Vector3(i < 2 ? -1.8f : 1.8f, 0.42f, i % 2 == 0 ? -1.28f : 1.28f),
+                    new Vector3(0.72f, 0.22f, 0.72f), rust).transform.rotation =
+                    Quaternion.Euler(0f, 0f, 90f);
+            CreateBodyPart("Desert Beacon Base", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(118f, 1.1f, 109f), new Vector3(0.8f, 1.1f, 0.8f), rust);
+            CreateBodyPart("Desert Beacon Mast", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(118f, 5.1f, 109f), new Vector3(0.16f, 4.1f, 0.16f), dryWood);
+            CreateBodyPart("Desert Beacon Crossbar", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(118f, 7.8f, 109f), new Vector3(3.2f, 0.16f, 0.18f), rust);
+            CreateBodyPart("Desert Buried Supply Crate", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(84f, 0.35f, 96f), new Vector3(1.8f, 0.7f, 1.5f), fadedCloth);
+            CreateRoadSign("Desert Beacon Trail Marker", new Vector3(108f, 0f, 96f),
+                -18f, "OLD BEACON");
+
+            // LAKE: a stranded wooden boat and a small abandoned fishing shelter.
+            GameObject boat = new GameObject("Great Lake Stranded Fishing Boat");
+            boat.transform.position = new Vector3(8f, 0.18f, -48f);
+            boat.transform.rotation = Quaternion.Euler(0f, -17f, 8f);
+            CreateBodyPart("Fishing Boat Hull", PrimitiveType.Cube, boat.transform,
+                new Vector3(0f, 0.25f, 0f), new Vector3(5.5f, 0.42f, 1.35f), dryWood);
+            CreateBodyPart("Fishing Boat Bow", PrimitiveType.Cube, boat.transform,
+                new Vector3(-2.55f, 0.38f, 0f), new Vector3(1.2f, 0.34f, 1.0f), bark);
+            CreateBodyPart("Fishing Boat Broken Seat", PrimitiveType.Cube, boat.transform,
+                new Vector3(0.5f, 0.65f, 0f), new Vector3(0.22f, 0.65f, 1.1f), lakeStone);
+            CreateBlock("Lake Fisher Shelter Floor", new Vector3(65f, 0.12f, -47f),
+                new Vector3(5.5f, 0.24f, 4.2f), lakeStone);
+            CreateBlock("Lake Fisher Shelter Wall", new Vector3(65f, 1.25f, -49f),
+                new Vector3(5.2f, 2.3f, 0.25f), bark);
+            CreateBlock("Lake Fisher Shelter Leaning Roof", new Vector3(65f, 2.5f, -47f),
+                new Vector3(6.2f, 0.2f, 3.2f), dryWood);
+            CreateBodyPart("Lake Fisher Old Net Frame", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(69f, 1.0f, -42f), new Vector3(2.8f, 1.8f, 0.12f), rust);
+            CreateRoadSign("Lake Shore Trail Marker", new Vector3(49f, 0f, -39f),
+                165f, "OLD FISHING CAMP");
         }
 
         private static void CreateOvergrowthTree(string name, Vector3 position, float scale,
