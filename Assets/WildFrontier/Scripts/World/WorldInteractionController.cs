@@ -15,6 +15,7 @@ namespace WildFrontier.World
         private FortressSupplyCache nearestSupply;
         private FortressNPCInteraction dialogueNPC;
         private MysteryArtifact dialogueArtifact;
+        private bool dialogueSupply;
         private float scanTimer;
         private Button interactionButton;
         private Text buttonText;
@@ -55,6 +56,8 @@ namespace WildFrontier.World
                     CloseDialogue();
                 return;
             }
+
+            if (dialogueSupply) return;
 
             scanTimer -= Time.deltaTime;
             if (scanTimer > 0f) return;
@@ -134,7 +137,7 @@ namespace WildFrontier.World
 
         private void HandleInteraction()
         {
-            if (dialogueNPC != null || dialogueArtifact != null)
+            if (dialogueNPC != null || dialogueArtifact != null || dialogueSupply)
             {
                 CloseDialogue();
                 return;
@@ -150,6 +153,7 @@ namespace WildFrontier.World
                         + "Stock du fort : " + FortressDefenseManager.GetStockSummary();
                     ShowRewardToast(amount, "MATÉRIAUX");
                     nearestSupply.gameObject.SetActive(false);
+                    dialogueSupply = true;
                     RefreshQuestStatus();
                     dialoguePanel.SetActive(true);
                     buttonText.text = "FERMER";
@@ -191,6 +195,7 @@ namespace WildFrontier.World
         {
             dialogueNPC = null;
             dialogueArtifact = null;
+            dialogueSupply = false;
             if (dialoguePanel != null) dialoguePanel.SetActive(false);
             FindNearestNPC();
         }
