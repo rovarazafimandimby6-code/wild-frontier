@@ -159,11 +159,18 @@ namespace WildFrontier.Enemies
             if (state == EnemyState.Dead) return;
             UpdateHitFlash();
 
-            if (target == null)
+            if (target == null || !IsTargetAlive(target))
             {
                 GameObject player = GameObject.FindGameObjectWithTag("Player");
-                if (player != null && IsTargetAlive(player.transform))
-                    target = player.transform;
+                Transform playerTarget = player != null && IsTargetAlive(player.transform) ? player.transform : null;
+                WildFrontier.World.FortressGuardPatrol guard =
+                    WildFrontier.World.FortressGuardPatrol.FindNearestAlive(transform.position, detectionRange);
+                if (guard != null && (playerTarget == null ||
+                    (guard.transform.position - transform.position).sqrMagnitude <
+                    (playerTarget.position - transform.position).sqrMagnitude))
+                    target = guard.transform;
+                else
+                    target = playerTarget;
             }
 
             if (target != null && !IsTargetAlive(target))
