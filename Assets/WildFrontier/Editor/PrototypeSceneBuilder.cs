@@ -1028,6 +1028,120 @@ namespace WildFrontier.EditorTools
             }
             CreateBodyPart("Forgotten Farm Fallen Cart", PrimitiveType.Cube, transformForWorld(),
                 new Vector3(83f, 0.35f, 58f), new Vector3(3.2f, 0.4f, 1.8f), rust);
+
+            // Three distinct remote biomes break the visual monotony of the wilderness.
+            CreateDistinctOuterBiomes();
+        }
+
+        private static void CreateDistinctOuterBiomes()
+        {
+            Material jungleDark = CreateEnemyMaterial(new Color(0.055f, 0.16f, 0.075f));
+            Material jungleMid = CreateEnemyMaterial(new Color(0.10f, 0.25f, 0.11f));
+            Material jungleBark = CreateEnemyMaterial(new Color(0.16f, 0.105f, 0.065f));
+            Material sand = CreateEnemyMaterial(new Color(0.70f, 0.57f, 0.36f));
+            Material duneLight = CreateEnemyMaterial(new Color(0.82f, 0.69f, 0.46f));
+            Material dryRock = CreateEnemyMaterial(new Color(0.43f, 0.34f, 0.23f));
+            Material dryWood = CreateEnemyMaterial(new Color(0.25f, 0.18f, 0.11f));
+            Material lakeWater = CreateEnemyMaterial(new Color(0.055f, 0.29f, 0.39f));
+            Material lakeShallow = CreateEnemyMaterial(new Color(0.12f, 0.40f, 0.43f));
+            Material shore = CreateEnemyMaterial(new Color(0.39f, 0.36f, 0.27f));
+            Material reedGreen = CreateEnemyMaterial(new Color(0.28f, 0.34f, 0.13f));
+
+            // GREAT FOREST - a deep, continuous canopy with a few winding clearings.
+            CreateBodyPart("Great Forest Moss Clearing", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(-82f, 0.015f, -58f), new Vector3(43f, 0.035f, 39f), jungleDark);
+            for (int row = 0; row < 6; row++)
+            {
+                for (int col = 0; col < 6; col++)
+                {
+                    if ((row == 2 && col == 2) || (row == 3 && col == 3) ||
+                        (row == 1 && col == 4)) continue;
+                    float x = -111f + col * 11.5f + (row % 2) * 3.2f;
+                    float z = -88f + row * 11.5f;
+                    float scale = 1.15f + ((row * 3 + col) % 4) * 0.22f;
+                    CreateOvergrowthTree("Great Forest Ancient Tree " + row + "-" + col,
+                        new Vector3(x, 0f, z), scale,
+                        (row + col) % 2 == 0 ? jungleDark : jungleMid, jungleBark);
+                }
+            }
+            // Ferns and fallen trunks make the forest floor feel crowded and reclaimed.
+            for (int i = 0; i < 12; i++)
+            {
+                float x = -108f + (i % 4) * 17f;
+                float z = -96f + (i / 4) * 19f;
+                CreateForestBrush("Great Forest Fern Cluster " + i,
+                    new Vector3(x, 0f, z), jungleMid, jungleBark);
+            }
+            CreateDeadTree("Great Forest Fallen Dead Tree", new Vector3(-55f, 0f, -91f), jungleBark);
+            CreateBodyPart("Great Forest Fallen Log", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(-72f, 0.55f, -42f), new Vector3(0.42f, 5.8f, 0.42f), jungleBark)
+                .transform.rotation = Quaternion.Euler(0f, 0f, 76f);
+
+            // DESERT - pale dunes, exposed rock, dead trees and a forgotten dry well.
+            CreateBodyPart("Outer Desert Sand Basin", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(82f, 0.018f, 83f), new Vector3(52f, 0.045f, 45f), sand);
+            for (int i = 0; i < 9; i++)
+            {
+                float x = 48f + (i % 3) * 29f + (i % 2) * 5f;
+                float z = 54f + (i / 3) * 28f;
+                GameObject dune = CreateBodyPart("Desert Wind Dune " + i,
+                    PrimitiveType.Sphere, transformForWorld(),
+                    new Vector3(x, 0.35f + (i % 3) * 0.18f, z),
+                    new Vector3(13f + (i % 2) * 4f, 0.75f + (i % 3) * 0.2f, 7f + (i % 3) * 2f),
+                    i % 2 == 0 ? duneLight : sand);
+                dune.transform.rotation = Quaternion.Euler(0f, (i * 23f) % 180f, 0f);
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                float x = 45f + (i % 4) * 23f;
+                float z = 105f + (i / 4) * 13f;
+                CreateBodyPart("Desert Exposed Rock " + i, PrimitiveType.Sphere, transformForWorld(),
+                    new Vector3(x, 0.45f, z), new Vector3(2.5f, 0.8f, 2.1f), dryRock);
+            }
+            CreateBodyPart("Desert Abandoned Dry Well", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(103f, 0.55f, 74f), new Vector3(2.2f, 0.55f, 2.2f), dryRock);
+            CreateBodyPart("Desert Well Dark Opening", PrimitiveType.Cylinder, transformForWorld(),
+                new Vector3(103f, 1.12f, 74f), new Vector3(1.45f, 0.035f, 1.45f), dryWood);
+            CreateDeadTree("Desert Dead Tree A", new Vector3(62f, 0f, 66f), dryWood);
+            CreateDeadTree("Desert Dead Tree B", new Vector3(118f, 0f, 105f), dryWood);
+            CreateBlock("Desert Abandoned Shelter Wall", new Vector3(69f, 1.1f, 111f),
+                new Vector3(7f, 2.2f, 0.35f), dryRock);
+            CreateBlock("Desert Shelter Fallen Roof", new Vector3(72f, 0.45f, 109f),
+                new Vector3(5f, 0.18f, 3.5f), dryWood);
+
+            // GREAT LAKE - broad water surface, irregular-looking banks, shallows and a tiny island.
+            CreateBodyPart("Great Outer Lake Water", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(34f, 0.12f, -68f), new Vector3(38f, 0.16f, 28f), lakeWater);
+            CreateBodyPart("Great Lake Western Shallows", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(4f, 0.14f, -68f), new Vector3(12f, 0.10f, 22f), lakeShallow);
+            CreateBodyPart("Great Lake Eastern Shallows", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(64f, 0.14f, -68f), new Vector3(12f, 0.10f, 21f), lakeShallow);
+            CreateBodyPart("Great Lake Island", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(38f, 0.28f, -66f), new Vector3(5.2f, 0.34f, 4.1f), jungleMid);
+            CreateTree("Great Lake Island Tree", new Vector3(38f, 0.35f, -66f), jungleMid);
+            // Broken landing pier on the northern bank, partly reclaimed by plants.
+            CreateBlock("Great Lake Old Pier Deck", new Vector3(34f, 0.42f, -36f),
+                new Vector3(8f, 0.28f, 3.5f), dryWood);
+            for (int i = 0; i < 4; i++)
+                CreateBodyPart("Great Lake Pier Post " + i, PrimitiveType.Cylinder, transformForWorld(),
+                    new Vector3(31f + i * 2f, 0.05f, -37f), new Vector3(0.18f, 0.65f, 0.18f), dryWood);
+            CreateBlock("Great Lake Broken Pier Plank", new Vector3(39f, 0.58f, -35f),
+                new Vector3(3.5f, 0.16f, 0.55f), dryWood);
+            for (int i = 0; i < 10; i++)
+            {
+                float angle = i * 36f * Mathf.Deg2Rad;
+                float x = 34f + Mathf.Cos(angle) * (39f + (i % 3) * 2f);
+                float z = -68f + Mathf.Sin(angle) * (29f + (i % 2) * 2f);
+                CreateBodyPart("Great Lake Shore Boulder " + i, PrimitiveType.Sphere, transformForWorld(),
+                    new Vector3(x, 0.38f, z), new Vector3(1.2f, 0.75f, 1.35f), shore);
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                float x = 2f + i * 8.5f;
+                CreateBodyPart("Great Lake Reeds " + i, PrimitiveType.Capsule, transformForWorld(),
+                    new Vector3(x, 0.75f, -39f - (i % 3) * 2f),
+                    new Vector3(0.13f, 0.85f, 0.13f), reedGreen);
+            }
         }
 
         private static void CreateOvergrowthTree(string name, Vector3 position, float scale,
