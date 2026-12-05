@@ -32,6 +32,11 @@ namespace WildFrontier.EditorTools
             CreateFortressLife();
             Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
+            WildFrontier.World.FortressGateController gateController =
+                player.AddComponent<WildFrontier.World.FortressGateController>();
+            gateController.Configure(
+                GameObject.Find("Fortress Gate Left Leaf Pivot").transform,
+                GameObject.Find("Fortress Gate Right Leaf Pivot").transform);
             WildFrontier.World.FortressSiegeManager siegeManager =
                 player.AddComponent<WildFrontier.World.FortressSiegeManager>();
             siegeManager.Configure(fortressAlarmLight, new Vector3(0f, 0f, 38f), 32f,
@@ -2269,15 +2274,7 @@ namespace WildFrontier.EditorTools
             ConfigureFortressStructure("Fortress Gate Left Panel", "Vantail gauche", 260f);
             ConfigureFortressStructure("Fortress Gate Right Panel", "Vantail droit", 260f);
             // The player owns the gate controller; it watches the siege alarm and animates both leaves.
-            GameObject gateControllerHost = GameObject.Find("Player");
-            if (gateControllerHost != null)
-            {
-                WildFrontier.World.FortressGateController gateController =
-                    gateControllerHost.GetComponent<WildFrontier.World.FortressGateController>();
-                if (gateController == null)
-                    gateController = gateControllerHost.AddComponent<WildFrontier.World.FortressGateController>();
-                gateController.Configure(leftGate, rightGate);
-            }
+
         }
 
         private static Transform CreateFortressGateLeaf(string name, Vector3 pivotPosition,
