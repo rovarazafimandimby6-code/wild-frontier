@@ -13,9 +13,11 @@ namespace WildFrontier.World
         private FortressNPCInteraction nearestNPC;
         private MysteryArtifact nearestArtifact;
         private FortressSupplyCache nearestSupply;
+        private FortressDefenseStructure nearestStructure;
         private FortressNPCInteraction dialogueNPC;
         private MysteryArtifact dialogueArtifact;
         private bool dialogueSupply;
+        private FortressDefenseStructure dialogueStructure;
         private float scanTimer;
         private Button interactionButton;
         private Text buttonText;
@@ -58,6 +60,12 @@ namespace WildFrontier.World
             }
 
             if (dialogueSupply) return;
+            if (dialogueStructure != null)
+            {
+                if (Vector3.Distance(transform.position, dialogueStructure.transform.position) > interactionRange + 2f)
+                    CloseDialogue();
+                return;
+            }
 
             scanTimer -= Time.deltaTime;
             if (scanTimer > 0f) return;
@@ -90,6 +98,7 @@ namespace WildFrontier.World
             nearestNPC = candidate;
             nearestArtifact = null;
             nearestSupply = null;
+            nearestStructure = null;
             if (nearestNPC == null)
             {
                 float artifactDistance = interactionRange;
@@ -122,9 +131,21 @@ namespace WildFrontier.World
                 }
             }
 
+            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null)
+            {
+                float structureDistance = interactionRange;
+                for (int i = FortressDefenseStructure.ActiveStructures.Count - 1; i >= 0; i--)
+                {
+                    FortressDefenseStructure structure = FortressDefenseStructure.ActiveStructures[i];
+                    if (structure == null || !structure.IsIntact) continue;
+                    float distance = Vector3.Distance(transform.position, structure.transform.position);
+                    if (distance < structureDistance) { structureDistance = distance; nearestStructure = structure; }
+                }
+            }
+
             if (interactionButton != null)
             {
-                bool hasTarget = nearestNPC != null || nearestArtifact != null || nearestSupply != null;
+                bool hasTarget = nearestNPC != null || nearestArtifact != null || nearestSupply != null || nearestStructure != null;
                 interactionButton.gameObject.SetActive(hasTarget);
                 if (nearestNPC != null)
                     buttonText.text = "PARLER : " + nearestNPC.DisplayName;
@@ -132,12 +153,14 @@ namespace WildFrontier.World
                     buttonText.text = "EXAMINER : " + nearestArtifact.DisplayName;
                 else if (nearestSupply != null)
                     buttonText.text = "RÉCUPÉRER : " + nearestSupply.DisplayName;
+                else if (nearestStructure != null)
+                    buttonText.text = "RENFORCER : " + nearestStructure.DisplayName;
             }
         }
 
         private void HandleInteraction()
         {
-            if (dialogueNPC != null || dialogueArtifact != null || dialogueSupply)
+            if (dialogueNPC != null || dialogueArtifact != null || dialogueSupply || dialogueStructure != null)
             {
                 CloseDialogue();
                 return;
@@ -158,6 +181,18 @@ namespace WildFrontier.World
                     dialoguePanel.SetActive(true);
                     buttonText.text = "FERMER";
                 }
+                return;
+            }
+
+            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestStructure != null)
+            {
+                dialogueStructure = nearestStructure;
+                bool upgraded = dialogueStructure.TryUpgrade(out string result);
+                dialogueText.text = dialogueStructure.DisplayName + "\n\n" + result
+                    + "\n\nStock : " + FortressDefenseManager.GetStockSummary();
+                if (upgraded) ShowRewardToast(FortressDefenseManager.GetUpgradeLevel(""), "FORTIFICATION");
+                dialoguePanel.SetActive(true);
+                buttonText.text = "FERMER";
                 return;
             }
 
@@ -196,6 +231,7 @@ namespace WildFrontier.World
             dialogueNPC = null;
             dialogueArtifact = null;
             dialogueSupply = false;
+            dialogueStructure = null;
             if (dialoguePanel != null) dialoguePanel.SetActive(false);
             FindNearestNPC();
         }
