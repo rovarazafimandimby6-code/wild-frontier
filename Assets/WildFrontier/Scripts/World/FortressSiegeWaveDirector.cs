@@ -26,7 +26,7 @@ namespace WildFrontier.World
         private bool started;
         private bool waitingForWaveClear;
         private int guardsLostAtWaveStart;
-        private int structuresLostAtWaveStart;\n        private int guardsLostAtWaveStart;\n        private int structuresLostAtWaveStart;
+        private int structuresLostAtWaveStart;
 
         public int CurrentWave { get { return waveNumber; } }
         public int ActiveWaveEnemyCount
@@ -139,40 +139,44 @@ namespace WildFrontier.World
         {
             // Each assault gains a specialist: ranged pressure from wave two,
             // a heavy breaker from wave three, and a rallying leader from wave four.
-            bool brute = waveNumber >= 3 && index == count - 1;
+            bool breacher = waveNumber >= 5 && index == count - 1;
+            bool brute = waveNumber >= 3 && !breacher && index == count - 1;
             bool ranged = waveNumber >= 2 && index == count - 2;
             bool leader = waveNumber >= 4 && index == 0;
-            bool scout = !brute && !ranged && !leader && index == 0;
-            string roleName = brute ? "Brute" : ranged ? "Tireur" :
+            bool scout = !brute && !breacher && !ranged && !leader && index == 0;
+            string roleName = breacher ? "Briseur" : brute ? "Brute" : ranged ? "Tireur" :
                 leader ? "Chef de raid" : scout ? "Scout" : "Raider";
 
-            float angle = (Mathf.PI * 2f * index / Mathf.Max(1, count)) +
-                Random.Range(-0.22f, 0.22f);
-            Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+            // Three explicit assault lanes: west flank, front gate and east flank.
+            int assaultLane = index % 3 - 1;
+            Vector3 direction = assaultLane < 0 ? new Vector3(-0.9f, 0f, 0.35f) :
+                assaultLane > 0 ? new Vector3(0.9f, 0f, 0.35f) : new Vector3(0f, 0f, -1f);
+            direction = (direction + new Vector3(Random.Range(-0.08f, 0.08f), 0f,
+                Random.Range(-0.08f, 0.08f))).normalized;
             Vector3 position = fortressCenter + direction * Random.Range(spawnRadius - 2f, spawnRadius + 2f);
             position.y = 0f;
 
             GameObject enemy = new GameObject("Siege Wave " + waveNumber + " - " + roleName);
             enemy.transform.position = position;
 
-            Color roleColor = brute ? new Color(0.19f, 0.12f, 0.13f) :
+            Color roleColor = (brute || breacher) ? new Color(0.19f, 0.12f, 0.13f) :
                 ranged ? new Color(0.28f, 0.34f, 0.20f) :
                 leader ? new Color(0.52f, 0.34f, 0.12f) :
                 scout ? new Color(0.24f, 0.31f, 0.22f) :
                 new Color(0.48f, 0.20f, 0.12f);
-            Material roleMaterial = GetRoleMaterial(brute, scout, ranged, leader, roleColor);
+            Material roleMaterial = GetRoleMaterial(brute || breacher, scout, ranged, leader, roleColor);
 
             CreateVisualPart(enemy.transform, PrimitiveType.Capsule, "Torso",
                 new Vector3(0f, 1.02f, 0f),
-                brute ? new Vector3(1.08f, 1.12f, 0.9f) :
+                (brute || breacher) ? new Vector3(1.08f, 1.12f, 0.9f) :
                 scout ? new Vector3(0.68f, 0.92f, 0.68f) :
                 leader ? new Vector3(0.94f, 1.08f, 0.86f) :
                 new Vector3(0.82f, 1f, 0.82f), roleMaterial);
             CreateVisualPart(enemy.transform, PrimitiveType.Sphere, "Head",
                 new Vector3(0f, 2.05f, 0f),
-                brute || leader ? new Vector3(0.62f, 0.62f, 0.62f) :
+                brute || breacher || leader ? new Vector3(0.62f, 0.62f, 0.62f) :
                 new Vector3(0.42f, 0.42f, 0.42f), roleMaterial);
-            if (brute)
+            if (brute || breacher)
             {
                 CreateVisualPart(enemy.transform, PrimitiveType.Cube, "Shoulder Armor",
                     new Vector3(0f, 1.72f, 0f), new Vector3(1.45f, 0.34f, 0.82f), roleMaterial);
@@ -198,41 +202,36 @@ namespace WildFrontier.World
             }
 
             CharacterController controller = enemy.AddComponent<CharacterController>();
-            controller.height = brute || leader ? 2.35f : 2f;
-            controller.radius = brute || leader ? 0.46f : scout ? 0.32f : 0.38f;
+            controller.height = brute || breacher || leader ? 2.35f : 2f;
+            controller.radius = brute || breacher || leader ? 0.46f : scout ? 0.32f : 0.38f;
             controller.center = Vector3.up * (controller.height * 0.5f);
             controller.slopeLimit = 45f;
             controller.stepOffset = 0.3f;
 
             HealthComponent health = enemy.AddComponent<HealthComponent>();
             float waveBonus = Mathf.Min(waveNumber, 5) * 8f;
-            float baseHealth = brute ? 145f : leader ? 175f : ranged ? 78f : scout ? 52f : 85f;
+            float baseHealth = (brute || breacher) ? 155f : leader ? 175f : ranged ? 78f : scout ? 52f : 85f;
             health.SetMaxHealth(baseHealth + waveBonus);
 
             BasicEnemyAI ai = enemy.AddComponent<BasicEnemyAI>();
-            float speed = brute ? 2.05f : scout ? 3.35f : ranged ? 2.25f : leader ? 2.55f : 2.8f;
-            float damage = brute ? 23f : scout ? 8f : ranged ? 13f : leader ? 16f : 12f;
+            float speed = (brute || breacher) ? 1.95f : scout ? 3.35f : ranged ? 2.25f : leader ? 2.55f : 2.8f;
+            float damage = breacher ? 20f : brute ? 23f : scout ? 8f : ranged ? 13f : leader ? 16f : 12f;
             damage *= 1f + Mathf.Min(Mathf.Max(0, waveNumber - 1), 5) * 0.06f;
-            float cooldown = brute ? 2.25f : scout ? 1.05f : ranged ? 1.8f : leader ? 1.5f : 1.45f;
-            float range = brute ? 2.25f : scout ? 1.45f : ranged ? 10.5f : leader ? 1.9f : 1.65f;
-            float windup = brute ? 0.72f : scout ? 0.08f : ranged ? 0.35f : leader ? 0.3f : 0.18f;
-            BasicEnemyAI.CombatStyle style = brute ? BasicEnemyAI.CombatStyle.Heavy :
+            float cooldown = breacher ? 2.5f : brute ? 2.25f : scout ? 1.05f : ranged ? 1.8f : leader ? 1.5f : 1.45f;
+            float range = (brute || breacher) ? 2.3f : scout ? 1.45f : ranged ? 10.5f : leader ? 1.9f : 1.65f;
+            float windup = breacher ? 0.8f : brute ? 0.72f : scout ? 0.08f : ranged ? 0.35f : leader ? 0.3f : 0.18f;
+            BasicEnemyAI.CombatStyle style = (brute || breacher) ? BasicEnemyAI.CombatStyle.Heavy :
                 scout ? BasicEnemyAI.CombatStyle.Agile : BasicEnemyAI.CombatStyle.Balanced;
             ai.Configure(ranged ? 40f : leader ? 40f : scout ? 42f : 38f,
                 scout ? 1.8f : 1.35f, speed, damage, cooldown, range,
                 scout ? 3.5f : 2f, 180f, style, windup);
-            BasicEnemyAI.SiegeRole role = brute ? BasicEnemyAI.SiegeRole.Brute :
-                ranged ? BasicEnemyAI.SiegeRole.Ranged :
+            BasicEnemyAI.SiegeRole role = breacher ? BasicEnemyAI.SiegeRole.Breacher :
+                brute ? BasicEnemyAI.SiegeRole.Brute : ranged ? BasicEnemyAI.SiegeRole.Ranged :
                 leader ? BasicEnemyAI.SiegeRole.Leader :
                 scout ? BasicEnemyAI.SiegeRole.Scout : BasicEnemyAI.SiegeRole.Raider;
             ai.SetSiegeRole(role);
-            // Raiders split their pressure between west and east fortifications.
-            // Specialists keep their own priorities: scouts harass defenders,
-            // shooters hold distance, and brutes attack the weakest nearby barrier.
-            if (role == BasicEnemyAI.SiegeRole.Raider)
-                ai.SetAssaultSide(index % 2 == 0 ? -1 : 1);
-            else
-                ai.SetAssaultSide(0);
+            // Raiders receive the lane they spawned from; specialists retain role priorities.
+            ai.SetAssaultSide(assaultLane);
             return ai;
         }
 
