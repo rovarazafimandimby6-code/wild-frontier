@@ -38,9 +38,14 @@ namespace WildFrontier.Companions
 
         private void OnDestroy()
         {
-            if (RallyOwner == transform) RallyOwner = null;
+            // Only the controller that owns the rally point may reset the global order.
+            if (RallyOwner != transform) return;
+            RallyOwner = null;
             if (CurrentCommand != SquadCommand.Follow)
+            {
                 CurrentCommand = SquadCommand.Follow;
+                CommandChanged?.Invoke(CurrentCommand);
+            }
         }
     }
 }
