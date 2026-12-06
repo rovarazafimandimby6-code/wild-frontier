@@ -2598,6 +2598,8 @@ namespace WildFrontier.EditorTools
                 WildFrontier.World.FortressGuardPatrol guardPatrol =
                     guard.AddComponent<WildFrontier.World.FortressGuardPatrol>();
                 guardPatrol.Configure(patrolRadius, 0.65f, true);
+                if (name.Contains("Gate Guard"))
+                    guardPatrol.ConfigureWatchPost("Porte principale", 20f, 88f);
                 guardPatrol.SetSpear(spearShaft.transform);
             }
             else
