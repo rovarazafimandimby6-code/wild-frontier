@@ -25,10 +25,10 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 14. **Rôle de briseur qui cible les structures les plus fragiles. CODE AJOUTÉ** : spécialiste lourd introduit à partir de la vague 5, priorité aux fortifications et dégâts majorés contre les structures.
 15. **Tireurs mobiles. CODE AJOUTÉ** : maintien d'une distance de tir, vérification de ligne de vue et déplacement latéral limité si un obstacle bloque le tir ; déplacement direct sans NavMesh.
 16. **Chefs de raid avec aura limitée et temps de récupération. CODE AJOUTÉ** : aura de ralliement de 3,5 s, rayon réduit et délai de relance de 5 s.
-17. Éclaireurs qui tentent de détourner les gardes.
-18. Ennemis qui abandonnent une cible inaccessible après un délai.
-19. Détection de congestion pour réduire les ennemis empilés au même endroit.
-20. Retraite des ennemis blessés lorsque leur rôle le permet.
+17. **Éclaireurs qui tentent de détourner les gardes. CODE AJOUTÉ** : les scouts privilégient les gardes proches pour attirer leur attention hors des défenses.
+18. **Abandon d'une cible inaccessible. CODE AJOUTÉ** : détection de blocage par faible déplacement sur plusieurs contrôles ; la cible est ignorée temporairement avant repli.
+19. **Réduction de la congestion. CODE AJOUTÉ** : séparation latérale légère entre ennemis proches, recalculée à intervalle limité pour contenir le coût CPU.
+20. **Retraite des ennemis blessés. CODE AJOUTÉ** : scouts et raiders sous 20 % de santé décrochent et rentrent à leur position d'origine au lieu de reprendre immédiatement l'assaut.
 21. Réactions distinctes aux alarmes, aux tirs et aux destructions.
 22. Renforts ennemis arrivant depuis plusieurs zones d'approche.
 23. Composition des vagues avec plafonds stricts selon les performances.
@@ -76,5 +76,6 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 - Les balises d'état, réservistes de siège, replis des gardes blessés, états visuels des barricades, deux refuges et récompenses pondérées selon les pertes sont codés ; ils restent à compiler et tester dans Unity/Android.
 - La sélection de cible des tours utilise une vérification de visibilité afin d'éviter de tirer à travers les murs.
 - Les lots 13 à 16 sont codés : trois couloirs d'assaut, briseur spécialisé, repositionnement latéral des tireurs et aura de chef temporisée.
+- Les lots 17 à 20 sont codés : éclaireurs attirant les gardes, abandon temporaire des cibles bloquées, espacement anti-empilement et repli des ennemis blessés.
 - Une déclaration dupliquée et mal formée dans le directeur de vagues a été corrigée pendant cette passe ; les fichiers concernés ont été relus sur `dev`.
 - **Aucun de ces ajouts n'est déclaré validé en jeu** tant qu'Unity n'a pas compilé la scène et qu'un test Android n'a pas été effectué.
