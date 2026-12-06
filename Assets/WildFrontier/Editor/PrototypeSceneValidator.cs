@@ -119,6 +119,8 @@ namespace WildFrontier.EditorTools
                     errors++;
                 }
 
+                RequireComponent<WildFrontier.Rendering.MobileVisualQualityController>(camera.gameObject, ref errors);
+
                 WildFrontier.CameraSystem.ThirdPersonCameraRig cameraRig =
                     camera.GetComponent<WildFrontier.CameraSystem.ThirdPersonCameraRig>();
                 if (cameraRig == null)
