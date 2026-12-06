@@ -499,7 +499,8 @@ namespace WildFrontier.EditorTools
             rock.transform.localScale = scale;
             rock.transform.rotation = Quaternion.Euler(seed % 13, seed * 17 % 360, seed % 9);
             Mesh rockMesh = GetOrCreateGeneratedMesh("WeatheredRock_" + seed,
-                BuildWeatheredRockMesh(seed));\n            rock.AddComponent<MeshFilter>().sharedMesh = rockMesh;
+                BuildWeatheredRockMesh(seed));
+            rock.AddComponent<MeshFilter>().sharedMesh = rockMesh;
             rock.AddComponent<MeshRenderer>().sharedMaterial = material;
             rock.AddComponent<MeshCollider>().sharedMesh = rockMesh;
             rock.isStatic = true;
