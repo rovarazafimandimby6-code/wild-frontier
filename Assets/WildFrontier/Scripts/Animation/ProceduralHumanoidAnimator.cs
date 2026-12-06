@@ -61,9 +61,8 @@ namespace WildFrontier.Animation
             if (leftArm == null || rightArm == null || leftLeg == null || rightLeg == null)
                 return;
 
-            Vector3 velocity = controller != null
-                ? controller.velocity
-                : (transform.position - lastPosition) / Mathf.Max(Time.deltaTime, 0.0001f);
+            Vector3 velocity = (transform.position - lastPosition) /
+                Mathf.Max(Time.deltaTime, 0.0001f);
             lastPosition = transform.position;
             velocity.y = 0f;
 
