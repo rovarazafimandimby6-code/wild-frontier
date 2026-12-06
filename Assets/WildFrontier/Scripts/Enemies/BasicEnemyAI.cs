@@ -658,14 +658,15 @@ namespace WildFrontier.Enemies
             if (target == null || FlatDistance(transform.position, target.position) > attackRange + 0.35f)
                 return;
 
+            float adjustedDamage = attackDamage * WildFrontier.Options.GameOptionsController.EnemyDamageMultiplier;
             if (targetIsStructure)
             {
                 WildFrontier.World.FortressDefenseStructure structure =
                     target.GetComponent<WildFrontier.World.FortressDefenseStructure>();
                 if (structure != null)
                 {
-                    float siegeDamage = siegeRole == SiegeRole.Breacher ? attackDamage * 1.75f :
-                        siegeRole == SiegeRole.Brute ? attackDamage * 1.35f : attackDamage;
+                    float siegeDamage = siegeRole == SiegeRole.Breacher ? adjustedDamage * 1.75f :
+                        siegeRole == SiegeRole.Brute ? adjustedDamage * 1.35f : adjustedDamage;
                     structure.ApplyDamage(siegeDamage);
                 }
                 return;
@@ -686,7 +687,7 @@ namespace WildFrontier.Enemies
                         if (rangedTargetHealth == null)
                             rangedTargetHealth = target.GetComponentInParent<HealthComponent>();
                         if (rangedTargetHealth != null)
-                            rangedTargetHealth.ApplyDamage(attackDamage);
+                            rangedTargetHealth.ApplyDamage(adjustedDamage);
                     }
                 }
                 return;
@@ -695,7 +696,7 @@ namespace WildFrontier.Enemies
             HealthComponent playerHealth = target.GetComponent<HealthComponent>();
             if (playerHealth == null) playerHealth = target.GetComponentInParent<HealthComponent>();
             if (playerHealth != null)
-                playerHealth.ApplyDamage(attackDamage);
+                playerHealth.ApplyDamage(adjustedDamage);
         }
 
         private bool HasClearShot()
