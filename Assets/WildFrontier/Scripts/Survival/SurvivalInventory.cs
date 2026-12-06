@@ -33,7 +33,21 @@ namespace WildFrontier.Survival
 
         public bool TryAdd(Item item, int amount, out string message)
         {
+            if (!IsValidItem(item))
+            {
+                message = "Objet inconnu : récupération impossible.";
+                return false;
+            }
+
             amount = Mathf.Clamp(amount, 1, 99);
+            int availableCapacity = 999 - Count(item);
+            amount = Mathf.Min(amount, availableCapacity);
+            if (amount <= 0)
+            {
+                message = "Vous transportez déjà le maximum de cet objet.";
+                return false;
+            }
+
             float required = WeightOf(item) * amount;
             RecalculateWeight();
             if (CurrentWeight + required > maximumWeight)
@@ -41,6 +55,7 @@ namespace WildFrontier.Survival
                 message = "Sac trop lourd. Libérez de la place avant de récupérer ces objets.";
                 return false;
             }
+
             PlayerPrefs.SetInt(Prefix + item, Count(item) + amount);
             PlayerPrefs.Save();
             RecalculateWeight();
@@ -50,6 +65,12 @@ namespace WildFrontier.Survival
 
         public bool TryConsume(Item item, int amount, out string message)
         {
+            if (!IsValidItem(item))
+            {
+                message = "Objet inconnu : utilisation impossible.";
+                return false;
+            }
+
             amount = Mathf.Clamp(amount, 1, 99);
             int available = Count(item);
             if (available < amount)
@@ -66,6 +87,11 @@ namespace WildFrontier.Survival
 
         public bool TryCraftBandage(out string message)
         {
+            if (Count(Item.Bandage) >= 999)
+            {
+                message = "Vous transportez déjà le maximum de bandages.";
+                return false;
+            }
             if (!CanCraftBandage)
             {
                 message = "Recette : 1 tissu + 2 herbes médicinales.";
@@ -117,6 +143,11 @@ namespace WildFrontier.Survival
                 Item item = (Item)i;
                 CurrentWeight += Count(item) * WeightOf(item);
             }
+        }
+
+        private static bool IsValidItem(Item item)
+        {
+            return item >= Item.Ration && item <= Item.Bandage;
         }
 
         private static string ItemLabel(Item item)
