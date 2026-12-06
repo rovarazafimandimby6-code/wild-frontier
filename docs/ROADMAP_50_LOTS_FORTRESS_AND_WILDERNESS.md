@@ -102,3 +102,12 @@ Les améliorations suivantes ont été ajoutées après la première implémenta
 Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, `1ad60ac`, `5d0d01f`, `20ec97b`, `de83112`, `ccefd21`.
 
 **Statut honnête :** modifications enregistrées sur `dev), aucune compilation Unity ni exécution sur appareil n'a été lancée pendant cette passe. Les lots ne sont donc pas déclarés validés en runtime.
+
+
+## Passe suivante — sauvegarde, escouade et défense automatisée
+
+- Sauvegarde : l'orientation du joueur est désormais prise en compte, même si sa position change peu ; une sauvegarde aérienne n'écrase plus la dernière position sûre.
+- Gardien : une réanimation refusée est retentée après un délai, plutôt qu'à chaque frame.
+- Tours de garde : les balises d'état sont actualisées périodiquement et les tirs appliquent les réactions d'impact des ennemis.
+- Vérification : modifications enregistrées sur `dev`, sans compilation Unity ni test matériel dans cette passe.
+- Commits : `e801197`, `afcbef1`, `df5dd06`.
