@@ -76,6 +76,9 @@ namespace WildFrontier.World
         private bool retreatingToShelter;
         private bool recoveringAtShelter;
         private float recoveryElapsed;
+        private Transform playerTransform;
+        private float nextDistanceCheckTime;
+        private bool outsideSimulationRange;
 
         public void SetSpear(Transform spear)
         {
@@ -105,6 +108,8 @@ namespace WildFrontier.World
         private void Start()
         {
             homePosition = transform.position;
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null) playerTransform = player.transform;
             watchBaseYaw = transform.eulerAngles.y;
             postScanOffset = Random.Range(-postScanArc * 0.18f, postScanArc * 0.18f);
             waypoints = new[]
@@ -120,6 +125,18 @@ namespace WildFrontier.World
 
         private void Update()
         {
+            if (Time.time >= nextDistanceCheckTime)
+            {
+                nextDistanceCheckTime = Time.time + 1.5f;
+                if (playerTransform == null)
+                {
+                    GameObject player = GameObject.FindGameObjectWithTag("Player");
+                    if (player != null) playerTransform = player.transform;
+                }
+                outsideSimulationRange = playerTransform != null &&
+                    (playerTransform.position - transform.position).sqrMagnitude > 90f * 90f;
+            }
+            if (outsideSimulationRange && !FortressSiegeManager.IsUnderAttack) return;
             ScanForThreats();
             if (alertRemaining > 0f)
             {
