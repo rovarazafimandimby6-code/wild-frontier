@@ -29,10 +29,10 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 18. **Abandon d'une cible inaccessible. CODE AJOUTÉ** : détection de blocage par faible déplacement sur plusieurs contrôles ; la cible est ignorée temporairement avant repli.
 19. **Réduction de la congestion. CODE AJOUTÉ** : séparation latérale légère entre ennemis proches, recalculée à intervalle limité pour contenir le coût CPU.
 20. **Retraite des ennemis blessés. CODE AJOUTÉ** : scouts et raiders sous 20 % de santé décrochent et rentrent à leur position d'origine au lieu de reprendre immédiatement l'assaut.
-21. Réactions distinctes aux alarmes, aux tirs et aux destructions.
-22. Renforts ennemis arrivant depuis plusieurs zones d'approche.
-23. Composition des vagues avec plafonds stricts selon les performances.
-24. Difficulté progressive sans hausse brutale des dégâts.
+21. **Réaction à l'alarme de forteresse. CODE AJOUTÉ** : le signal de périmètre alerte les ennemis actifs dans un rayon élargi et force une nouvelle sélection de cible.
+22. **Renforts depuis plusieurs zones. CODE AJOUTÉ** : les vagues utilisent trois couloirs d'arrivée distincts (ouest, porte frontale, est) avec dispersion limitée.
+23. **Composition plafonnée. CODE AJOUTÉ** : maximum de 6 ennemis générés par vague et plafond global configurable de 1 à 16 actifs.
+24. **Difficulté progressive. CODE AJOUTÉ** : bonus de santé plafonné à +40 et dégâts plafonnés à +30 % ; les rôles spécialisés apparaissent progressivement.
 
 ## Joueur, escouade et PNJ
 
@@ -77,5 +77,7 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 - La sélection de cible des tours utilise une vérification de visibilité afin d'éviter de tirer à travers les murs.
 - Les lots 13 à 16 sont codés : trois couloirs d'assaut, briseur spécialisé, repositionnement latéral des tireurs et aura de chef temporisée.
 - Les lots 17 à 20 sont codés : éclaireurs attirant les gardes, abandon temporaire des cibles bloquées, espacement anti-empilement et repli des ennemis blessés.
+- Les lots 21 à 24 sont codés : réaction à l'alarme, trois zones d'arrivée, plafonds de population et progression de difficulté bornée.
+- Une seconde anomalie de déclaration littérale `\\n` dans `FortressNPCWander.cs` a été corrigée ; les sources de siège et d'évacuation concernées ont été relues.
 - Une déclaration dupliquée et mal formée dans le directeur de vagues a été corrigée pendant cette passe ; les fichiers concernés ont été relus sur `dev`.
 - **Aucun de ces ajouts n'est déclaré validé en jeu** tant qu'Unity n'a pas compilé la scène et qu'un test Android n'a pas été effectué.
