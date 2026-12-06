@@ -118,3 +118,13 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Le bootstrap Android existant génère la scène jouable avant compilation et l'inscrit dans les Build Settings ; la scène générée n'a donc pas besoin d'être commise manuellement dans Git.
 - Le validateur vérifie désormais aussi la présence des trois compagnons, la caméra principale et son lien vers le joueur, l'EventSystem avec son module tactile, le joystick, la zone de regard, les boutons d'attaque et de sprint, ainsi que les HUD de santé, inventaire et options.
 - Les contrôles statiques des délimiteurs C# du générateur et du validateur passent. Cela ne remplace pas une compilation Unity, l'exécution de la scène ni un essai sur Android ; ces validations restent à faire avant de déclarer la version finalisée.
+
+
+## Perfection des contrôles, caméra et combat — 6 décembre 2026
+
+- Le joystick revient à zéro et retrouve sa position initiale si le doigt est interrompu, si l'interface est désactivée ou si l'application perd le focus / passe en pause.
+- La zone de regard efface ses deltas en cas d'interruption ; l'adaptateur mobile neutralise déplacement, sprint et entrée caméra lorsqu'il est désactivé ou interrompu.
+- La caméra initialise son angle horizontal à partir de l'orientation du joueur restaurée par la sauvegarde locale. En cas d'obstacle, elle se rapproche immédiatement pour éviter de traverser les murs ; le retour à sa distance normale reste amorti.
+- Les attaques de mêlée du joueur vérifient désormais la ligne de vue avant d'infliger des dégâts, comme le font déjà les compagnons.
+- Le composant de santé rejette les valeurs non finies pour les dégâts, les soins et la santé maximale, afin d'éviter les états NaN / Infinity.
+- Les six scripts C# modifiés ont passé un contrôle statique d'équilibrage des délimiteurs. Aucune compilation Unity ni validation sur appareil n'a encore été effectuée.
