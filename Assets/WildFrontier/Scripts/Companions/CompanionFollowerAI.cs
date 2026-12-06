@@ -230,7 +230,8 @@ namespace WildFrontier.Companions
             if (targetHealth != null && targetHealth.IsAlive)
             {
                 targetHealth.ApplyDamage(attackDamage);
-                enemyTarget.PlayHitFeedback();
+                enemyTarget.ReactToHit(transform.position, attackDamage);
+                BasicEnemyAI.ReportNoise(transform.position, 12f, transform, 4.5f);
             }
         }
 
