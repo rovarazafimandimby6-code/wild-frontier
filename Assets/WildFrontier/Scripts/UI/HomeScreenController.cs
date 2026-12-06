@@ -7,15 +7,21 @@ namespace WildFrontier.UI
     /// <summary>Runtime home screen, settings panel and pause overlay for the mobile build.</summary>
     public sealed class HomeScreenController : MonoBehaviour
     {
-        private Canvas canvas;
-        private CanvasGroup gameplayHud;
-        private GameOptionsController options;
-        private GameObject overlay;
-        private GameObject mainPanel;
-        private GameObject settingsPanel;
-        private GameObject briefingPanel;
-        private Text playButtonLabel;
-        private Text settingsSummary;
+        [SerializeField] private Canvas canvas;
+        [SerializeField] private CanvasGroup gameplayHud;
+        [SerializeField] private GameOptionsController options;
+        [SerializeField] private GameObject overlay;
+        [SerializeField] private GameObject mainPanel;
+        [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private GameObject briefingPanel;
+        [SerializeField] private Text playButtonLabel;
+        [SerializeField] private Text settingsSummary;
+        [SerializeField] private Button playButton;
+        [SerializeField] private Button settingsButton;
+        [SerializeField] private Button difficultyButton;
+        [SerializeField] private Button sensitivityButton;
+        [SerializeField] private Button backButton;
+        [SerializeField] private Button pauseButton;
         private bool hasStarted;
 
         public void Initialize(Canvas targetCanvas, CanvasGroup hudGroup, GameOptionsController gameOptions)
@@ -24,7 +30,23 @@ namespace WildFrontier.UI
             gameplayHud = hudGroup;
             options = gameOptions;
             BuildInterface();
+        }
+
+        private void Awake()
+        {
+            // The scene UI is generated and serialized by the editor builder.
+            // Pause only when the actual game scene starts, never while editing.
             Time.timeScale = 0f;
+        }
+
+        private void Start()
+        {
+            if (playButton != null) playButton.onClick.AddListener(StartOrResume);
+            if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
+            if (difficultyButton != null) difficultyButton.onClick.AddListener(CycleDifficulty);
+            if (sensitivityButton != null) sensitivityButton.onClick.AddListener(CycleSensitivity);
+            if (backButton != null) backButton.onClick.AddListener(CloseSettings);
+            if (pauseButton != null) pauseButton.onClick.AddListener(OpenMenu);
         }
 
         private void OnDestroy()
@@ -66,11 +88,11 @@ namespace WildFrontier.UI
                 22, TextAnchor.MiddleLeft, new Vector2(0.09f, 0.48f),
                 new Vector2(0.82f, 0.19f), Color.white);
 
-            Button play = CreateButton(mainPanel.transform, "COMMENCER",
+            playButton = CreateButton(mainPanel.transform, "COMMENCER",
                 new Vector2(0.5f, 0.29f), new Vector2(560f, 82f),
                 new Color(0.40f, 0.48f, 0.27f, 1f), StartOrResume);
-            playButtonLabel = play.GetComponentInChildren<Text>();
-            CreateButton(mainPanel.transform, "OPTIONS",
+            playButtonLabel = playButton.GetComponentInChildren<Text>();
+            settingsButton = CreateButton(mainPanel.transform, "OPTIONS",
                 new Vector2(0.5f, 0.16f), new Vector2(560f, 68f),
                 new Color(0.17f, 0.23f, 0.20f, 1f), OpenSettings);
             CreateText(mainPanel.transform, "MODE SOLO  •  HORS LIGNE",
@@ -97,20 +119,20 @@ namespace WildFrontier.UI
                 new Color(0.91f, 0.84f, 0.62f, 1f));
             settingsSummary = CreateText(settingsPanel.transform, "", 25, TextAnchor.MiddleCenter,
                 new Vector2(0.1f, 0.65f), new Vector2(0.8f, 0.12f), Color.white);
-            CreateButton(settingsPanel.transform, "CHANGER LA DIFFICULTÉ",
+            difficultyButton = CreateButton(settingsPanel.transform, "CHANGER LA DIFFICULTÉ",
                 new Vector2(0.5f, 0.48f), new Vector2(650f, 76f),
                 new Color(0.17f, 0.27f, 0.22f, 1f), CycleDifficulty);
-            CreateButton(settingsPanel.transform, "SENSIBILITÉ CAMÉRA",
+            sensitivityButton = CreateButton(settingsPanel.transform, "SENSIBILITÉ CAMÉRA",
                 new Vector2(0.5f, 0.34f), new Vector2(650f, 76f),
                 new Color(0.17f, 0.27f, 0.22f, 1f), CycleSensitivity);
-            CreateButton(settingsPanel.transform, "RETOUR",
+            backButton = CreateButton(settingsPanel.transform, "RETOUR",
                 new Vector2(0.5f, 0.15f), new Vector2(650f, 70f),
                 new Color(0.34f, 0.39f, 0.25f, 1f), CloseSettings);
 
-            Button pause = CreateButton(gameplayHud.transform, "MENU",
+            pauseButton = CreateButton(gameplayHud.transform, "MENU",
                 new Vector2(0.93f, 0.92f), new Vector2(150f, 58f),
                 new Color(0.08f, 0.12f, 0.10f, 0.82f), OpenMenu);
-            pause.gameObject.name = "Pause Menu Button";
+            pauseButton.gameObject.name = "Pause Menu Button";
             overlay.SetActive(true);
             RefreshSettings();
         }
@@ -224,7 +246,6 @@ namespace WildFrontier.UI
             image.color = color;
             Button button = go.GetComponent<Button>();
             button.targetGraphic = image;
-            button.onClick.AddListener(action);
             CreateText(go.transform, label, 25, TextAnchor.MiddleCenter,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Color.white);
             RectTransform labelRect = go.transform.GetChild(0).GetComponent<RectTransform>();
