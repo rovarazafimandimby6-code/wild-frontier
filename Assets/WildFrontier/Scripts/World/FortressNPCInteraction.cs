@@ -57,12 +57,17 @@ namespace WildFrontier.World
             switch (dialogueType)
             {
                 case NPCDialogueType.Guard:
-                    return GetMilitaryDialogue() + "\nHalte, voyageur. Le fort est sous notre protection. "
-                        + "Signalez toute menace a la garnison.";
+                    string briefing = FortressBattleLedger.LastWaveCleared > 0
+                        ? "\\nDernier rapport : vague " + FortressBattleLedger.LastWaveCleared
+                            + " repoussée. " + FortressBattleLedger.GetSummary()
+                        : "\\nAucune vague repoussée pour le moment.";
+                    return GetMilitaryDialogue() + "\\nHalte, voyageur. Le fort est sous notre protection. "
+                        + "Signalez toute menace à la garnison." + briefing;
                 case NPCDialogueType.Merchant:
-                    return "Bienvenue au comptoir.\n"
-                        + "Je m’occupe du ravitaillement du fort. Je peux vous renseigner "
-                        + "sur les provisions et les routes a suivre.";
+                    return "Bienvenue au comptoir.\\n"
+                        + "Je m’occupe du ravitaillement du fort.\\nStock actuel : "
+                        + FortressDefenseManager.GetStockSummary()
+                        + "\\nLes matériaux récupérés servent à réparer et renforcer les défenses.";
                 default:
                     return "Salama ! Le fort et les villages voisins vivent grace aux voyageurs.\n"
                         + "Prenez le temps de decouvrir les chemins, les maisons et les environs.";
