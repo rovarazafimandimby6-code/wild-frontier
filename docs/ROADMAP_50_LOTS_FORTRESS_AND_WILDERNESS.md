@@ -175,3 +175,11 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Si la santé reste critique, une pulsation rouge discrète persiste jusqu'à ce que le joueur récupère ; elle disparaît au-dessus du seuil critique.
 - Le voile de dégâts ne capte pas les touchers et ne bloque donc pas les commandes tactiles.
 - Le validateur de scène exige désormais ce composant sur le Canvas.
+
+
+## Commandement lisible de l'escouade — 6 décembre 2026
+
+- Ajout d'un indicateur compact dans le HUD : SUIVRE, POSITION TENUE, DÉFENSE DU SECTEUR ou ASSAUT.
+- L'indicateur suit directement l'événement de changement d'ordre ; aucun polling permanent ni recherche d'objet à chaque frame.
+- Le validateur de scène exige le composant d'état d'escouade sur la racine du HUD.
+- Contrôle statique et intégration au générateur uniquement ; compilation Unity et test tactile Android encore requis.
