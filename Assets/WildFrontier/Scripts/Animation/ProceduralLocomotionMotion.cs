@@ -47,16 +47,8 @@ namespace WildFrontier.Animation
         {
             if (visualRoot == null) return;
 
-            Vector3 horizontalVelocity;
-            if (controller != null)
-            {
-                horizontalVelocity = controller.velocity;
-            }
-            else
-            {
-                float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
-                horizontalVelocity = (transform.position - lastPosition) / deltaTime;
-            }
+            float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
+            Vector3 horizontalVelocity = (transform.position - lastPosition) / deltaTime;
             lastPosition = transform.position;
             horizontalVelocity.y = 0f;
 
