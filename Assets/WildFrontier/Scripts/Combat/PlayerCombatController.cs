@@ -54,16 +54,34 @@ namespace WildFrontier.Combat
                 }
             }
 
-            if (selectedEnemy == null) return true;
+            if (selectedEnemy == null || !HasLineOfSightToEnemy(selectedEnemy))
+                return true;
 
             HealthComponent enemyHealth = selectedEnemy.GetComponent<HealthComponent>();
-            if (enemyHealth != null)
+            if (enemyHealth != null && enemyHealth.IsAlive)
             {
                 enemyHealth.ApplyDamage(damage);
                 selectedEnemy.ReactToHit(transform.position, damage);
             }
 
             return true;
+        }
+
+        private bool HasLineOfSightToEnemy(BasicEnemyAI enemy)
+        {
+            if (enemy == null) return false;
+
+            Vector3 origin = transform.position + Vector3.up * attackHeight;
+            Vector3 destination = enemy.transform.position + Vector3.up;
+            Vector3 ray = destination - origin;
+            float distance = ray.magnitude;
+            if (distance <= 0.01f) return true;
+
+            if (!Physics.Raycast(origin, ray / distance, out RaycastHit hit,
+                distance, ~0, QueryTriggerInteraction.Ignore))
+                return true;
+
+            return hit.collider.GetComponentInParent<BasicEnemyAI>() == enemy;
         }
     }
 }
