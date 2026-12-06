@@ -211,3 +211,13 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Le générateur de matériaux signale explicitement l'absence de shader compatible au lieu de tenter de créer un matériau invalide.
 - Les objets restent des meshes/primitives procéduraux Unity ; cette passe améliore les silhouettes et la lisibilité, mais ne constitue pas encore une végétation photoréaliste.
 - Contrôle statique du code uniquement ; pas de compilation Unity, génération de scène ni test de performances sur le ZTE.
+
+## Passe 3D globale : reliefs, rochers et armures — 6 décembre 2026
+
+- Les montagnes de l'horizon ne sont plus des blocs rectangulaires : chaque crête possède un profil irrégulier à plusieurs sommets et un volume extrudé.
+- Les rochers de la forêt utilisent des meshes procéduraux irréguliers à plusieurs anneaux, avec collision physique conservée.
+- Les meshes de relief et de rochers sont enregistrés comme assets Unity réutilisables dans `Assets/WildFrontier/Scenes/Generated` afin de rester référencés après la sauvegarde/reconstruction de la scène.
+- Les protections de torse du joueur et des Brutes adoptent une forme arrondie plutôt qu'une plaque cubique plate.
+- La génération des reliefs reste déterministe : mêmes graines, mêmes formes à chaque reconstruction.
+- Cette amélioration réduit les silhouettes cubiques, mais les personnages et décors restent des modèles procéduraux stylisés, pas encore des assets scannés ou des textures PBR photographiques.
+- Vérification du code et des références uniquement ; pas de compilation Unity, génération de scène ou test sur appareil.
