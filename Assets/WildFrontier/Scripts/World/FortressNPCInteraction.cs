@@ -46,7 +46,9 @@ namespace WildFrontier.World
                 case MilitaryBranch.PoliceService:
                     return rankPrefix + " • Police du territoire — Nous faisons respecter les règles, contrôlons les accès et intervenons lors des troubles.";
                 case MilitaryBranch.FieldEngineers:
-                    return rankPrefix + " • Corps du Génie — Nous réparons les ponts, fortifions les postes et entretenons les défenses.";
+                    return rankPrefix + " • Corps du Génie — Nous réparons les ponts, fortifions les postes et entretenons les défenses."
+                        + "\nStock disponible : " + FortressDefenseManager.GetStockSummary()
+                        + "\nApprochez-vous d'une structure endommagée pour la réparer avec les matériaux requis.";
                 default:
                     return rankPrefix + " du Fortress — Signalez toute menace à la garnison.";
             }
@@ -57,20 +59,22 @@ namespace WildFrontier.World
             switch (dialogueType)
             {
                 case NPCDialogueType.Guard:
+                {
                     string briefing = FortressBattleLedger.LastWaveCleared > 0
-                        ? "\\nDernier rapport : vague " + FortressBattleLedger.LastWaveCleared
+                        ? "\nDernier rapport : vague " + FortressBattleLedger.LastWaveCleared
                             + " repoussée. " + FortressBattleLedger.GetSummary()
-                        : "\\nAucune vague repoussée pour le moment.";
-                    return GetMilitaryDialogue() + "\\nHalte, voyageur. Le fort est sous notre protection. "
+                        : "\nAucune vague repoussée pour le moment.";
+                    return GetMilitaryDialogue() + "\nHalte, voyageur. Le fort est sous notre protection. "
                         + "Signalez toute menace à la garnison." + briefing;
+                }
                 case NPCDialogueType.Merchant:
-                    return "Bienvenue au comptoir.\\n"
-                        + "Je m’occupe du ravitaillement du fort.\\nStock actuel : "
+                    return "Bienvenue au comptoir.\n"
+                        + "Je m’occupe du ravitaillement du fort.\nStock actuel : "
                         + FortressDefenseManager.GetStockSummary()
-                        + "\\nLes matériaux récupérés servent à réparer et renforcer les défenses.";
+                        + "\nLes matériaux récupérés servent à réparer et renforcer les défenses.";
                 default:
-                    return "Salama ! Le fort et les villages voisins vivent grace aux voyageurs.\n"
-                        + "Prenez le temps de decouvrir les chemins, les maisons et les environs.";
+                    return "Salama ! Le fort et les villages voisins vivent grâce aux voyageurs.\n"
+                        + "Prenez le temps de découvrir les chemins, les maisons et les environs.";
             }
         }
     }
