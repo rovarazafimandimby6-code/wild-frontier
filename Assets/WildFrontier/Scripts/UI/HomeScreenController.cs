@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using WildFrontier.Options;
+using WildFrontier.Enemies;
 
 namespace WildFrontier.UI
 {
@@ -11,6 +12,10 @@ namespace WildFrontier.UI
         [SerializeField] private CanvasGroup gameplayHud;
         [SerializeField] private GameOptionsController options;
         [SerializeField] private GameObject overlay;
+        [SerializeField] private CanvasGroup overlayGroup;
+        [SerializeField] private Text threatStatusText;
+        private float nextStatusRefreshTime;
+        private float fadeTarget = 1f;
         [SerializeField] private GameObject mainPanel;
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private GameObject briefingPanel;
@@ -50,6 +55,40 @@ namespace WildFrontier.UI
             RefreshSettings();
         }
 
+        private void Update()
+        {
+            if (overlayGroup != null)
+            {
+                overlayGroup.alpha = Mathf.MoveTowards(overlayGroup.alpha, fadeTarget,
+                    Time.unscaledDeltaTime * 3.2f);
+                if (fadeTarget <= 0f && overlayGroup.alpha <= 0.001f && overlay.activeSelf)
+                    overlay.SetActive(false);
+            }
+
+            if (Time.unscaledTime >= nextStatusRefreshTime)
+            {
+                nextStatusRefreshTime = Time.unscaledTime + 1f;
+                if (threatStatusText != null)
+                    threatStatusText.text = "MENACES ACTIVES : " + BasicEnemyAI.GetActiveAliveCount();
+            }
+
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (settingsPanel != null && settingsPanel.activeSelf)
+                    CloseSettings();
+                else if (hasStarted && overlay != null && overlay.activeSelf)
+                    StartOrResume();
+                else if (hasStarted)
+                    OpenMenu();
+            }
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && hasStarted && overlay != null && !overlay.activeSelf)
+                OpenMenu();
+        }
+
         private void OnDestroy()
         {
             Time.timeScale = 1f;
@@ -66,6 +105,8 @@ namespace WildFrontier.UI
             overlay = new GameObject("WILD FRONTIER Home Overlay",
                 typeof(RectTransform), typeof(CanvasGroup));
             overlay.transform.SetParent(canvas.transform, false);
+            overlayGroup = overlay.GetComponent<CanvasGroup>();
+            overlayGroup.alpha = 1f;
             RectTransform overlayRect = overlay.GetComponent<RectTransform>();
             Stretch(overlayRect);
             Image shade = overlay.AddComponent<Image>();
@@ -110,6 +151,9 @@ namespace WildFrontier.UI
                 "• Refuge fortifié à défendre\n\n• Forêt, lac et désert à explorer\n\n• Dépôts militaires abandonnés\n\n• Artefacts et caches dissimulés\n\n• Escouade de trois compagnons",
                 22, TextAnchor.UpperLeft, new Vector2(0.1f, 0.40f),
                 new Vector2(0.8f, 0.38f), Color.white);
+            threatStatusText = CreateText(briefingPanel.transform, "MENACES ACTIVES : --",
+                19, TextAnchor.MiddleLeft, new Vector2(0.1f, 0.12f),
+                new Vector2(0.8f, 0.08f), new Color(0.95f, 0.62f, 0.36f, 1f));
 
             settingsPanel = CreatePanel("Settings Panel", overlay.transform,
                 new Vector2(0.5f, 0.5f), new Vector2(900f, 650f),
@@ -141,7 +185,7 @@ namespace WildFrontier.UI
         private void StartOrResume()
         {
             hasStarted = true;
-            overlay.SetActive(false);
+            fadeTarget = 0f;
             gameplayHud.alpha = 1f;
             gameplayHud.interactable = true;
             gameplayHud.blocksRaycasts = true;
@@ -155,6 +199,8 @@ namespace WildFrontier.UI
             gameplayHud.interactable = false;
             gameplayHud.blocksRaycasts = false;
             overlay.SetActive(true);
+            overlayGroup.alpha = 0f;
+            fadeTarget = 1f;
             mainPanel.SetActive(true);
             briefingPanel.SetActive(true);
             settingsPanel.SetActive(false);
@@ -247,6 +293,12 @@ namespace WildFrontier.UI
             image.color = color;
             Button button = go.GetComponent<Button>();
             button.targetGraphic = image;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.12f, 1.12f, 1.12f, 1f);
+            colors.pressedColor = new Color(0.72f, 0.78f, 0.68f, 1f);
+            colors.fadeDuration = 0.12f;
+            button.colors = colors;
             CreateText(go.transform, label, 25, TextAnchor.MiddleCenter,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Color.white);
             RectTransform labelRect = go.transform.GetChild(0).GetComponent<RectTransform>();
