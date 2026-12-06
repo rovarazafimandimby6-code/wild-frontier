@@ -2884,6 +2884,9 @@ namespace WildFrontier.EditorTools
             CreateSquadCommandButton("Order Attack", "ATTAQUER", canvasObject.transform,
                 new Vector2(0.62f, 0.92f), squadCommands, squadCommands.OrderAttack,
                 new Color(0.52f, 0.16f, 0.12f, 0.88f));
+            CreateSquadCommandButton("Order Hold", "TENIR", canvasObject.transform,
+                new Vector2(0.72f, 0.92f), squadCommands, squadCommands.OrderHold,
+                new Color(0.34f, 0.36f, 0.16f, 0.88f));
 
             GameObject attack = CreateImage("Attack Button", canvasObject.transform,
                 new Vector2(0.72f, 0.18f), new Vector2(0.72f, 0.18f), Vector2.zero,
