@@ -47,27 +47,27 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 
 ## Exploration et monde
 
-33. Points d'intérêt extérieurs avec risques et récompenses distincts.
-34. Petites bases militaires abandonnées avec accès et couverture cohérents.
-35. Aéroport abandonné avec zones de fouille et dangers.
-36. Ruines, maisons et véhicules avec objets récupérables.
-37. Forêt dense avec visibilité réduite et sons d'ambiance.
-38. Désert avec repères, abris et points d'eau.
-39. Rivière, cascade et berges avec collisions et passages.
-40. Routes dégradées qui relient les lieux stratégiques.
-41. Artefacts avec indices environnementaux et découverte persistante.
-42. Décors malagasy supplémentaires sans caricature : architecture, marchés, végétation et reliefs.
+33. **Points d'intérêt avec risques et récompenses distincts. CODE AJOUTÉ** : patrouilles spécifiques près des réserves de forêt, du dépôt militaire, de l'aéroport et du point d'eau du désert.
+34. **Bases militaires abandonnées. CODE AJOUTÉ** : postes extérieurs, murs brisés, couvertures, routes de patrouille et réserves.
+35. **Aéroport abandonné. CODE AJOUTÉ** : hangar en ruine, objets de fouille, caisse scellée et patrouille hostile.
+36. **Ruines, maisons et véhicules récupérables. CODE AJOUTÉ** : habitations dégradées, véhicule abandonné et caches de matériaux.
+37. **Forêt dense. CODE AJOUTÉ** : ceintures forestières, bosquets, végétation envahissante et artefact dissimulé ; audio d'ambiance dédié encore à enrichir.
+38. **Désert. CODE AJOUTÉ** : terrain aride, repères, tablette enfouie et réserve d'eau.
+39. **Rivière et cascade. CODE AJOUTÉ** : chenal, berges, bassin, rochers et pont ; la traversée doit encore être vérifiée en jeu.
+40. **Routes stratégiques. CODE AJOUTÉ** : réseau de pistes goudronnées, latérite, pierre et chemins endommagés entre les points d'intérêt.
+41. **Artefacts persistants. CODE AJOUTÉ** : plusieurs reliques exposées ou cachées, découverte et récompense enregistrées localement.
+42. **Décors malagasy. CODE AJOUTÉ** : Rova stylisé, lac Anosy, maisons des Hautes Terres, ravinala, rizières, marché et élevage.
 
 ## Survie, progression et qualité
 
-43. Inventaire de survie avec poids ou capacité limitée.
-44. Fabrication simple de consommables et matériaux de réparation.
-45. Sauvegarde locale robuste avec versionnement et valeurs par défaut.
-46. Réglages de difficulté et accessibilité des commandes tactiles.
-47. Optimisation des matériaux, lumières, colliders et objets temporaires.
-48. Distance d'activation des PNJ, animaux et ennemis pour Android bas de gamme.
-49. Vérification des scènes, références manquantes et composants requis dans l'éditeur.
-50. Profil de test Android : mémoire, FPS, chauffe, temps de chargement et stabilité.
+43. **Inventaire de survie à poids limité. CODE AJOUTÉ** : capacité de 24 kg, rations, eau, tissu, herbes et bandages, sauvegardés hors ligne.
+44. **Fabrication et soins. CODE AJOUTÉ** : 1 tissu + 2 herbes donnent un bandage ; bouton tactile de fabrication et soin de 35 points.
+45. **Sauvegarde locale versionnée. CODE AJOUTÉ** : position sûre, migration des anciennes clés et refus d'enregistrer pendant un respawn.
+46. **Difficulté et commandes tactiles. CODE AJOUTÉ** : trois niveaux de dégâts ennemis et sensibilité caméra réglable depuis le HUD.
+47. **Profil de performance. CODE AJOUTÉ** : 30 FPS cible, ombres et lumières limitées, anticrénelage désactivé et profil Android prudent.
+48. **Simulation à distance. CODE AJOUTÉ** : mise en veille des ennemis, gardes et civils éloignés ; reprise périodique et maintien du siège actif.
+49. **Validation éditeur. CODE AJOUTÉ** : menu de contrôle de la scène, composants du joueur, caméra, EventSystem, scripts manquants et Build Settings.
+50. **Préparation Android. CODE AJOUTÉ** : profil bas de gamme, génération automatique de la scène avant build cloud et protocole de validation appareil documenté ; mesures réelles encore à effectuer.
 
 ## État de la livraison
 
@@ -79,6 +79,9 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 - Les lots 17 à 20 sont codés : éclaireurs attirant les gardes, abandon temporaire des cibles bloquées, espacement anti-empilement et repli des ennemis blessés.
 - Les lots 21 à 24 sont codés : réaction à l'alarme, trois zones d'arrivée, plafonds de population et progression de difficulté bornée.
 - Les lots 25 à 32 sont codés : commandes d'escouade, rappel des compagnons, réanimation par le gardien, évacuation civile, postes fixes, rapports d'officier et dialogues du marchand/ingénieur.
+- Les lots 33 à 42 sont présents dans le générateur de monde ; quatre patrouilles supplémentaires protègent maintenant les caches éloignées.
+- Les lots 43 à 50 ont reçu leurs premières implémentations : inventaire/crafting, options, sauvegarde versionnée, budget de simulation, validation éditeur et bootstrap de scène Android.
+- La complétion du code ne vaut pas validation de build : aucun APK n'a été produit dans cette session, et la compilation Unity ainsi que le test matériel restent obligatoires.
 - Une seconde anomalie de déclaration littérale `\\n` dans `FortressNPCWander.cs` a été corrigée ; les sources de siège et d'évacuation concernées ont été relues.
 - Une déclaration dupliquée et mal formée dans le directeur de vagues a été corrigée pendant cette passe ; les fichiers concernés ont été relus sur `dev`.
 - **Aucun de ces ajouts n'est déclaré validé en jeu** tant qu'Unity n'a pas compilé la scène et qu'un test Android n'a pas été effectué.
