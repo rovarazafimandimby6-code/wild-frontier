@@ -15,10 +15,15 @@ namespace WildFrontier.EditorTools
         [MenuItem("Wild Frontier/Validate First Playable Scene")]
         public static void Validate()
         {
+            ValidateScene();
+        }
+
+        public static bool ValidateScene()
+        {
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
             {
                 Debug.LogError("Wild Frontier validation failed: scene asset is missing at " + ScenePath);
-                return;
+                return false;
             }
 
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
@@ -88,6 +93,7 @@ namespace WildFrontier.EditorTools
             Debug.Log("Wild Frontier validation complete | errors: " + errors +
                 " | warnings: " + warnings + " | enemies: " + enemies +
                 " | guards: " + guards + " | artifacts: " + artifacts + " | pickups: " + caches);
+            return errors == 0;
         }
 
         private static void RequireComponent<T>(GameObject target, ref int errors) where T : Component
