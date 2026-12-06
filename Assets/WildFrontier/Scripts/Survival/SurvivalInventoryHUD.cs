@@ -7,11 +7,11 @@ namespace WildFrontier.Survival
     /// <summary>Compact touch HUD for carried supplies, crafting and healing.</summary>
     public sealed class SurvivalInventoryHUD : MonoBehaviour
     {
-        private SurvivalInventory inventory;
-        private HealthComponent health;
-        private Text statusText;
-        private Button craftButton;
-        private Button healButton;
+        [SerializeField] private SurvivalInventory inventory;
+        [SerializeField] private HealthComponent health;
+        [SerializeField] private Text statusText;
+        [SerializeField] private Button craftButton;
+        [SerializeField] private Button healButton;
         private float refreshTimer;
 
         public void Initialize(SurvivalInventory source, HealthComponent playerHealth)
@@ -22,9 +22,13 @@ namespace WildFrontier.Survival
                 new Vector2(0.99f, 0.82f), new Vector2(360f, 72f), 18);
             craftButton = CreateButton("Craft Bandage", "FABRIQUER", new Vector2(0.88f, 0.75f));
             healButton = CreateButton("Use Bandage", "SOIGNER", new Vector2(0.88f, 0.68f));
-            craftButton.onClick.AddListener(CraftBandage);
-            healButton.onClick.AddListener(UseBandage);
             Refresh();
+        }
+
+        private void Start()
+        {
+            if (craftButton != null) craftButton.onClick.AddListener(CraftBandage);
+            if (healButton != null) healButton.onClick.AddListener(UseBandage);
         }
 
         private void Update()
