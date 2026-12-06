@@ -156,6 +156,7 @@ namespace WildFrontier.EditorTools
                 RequireComponent<GraphicRaycaster>(canvas.gameObject, ref errors);
                 RequireComponent<WildFrontier.UI.PlayerHealthBar>(canvas.gameObject, ref errors);
                 RequireComponent<WildFrontier.UI.PlayerStaminaBar>(canvas.gameObject, ref errors);
+                RequireComponent<WildFrontier.UI.PlayerDamageFeedback>(canvas.gameObject, ref errors);
                 RequireComponent<WildFrontier.UI.HomeScreenController>(canvas.gameObject, ref errors);
                 Transform gameplayHudTransform = canvas.transform.Find("Gameplay HUD");
                 GameObject gameplayHud = gameplayHudTransform != null ? gameplayHudTransform.gameObject : null;
