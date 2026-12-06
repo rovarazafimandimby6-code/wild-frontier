@@ -64,10 +64,10 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 44. **Fabrication et soins. CODE AJOUTÉ** : 1 tissu + 2 herbes donnent un bandage ; bouton tactile de fabrication et soin de 35 points.
 45. **Sauvegarde locale versionnée. CODE AJOUTÉ** : position sûre, migration des anciennes clés et refus d'enregistrer pendant un respawn.
 46. **Difficulté et commandes tactiles. CODE AJOUTÉ** : trois niveaux de dégâts ennemis et sensibilité caméra réglable depuis le HUD.
-47. **Profil de performance. CODE AJOUTÉ** : 30 FPS cible, ombres et lumières limitées, anticrénelage désactivé et profil Android prudent.
+47. **Profil de performance. CODE AJOUTÉ** : 30 FPS cible, ombres et lumières limitées, anticrénelage désactivé et matériaux de scène partagés par couleur.
 48. **Simulation à distance. CODE AJOUTÉ** : mise en veille des ennemis, gardes et civils éloignés ; reprise périodique et maintien du siège actif.
-49. **Validation éditeur. CODE AJOUTÉ** : menu de contrôle de la scène, composants du joueur, caméra, EventSystem, scripts manquants et Build Settings.
-50. **Préparation Android. CODE AJOUTÉ** : profil bas de gamme, génération automatique de la scène avant build cloud et protocole de validation appareil documenté ; mesures réelles encore à effectuer.
+49. **Validation éditeur. CODE AJOUTÉ** : menu de contrôle de la scène, composants du joueur, caméra, EventSystem, scripts manquants et Build Settings ; le build Android échoue si la validation structurale échoue.
+50. **Préparation Android. CODE AJOUTÉ** : profil bas de gamme, scène auto-générée avant build cloud, identifiant Android, paysage et ARM64 ; protocole appareil documenté, mesures réelles encore à effectuer.
 
 ## État de la livraison
 
@@ -80,7 +80,7 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 - Les lots 21 à 24 sont codés : réaction à l'alarme, trois zones d'arrivée, plafonds de population et progression de difficulté bornée.
 - Les lots 25 à 32 sont codés : commandes d'escouade, rappel des compagnons, réanimation par le gardien, évacuation civile, postes fixes, rapports d'officier et dialogues du marchand/ingénieur.
 - Les lots 33 à 42 sont présents dans le générateur de monde ; quatre patrouilles supplémentaires protègent maintenant les caches éloignées.
-- Les lots 43 à 50 ont reçu leurs premières implémentations : inventaire/crafting, options, sauvegarde versionnée, budget de simulation, validation éditeur et bootstrap de scène Android.
+- Les lots 43 à 50 ont reçu leurs implémentations : inventaire/crafting, options, sauvegarde versionnée, budget de simulation, cache de matériaux, validation bloquante et bootstrap Android (ARM64/paysage).
 - La complétion du code ne vaut pas validation de build : aucun APK n'a été produit dans cette session, et la compilation Unity ainsi que le test matériel restent obligatoires.
 - Une seconde anomalie de déclaration littérale `\\n` dans `FortressNPCWander.cs` a été corrigée ; les sources de siège et d'évacuation concernées ont été relues.
 - Une déclaration dupliquée et mal formée dans le directeur de vagues a été corrigée pendant cette passe ; les fichiers concernés ont été relus sur `dev`.
