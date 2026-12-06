@@ -30,6 +30,7 @@ namespace WildFrontier.Player
         private float lastSprintTime = -100f;
         private float verticalVelocity;
         private float nextSprintNoiseTime;
+        private float injurySpeedMultiplier = 1f;
 
         public Vector2 MoveInput => moveInput;
         public bool IsMoving => moveInput.sqrMagnitude > 0.01f;
@@ -37,6 +38,11 @@ namespace WildFrontier.Player
         public float CurrentStamina => currentStamina;
         public float MaximumStamina => maximumStamina;
         public bool IsExhausted => exhausted;
+
+        public void SetInjurySpeedMultiplier(float multiplier)
+        {
+            injurySpeedMultiplier = Mathf.Clamp(multiplier, 0.65f, 1f);
+        }
 
         private void Awake()
         {
@@ -69,7 +75,7 @@ namespace WildFrontier.Player
             }
 
             Vector3 direction = GetCameraRelativeDirection();
-            float speed = sprinting ? sprintSpeed : walkSpeed;
+            float speed = (sprinting ? sprintSpeed : walkSpeed) * injurySpeedMultiplier;
 
             if (controller.isGrounded && verticalVelocity < 0f)
                 verticalVelocity = -2f;
