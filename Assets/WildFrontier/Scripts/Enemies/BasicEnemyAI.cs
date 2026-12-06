@@ -64,6 +64,14 @@ namespace WildFrontier.Enemies
         private float nextRangedRepositionTime;
         private Vector3 rangedRepositionPoint;
         private bool hasRangedRepositionPoint;
+        private float nextCrowdCheckTime;
+        private Vector3 cachedCrowdSeparation;
+        private Vector3 lastStuckCheckPosition;
+        private float nextStuckCheckTime;
+        private float stuckTimer;
+        private Transform ignoredTarget;
+        private float ignoreTargetUntil;
+        private bool hasRetreatedAtLowHealth;
 
         private void Awake()
         {
@@ -329,6 +337,15 @@ namespace WildFrontier.Enemies
         {
             if (state == EnemyState.Dead) return;
             UpdateHitFlash();
+            if (!hasRetreatedAtLowHealth && (siegeRole == SiegeRole.Scout || siegeRole == SiegeRole.Raider) &&
+                health != null && health.MaxHealth > 0f && health.CurrentHealth / health.MaxHealth <= 0.2f)
+            {
+                hasRetreatedAtLowHealth = true;
+                target = null;
+                targetIsStructure = false;
+                attackWindupActive = false;
+                state = EnemyState.Return;
+            }
             UpdateLeaderBoost();
             if (siegeRole == SiegeRole.Leader) UpdateLeaderAura();
 
@@ -346,10 +363,17 @@ namespace WildFrontier.Enemies
                     combatTarget = guard.transform;
 
                 int targetSide = siegeRole == SiegeRole.Raider ? preferredSiegeSide : 0;
+                // Scouts deliberately pull nearby guards away from the fortifications.
+                if (siegeRole == SiegeRole.Scout && guard != null)
+                    combatTarget = guard.transform;
+                if (combatTarget == ignoredTarget && Time.time < ignoreTargetUntil)
+                    combatTarget = null;
                 WildFrontier.World.FortressDefenseStructure structure = hasBreachedFortification
                     ? null
                     : WildFrontier.World.FortressDefenseStructure.FindBestSiegeTarget(
                         transform.position, (siegeRole == SiegeRole.Brute || siegeRole == SiegeRole.Breacher) ? 20f : 13f, targetSide);
+                if (structure != null && structure.transform == ignoredTarget && Time.time < ignoreTargetUntil)
+                    structure = null;
 
                 bool chooseStructure = structure != null &&
                     (combatTarget == null ||
@@ -471,6 +495,34 @@ namespace WildFrontier.Enemies
                     }
                     break;
             }
+            UpdateStuckTargetCheck();
+        }
+
+        private void UpdateStuckTargetCheck()
+        {
+            if (Time.time < nextStuckCheckTime) return;
+            nextStuckCheckTime = Time.time + 1f;
+            if (state != EnemyState.Chase || target == null ||
+                FlatDistance(transform.position, target.position) <= attackRange + 0.6f)
+            {
+                stuckTimer = 0f;
+                lastStuckCheckPosition = transform.position;
+                return;
+            }
+            float moved = FlatDistance(transform.position, lastStuckCheckPosition);
+            lastStuckCheckPosition = transform.position;
+            if (moved < 0.18f) stuckTimer += 1f;
+            else stuckTimer = Mathf.Max(0f, stuckTimer - 1f);
+            if (stuckTimer >= 4f)
+            {
+                ignoredTarget = target;
+                ignoreTargetUntil = Time.time + 8f;
+                target = null;
+                targetIsStructure = false;
+                attackWindupActive = false;
+                stuckTimer = 0f;
+                state = EnemyState.Return;
+            }
         }
 
         private static bool IsTargetAlive(Transform candidate)
@@ -509,6 +561,7 @@ namespace WildFrontier.Enemies
         private void MoveTowards(Vector3 destination, float speed)
         {
             Vector3 direction = Vector3.ProjectOnPlane(destination - transform.position, Vector3.up);
+            direction += GetCrowdSeparation();
             if (direction.sqrMagnitude > 0.04f)
             {
                 direction.Normalize();
@@ -523,6 +576,26 @@ namespace WildFrontier.Enemies
             Vector3 velocity = direction.sqrMagnitude > 0.04f ? direction * speed : Vector3.zero;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
+        }
+
+        private Vector3 GetCrowdSeparation()
+        {
+            if (Time.time < nextCrowdCheckTime) return cachedCrowdSeparation;
+            nextCrowdCheckTime = Time.time + 0.35f;
+            Vector3 separation = Vector3.zero;
+            const float spacingRadius = 1.45f;
+            for (int i = ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                BasicEnemyAI ally = ActiveEnemies[i];
+                if (ally == null || ally == this || !ally.isActiveAndEnabled ||
+                    ally.health == null || !ally.health.IsAlive) continue;
+                Vector3 away = Vector3.ProjectOnPlane(transform.position - ally.transform.position, Vector3.up);
+                float distance = away.magnitude;
+                if (distance > 0.01f && distance < spacingRadius)
+                    separation += away / distance * ((spacingRadius - distance) / spacingRadius);
+            }
+            cachedCrowdSeparation = Vector3.ClampMagnitude(separation, 0.9f);
+            return cachedCrowdSeparation;
         }
 
         private void TryStartAttack()
