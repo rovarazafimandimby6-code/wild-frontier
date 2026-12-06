@@ -77,6 +77,7 @@ namespace WildFrontier.Enemies
         private bool outsideSimulationRange;
         private bool investigatingNoise;
         private float investigateNoiseUntil;
+        private float nextDodgeTime;
 
         private void Awake()
         {
@@ -171,8 +172,6 @@ namespace WildFrontier.Enemies
                 enemy.lostTargetTimer = 0f;
                 enemy.attackWindupActive = false;
                 enemy.state = EnemyState.Chase;
-                if (source != null && enemy.target == source)
-                    enemy.target = null;
             }
         }
 
@@ -717,6 +716,13 @@ namespace WildFrontier.Enemies
 
             FaceTarget();
             attackWindupRemaining -= Time.deltaTime;
+            if (visualMaterial != null && combatStyle == CombatStyle.Heavy)
+            {
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 15f);
+                Color warning = Color.Lerp(new Color(1f, 0.22f, 0.06f, 1f),
+                    new Color(1f, 0.78f, 0.12f, 1f), pulse);
+                visualMaterial.color = warning;
+            }
             if (attackWindupRemaining <= 0f)
                 ResolveAttack();
         }
@@ -844,6 +850,33 @@ namespace WildFrontier.Enemies
             if (visualMaterial == null || state == EnemyState.Dead) return;
             visualMaterial.color = new Color(1f, 0.9f, 0.78f, 1f);
             hitFlashRemaining = 0.14f;
+        }
+
+        public void ReactToHit(Vector3 attackerPosition, float impactStrength)
+        {
+            if (state == EnemyState.Dead || controller == null || !controller.enabled) return;
+
+            attackWindupActive = false;
+            nextAttackTime = Mathf.Max(nextAttackTime, Time.time + 0.35f);
+            if (visualMaterial != null) visualMaterial.color = originalVisualColor;
+            hitFlashRemaining = 0f;
+            PlayHitFeedback();
+
+            Vector3 away = Vector3.ProjectOnPlane(transform.position - attackerPosition, Vector3.up);
+            if (away.sqrMagnitude < 0.01f) away = -transform.forward;
+            away.Normalize();
+
+            if (combatStyle == CombatStyle.Agile && Time.time >= nextDodgeTime && Random.value < 0.35f)
+            {
+                nextDodgeTime = Time.time + Random.Range(2.2f, 3.6f);
+                Vector3 lateral = Vector3.Cross(Vector3.up, away) * (Random.value < 0.5f ? -1f : 1f);
+                controller.Move(lateral * 0.95f);
+            }
+            else
+            {
+                float push = Mathf.Clamp(impactStrength / 40f, 0.2f, 0.7f);
+                controller.Move(away * push);
+            }
         }
 
         private void UpdateLeaderAura()
