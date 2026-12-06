@@ -26,6 +26,9 @@ namespace WildFrontier.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             CreateWorld();
+            CreatePostApocalypticAtmosphere();
+            CreateWildernessCover();
+            CreateDistantMountainSilhouettes();
             CreateMalagasyLandmarks();
             CreateMalagasyMarketAndLivestock();
             CreateMalagasyRoadsAndTerraces();
@@ -162,6 +165,118 @@ namespace WildFrontier.EditorTools
             spawnMarker.transform.position = new Vector3(0f, 0.05f, 0f);
             spawnMarker.transform.localScale = new Vector3(1.2f, 0.05f, 1.2f);
             Object.DestroyImmediate(spawnMarker.GetComponent<Collider>());
+        }
+
+        private static void CreatePostApocalypticAtmosphere()
+        {
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.42f, 0.46f, 0.39f);
+            RenderSettings.fogDensity = 0.0018f;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.39f, 0.42f, 0.36f);
+
+            GameObject windObject = new GameObject("Wilderness Wind - Ambient");
+            WindZone wind = windObject.AddComponent<WindZone>();
+            wind.mode = WindZoneMode.Directional;
+            wind.windMain = 0.22f;
+            wind.windTurbulence = 0.18f;
+            wind.windPulseMagnitude = 0.12f;
+            wind.windPulseFrequency = 0.08f;
+            windObject.transform.rotation = Quaternion.Euler(0f, 28f, 0f);
+
+            Light[] lights = Object.FindObjectsOfType<Light>();
+            for (int i = 0; i < lights.Length; i++)
+            {
+                if (lights[i].type == LightType.Directional)
+                {
+                    lights[i].shadows = LightShadows.Soft;
+                    lights[i].shadowStrength = 0.72f;
+                    lights[i].shadowResolution = LightShadowResolution.Medium;
+                }
+            }
+        }
+
+        private static void CreateWildernessCover()
+        {
+            Material bark = CreateEnemyMaterial(new Color(0.20f, 0.15f, 0.10f));
+            Material foliageDark = CreateEnemyMaterial(new Color(0.12f, 0.22f, 0.13f));
+            Material foliageDry = CreateEnemyMaterial(new Color(0.29f, 0.31f, 0.17f));
+            Material rock = CreateEnemyMaterial(new Color(0.28f, 0.29f, 0.26f));
+            System.Random random = new System.Random(271206);
+
+            // Deterministic scatter keeps every generated scene reproducible.
+            for (int i = 0; i < 46; i++)
+            {
+                float angle = (float)random.NextDouble() * Mathf.PI * 2f;
+                float radius = 66f + (float)random.NextDouble() * 72f;
+                Vector3 position = new Vector3(Mathf.Cos(angle) * radius, 0f,
+                    Mathf.Sin(angle) * radius);
+                float height = 3.0f + (float)random.NextDouble() * 2.2f;
+                float canopyWidth = 1.5f + (float)random.NextDouble() * 1.1f;
+
+                GameObject trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                trunk.name = "Wilderness Tree Trunk";
+                trunk.transform.position = position + Vector3.up * (height * 0.34f);
+                trunk.transform.localScale = new Vector3(0.28f, height * 0.34f, 0.28f);
+                trunk.GetComponent<Renderer>().sharedMaterial = bark;
+                trunk.isStatic = true;
+
+                GameObject canopy = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                canopy.name = "Wilderness Tree Canopy";
+                canopy.transform.position = position + Vector3.up * (height * 0.78f);
+                canopy.transform.localScale = new Vector3(canopyWidth, height * 0.48f, canopyWidth);
+                canopy.GetComponent<Renderer>().sharedMaterial = i % 4 == 0 ? foliageDry : foliageDark;
+                canopy.isStatic = true;
+
+                if (i % 3 == 0)
+                {
+                    GameObject boulder = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    boulder.name = "Weathered Wilderness Boulder";
+                    boulder.transform.position = position + new Vector3(1.8f, 0.45f, 1.2f);
+                    boulder.transform.localScale = new Vector3(1.6f, 0.9f, 1.25f);
+                    boulder.transform.rotation = Quaternion.Euler(8f,
+                        (float)random.NextDouble() * 360f, 13f);
+                    boulder.GetComponent<Renderer>().sharedMaterial = rock;
+                    boulder.isStatic = true;
+                }
+            }
+
+            for (int i = 0; i < 24; i++)
+            {
+                float angle = (float)random.NextDouble() * Mathf.PI * 2f;
+                float radius = 58f + (float)random.NextDouble() * 82f;
+                GameObject scrub = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                scrub.name = "Dry Scrub Cover";
+                scrub.transform.position = new Vector3(Mathf.Cos(angle) * radius, 0.38f,
+                    Mathf.Sin(angle) * radius);
+                scrub.transform.localScale = new Vector3(1.2f, 0.7f, 1.0f);
+                scrub.GetComponent<Renderer>().sharedMaterial = foliageDry;
+                scrub.isStatic = true;
+            }
+        }
+
+        private static void CreateDistantMountainSilhouettes()
+        {
+            Material mountainNear = CreateEnemyMaterial(new Color(0.20f, 0.25f, 0.22f));
+            Material mountainFar = CreateEnemyMaterial(new Color(0.27f, 0.30f, 0.27f));
+
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = (float)i / 16f * Mathf.PI * 2f;
+                float radius = 183f + (i % 3) * 5f;
+                float height = 20f + (i % 5) * 4.5f;
+                float width = 22f + (i % 4) * 7f;
+
+                GameObject ridge = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                ridge.name = "Distant Ruined Mountain Ridge";
+                ridge.transform.position = new Vector3(Mathf.Cos(angle) * radius,
+                    height * 0.42f, Mathf.Sin(angle) * radius);
+                ridge.transform.localScale = new Vector3(width, height, 17f + (i % 3) * 5f);
+                ridge.transform.rotation = Quaternion.Euler(0f, -angle * Mathf.Rad2Deg, 0f);
+                ridge.GetComponent<Renderer>().sharedMaterial = i % 4 == 0 ? mountainFar : mountainNear;
+                ridge.isStatic = true;
+            }
         }
 
         private static Mesh BuildWildernessTerrainMesh()
