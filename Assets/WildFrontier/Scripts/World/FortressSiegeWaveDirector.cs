@@ -24,7 +24,7 @@ namespace WildFrontier.World
         private int waveNumber;
         private float nextWaveTime;
         private bool started;
-        private bool waitingForWaveClear;
+        private bool waitingForWaveClear;\n        private int guardsLostAtWaveStart;\n        private int structuresLostAtWaveStart;
 
         public int CurrentWave { get { return waveNumber; } }
         public int ActiveWaveEnemyCount
