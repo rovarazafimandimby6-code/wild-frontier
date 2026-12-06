@@ -17,7 +17,7 @@ namespace WildFrontier.World
         private Vector3 destination;
         private float pauseRemaining;
         private bool moving;
-        private bool evacuating;
+        private bool evacuating;\n        private Vector3 assignedShelter;
 
         public void Configure(float radius, float speed, NPCActivity role = NPCActivity.Resident)
         {
