@@ -167,3 +167,11 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Le passage de l'application en arrière-plan ouvre automatiquement la pause afin d'éviter de laisser le personnage vulnérable.
 - Les quatre ordres d'escouade ont un état visuel actif ; le bouton sélectionné est mis en évidence via un événement, sans boucle de vérification permanente.
 - Vérification statique prévue après enregistrement ; compilation Unity et test sur appareil non effectués.
+
+
+### Retour visuel des dégâts et vérification UI
+
+- Ajout d'un flash rouge bref lorsqu'un coup réduit la santé du joueur.
+- Si la santé reste critique, une pulsation rouge discrète persiste jusqu'à ce que le joueur récupère ; elle disparaît au-dessus du seuil critique.
+- Le voile de dégâts ne capte pas les touchers et ne bloque donc pas les commandes tactiles.
+- Le validateur de scène exige désormais ce composant sur le Canvas.
