@@ -3367,6 +3367,10 @@ namespace WildFrontier.EditorTools
                 new Vector2(0.72f, 0.92f), squadCommands, squadCommands.OrderHold,
                 WildFrontier.Companions.SquadCommandController.SquadCommand.Hold,
                 new Color(0.34f, 0.36f, 0.16f, 0.88f));
+            WildFrontier.UI.SquadCommandStatusHUD squadStatus =
+                gameplayRoot.AddComponent<WildFrontier.UI.SquadCommandStatusHUD>();
+            squadStatus.Initialize(hudRoot);
+
             WildFrontier.Survival.SurvivalInventoryHUD survivalHud =
                 gameplayRoot.AddComponent<WildFrontier.Survival.SurvivalInventoryHUD>();
             survivalHud.Initialize(player.GetComponent<WildFrontier.Survival.SurvivalInventory>(),
