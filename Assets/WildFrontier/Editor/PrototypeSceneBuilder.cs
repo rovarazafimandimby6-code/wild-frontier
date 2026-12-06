@@ -173,7 +173,8 @@ namespace WildFrontier.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = new Color(0.42f, 0.46f, 0.39f);
-            RenderSettings.fogDensity = 0.0018f;
+            // Reduce haze so distant world details remain readable.
+            RenderSettings.fogDensity = 0.00115f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.39f, 0.42f, 0.36f);
 
@@ -3220,6 +3221,13 @@ namespace WildFrontier.EditorTools
             if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
             Material material = new Material(shader);
             material.color = color;
+            if (material.HasProperty("_Metallic"))
+                material.SetFloat("_Metallic", 0.02f);
+            if (material.HasProperty("_Glossiness"))
+                material.SetFloat("_Glossiness", 0.24f);
+            if (material.HasProperty("_Smoothness"))
+                material.SetFloat("_Smoothness", 0.24f);
+            material.enableInstancing = true;
             SharedMaterials[color] = material;
             return material;
         }
@@ -3236,10 +3244,14 @@ namespace WildFrontier.EditorTools
             GameObject cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
             Camera camera = cameraObject.AddComponent<Camera>();
+            camera.allowMSAA = true;
+            camera.allowHDR = false;
+            camera.useOcclusionCulling = true;
             camera.fieldOfView = 65f;
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 350f;
             cameraObject.AddComponent<AudioListener>();
+            cameraObject.AddComponent<WildFrontier.Rendering.MobileVisualQualityController>();
 
             ThirdPersonCameraRig rig = cameraObject.AddComponent<ThirdPersonCameraRig>();
             SetObjectReference(rig, "target", player);
