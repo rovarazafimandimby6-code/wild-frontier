@@ -23,7 +23,7 @@ namespace WildFrontier.World
             artifactId = id;
             displayName = title;
             description = details;
-            experienceReward = Mathf.Max(0, reward);
+            experienceReward = Mathf.Clamp(reward, 0, 10000);
         }
 
         private void OnEnable()
@@ -43,10 +43,13 @@ namespace WildFrontier.World
             if (PlayerPrefs.GetInt(SaveKey, 0) == 1) return false;
 
             PlayerPrefs.SetInt(SaveKey, 1);
+            int discoveries = Mathf.Clamp(
+                PlayerPrefs.GetInt("WildFrontier.V1.Artifact.DiscoveryCount", 0), 0, 99999);
             PlayerPrefs.SetInt("WildFrontier.V1.Artifact.DiscoveryCount",
-                PlayerPrefs.GetInt("WildFrontier.V1.Artifact.DiscoveryCount", 0) + 1);
+                Mathf.Min(99999, discoveries + 1));
+            int totalXP = Mathf.Clamp(PlayerPrefs.GetInt(TotalArtifactXPKey, 0), 0, 1000000000);
             PlayerPrefs.SetInt(TotalArtifactXPKey,
-                PlayerPrefs.GetInt(TotalArtifactXPKey, 0) + experienceReward);
+                totalXP > 1000000000 - experienceReward ? 1000000000 : totalXP + experienceReward);
             PlayerPrefs.Save();
             reward = experienceReward;
             return true;
