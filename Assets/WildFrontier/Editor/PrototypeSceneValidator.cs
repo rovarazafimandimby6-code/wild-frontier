@@ -38,6 +38,8 @@ namespace WildFrontier.EditorTools
             int guards = 0;
             int artifacts = 0;
             int caches = 0;
+            int waveDirectors = 0;
+            int defenseStructures = 0;
             int missingScripts = 0;
 
             GameObject[] roots = scene.GetRootGameObjects();
@@ -50,6 +52,8 @@ namespace WildFrontier.EditorTools
                 artifacts += root.GetComponentsInChildren<WildFrontier.World.MysteryArtifact>(true).Length;
                 caches += root.GetComponentsInChildren<WildFrontier.World.FortressSupplyCache>(true).Length
                     + root.GetComponentsInChildren<WildFrontier.Survival.SurvivalPickup>(true).Length;
+                waveDirectors += root.GetComponentsInChildren<WildFrontier.World.FortressSiegeWaveDirector>(true).Length;
+                defenseStructures += root.GetComponentsInChildren<WildFrontier.World.FortressDefenseStructure>(true).Length;
 
                 Transform[] children = root.GetComponentsInChildren<Transform>(true);
                 for (int child = 0; child < children.Length; child++)
@@ -63,9 +67,11 @@ namespace WildFrontier.EditorTools
             }
             else
             {
-                RequireComponent< CharacterController >(player, ref errors);
+                RequireComponent<CharacterController>(player, ref errors);
                 RequireComponent<WildFrontier.Combat.HealthComponent>(player, ref errors);
+                RequireComponent<WildFrontier.Combat.PlayerCombatController>(player, ref errors);
                 RequireComponent<WildFrontier.Combat.PlayerRespawnController>(player, ref errors);
+                RequireComponent<WildFrontier.Player.ThirdPersonPlayerMotor>(player, ref errors);
                 RequireComponent<WildFrontier.Companions.SquadCommandController>(player, ref errors);
                 RequireComponent<WildFrontier.Survival.SurvivalInventory>(player, ref errors);
                 RequireComponent<WildFrontier.Options.GameOptionsController>(player, ref errors);
@@ -77,6 +83,16 @@ namespace WildFrontier.EditorTools
             if (guards < 4) { Debug.LogWarning("Wild Frontier validation: fewer than four guard actors found."); warnings++; }
             if (artifacts < 3) { Debug.LogWarning("Wild Frontier validation: fewer than three mystery artifacts found."); warnings++; }
             if (caches < 8) { Debug.LogWarning("Wild Frontier validation: fewer than eight supply/pickup caches found."); warnings++; }
+            if (waveDirectors < 1)
+            {
+                Debug.LogError("Wild Frontier validation: fortress siege wave director is missing.");
+                errors++;
+            }
+            if (defenseStructures < 3)
+            {
+                Debug.LogWarning("Wild Frontier validation: fewer than three damageable fortress structures found.");
+                warnings++;
+            }
             if (missingScripts > 0) { Debug.LogError("Wild Frontier validation: missing script components = " + missingScripts); errors++; }
 
             Camera camera = FindInScene<Camera>(roots);
@@ -96,7 +112,8 @@ namespace WildFrontier.EditorTools
             if (openedForValidation) EditorSceneManager.CloseScene(scene, true);
             Debug.Log("Wild Frontier validation complete | errors: " + errors +
                 " | warnings: " + warnings + " | enemies: " + enemies +
-                " | guards: " + guards + " | artifacts: " + artifacts + " | pickups: " + caches);
+                " | guards: " + guards + " | artifacts: " + artifacts + " | pickups: " + caches
+                + " | wave directors: " + waveDirectors + " | defense structures: " + defenseStructures);
             return errors == 0;
         }
 
