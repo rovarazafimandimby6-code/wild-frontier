@@ -85,3 +85,20 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 - Une seconde anomalie de déclaration littérale `\\n` dans `FortressNPCWander.cs` a été corrigée ; les sources de siège et d'évacuation concernées ont été relues.
 - Une déclaration dupliquée et mal formée dans le directeur de vagues a été corrigée pendant cette passe ; les fichiers concernés ont été relus sur `dev`.
 - **Aucun de ces ajouts n'est déclaré validé en jeu** tant qu'Unity n'a pas compilé la scène et qu'un test Android n'a pas été effectué.
+
+
+## Perfectionnements complémentaires — passe de finalisation
+
+Les améliorations suivantes ont été ajoutées après la première implémentation des 50 lots :
+
+- Combat : réactions d'impact avec recul, interruption d'une attaque en préparation et esquive temporisée pour les ennemis agiles.
+- Lisibilité du combat : télégraphie lumineuse pulsée des frappes lourdes.
+- Escouade : les coups des compagnons utilisent les réactions d'impact et génèrent du bruit qui peut attirer les ennemis.
+- Inventaire : validation explicite des types d'objets, limite de 999 unités par type et blocage du dépassement de bandages.
+- Forteresse : stock plafonné à 99 999 unités, améliorations bornées à 10 niveaux et validation des identifiants.
+- Persistance : nettoyage des valeurs invalides de santé des structures et plafonnement des compteurs d'artefacts/XP.
+- Validation éditeur : contrôle supplémentaire des composants de déplacement et de combat du joueur, du directeur de vagues et des structures défensives.
+
+Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, `1ad60ac`, `5d0d01f`, `20ec97b`, `de83112`, `ccefd21`.
+
+**Statut honnête :** modifications enregistrées sur `dev), aucune compilation Unity ni exécution sur appareil n'a été lancée pendant cette passe. Les lots ne sont donc pas déclarés validés en runtime.
