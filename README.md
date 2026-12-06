@@ -4,16 +4,17 @@ Jeu d'action-survie en 3D stylisée dans une version fictive de Madagascar, mêl
 
 ## État du prototype
 
-La branche `dev` contient les premières fondations techniques :
-- déplacement à la troisième personne ;
-- caméra avec collision ;
-- commandes tactiles Android (joystick, regard caméra, sprint) ;
-- composant de santé ;
-- comportement de poursuite/attaque pour les créatures ;
-- suivi en formation pour les compagnons ;
-- générateur de scène de test dans l'éditeur Unity.
+La branche `dev` contient maintenant une première tranche jouable générée dans Unity :
+- environnement de 300 × 300 m, forteresse, tours, porte, barricades, postes extérieurs et chemins ;
+- exploration de forêt, désert, rivière/cascade, aéroport abandonné, ruines et lieux malagasy ;
+- combat à la troisième personne, ennemis à rôles distincts, vagues de siège et défense automatisée ;
+- trois compagnons, ordres tactiles, rappel automatique et réanimation du joueur par le gardien ;
+- PNJ, gardes, évacuation pendant les sièges, marchand et ingénieur ;
+- caches persistantes, artefacts, inventaire de survie, bandages et sauvegarde locale ;
+- réglages de difficulté/sensibilité et profil de performance Android ;
+- génération automatique de la scène avant le build Android et outil de validation dans l'éditeur.
 
-Ces éléments sont une base de développement. Ils ne constituent pas encore un jeu complet et n'ont pas encore été compilés ou testés sur un appareil Android.
+**État réel :** le code et les outils de préparation sont présents sur `dev`, mais la compilation Unity, la génération de l'APK et le test sur téléphone restent à effectuer. Ce n'est pas encore une V1 validée.
 
 ## Ouvrir le projet
 
@@ -22,8 +23,9 @@ Ces éléments sont une base de développement. Ils ne constituent pas encore un
 3. Dans Unity Hub, choisir **Add project from disk** et sélectionner le dossier du dépôt.
 4. Laisser Unity importer les assets et installer le package uGUI.
 5. Dans Unity, utiliser le menu **Wild Frontier → Build First Playable Test Scene**.
-6. Ouvrir `Assets/WildFrontier/Scenes/Prototype_Area.unity`, puis lancer Play.
-7. Tester les contrôles tactiles sur un téléphone Android après configuration de la plateforme Android.
+6. Lancer **Wild Frontier → Validate First Playable Scene** et corriger toute erreur.
+7. Ouvrir `Assets/WildFrontier/Scenes/Prototype_Area.unity`, puis lancer Play.
+8. Pour le build cloud, suivre `docs/ANDROID_CLOUD_BUILD.md` ; la scène est aussi régénérée automatiquement avant un build Android.
 
 ## Commandes du prototype
 
