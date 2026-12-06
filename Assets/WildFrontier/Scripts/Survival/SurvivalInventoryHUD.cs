@@ -44,10 +44,11 @@ namespace WildFrontier.Survival
 
         private void UseBandage()
         {
-            if (inventory != null && inventory.TryUseBandage(health, out string message))
+            if (inventory != null)
+            {
+                inventory.TryUseBandage(health, out string message);
                 Debug.Log(message);
-            else if (inventory != null)
-                Debug.Log(message);
+            }
             Refresh();
         }
 
