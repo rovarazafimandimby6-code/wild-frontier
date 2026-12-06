@@ -174,6 +174,8 @@ namespace WildFrontier.EditorTools
             player.AddComponent<ThirdPersonPlayerMotor>();
             player.AddComponent<WildFrontier.Combat.HealthComponent>();
             player.AddComponent<WildFrontier.Survival.SurvivalInventory>();
+            player.AddComponent<WildFrontier.Options.GameOptionsController>();
+            player.AddComponent<WildFrontier.Performance.AndroidPerformanceGuard>();
             player.AddComponent<WildFrontier.Combat.PlayerCombatController>();
             player.AddComponent<WildFrontier.Combat.PlayerRespawnController>();
             player.AddComponent<WildFrontier.Companions.SquadCommandController>();
@@ -2872,6 +2874,9 @@ namespace WildFrontier.EditorTools
             SetFloat(rig, "distance", 4.2f);
             SetFloat(rig, "height", 1.6f);
             SetFloat(rig, "sensitivity", 0.12f);
+            WildFrontier.Options.GameOptionsController options =
+                player.GetComponent<WildFrontier.Options.GameOptionsController>();
+            if (options != null) options.ConfigureCamera(rig);
             SetLayerMask(rig, "collisionMask", ~(1 << player.gameObject.layer));
 
             ThirdPersonPlayerMotor motor = player.GetComponent<ThirdPersonPlayerMotor>();
@@ -2952,6 +2957,9 @@ namespace WildFrontier.EditorTools
                 canvasObject.AddComponent<WildFrontier.Survival.SurvivalInventoryHUD>();
             survivalHud.Initialize(player.GetComponent<WildFrontier.Survival.SurvivalInventory>(),
                 player.GetComponent<WildFrontier.Combat.HealthComponent>());
+            WildFrontier.Options.GameOptionsHUD optionsHud =
+                canvasObject.AddComponent<WildFrontier.Options.GameOptionsHUD>();
+            optionsHud.Initialize(player.GetComponent<WildFrontier.Options.GameOptionsController>());
 
             GameObject attack = CreateImage("Attack Button", canvasObject.transform,
                 new Vector2(0.72f, 0.18f), new Vector2(0.72f, 0.18f), Vector2.zero,
