@@ -2270,7 +2270,7 @@ namespace WildFrontier.EditorTools
             string id = objectName.ToLowerInvariant().Replace(" ", "_");
             defense.Configure(id, title, health);
 
-            // Metal braces make the obstacle read as a reinforced field barricade.
+            Renderer[] braceRenderers = new Renderer[3];
             for (int i = -1; i <= 1; i++)
             {
                 GameObject brace = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -2279,9 +2279,13 @@ namespace WildFrontier.EditorTools
                 brace.transform.localPosition = new Vector3(i * 0.32f / size.x, 0f, -0.53f / size.z);
                 brace.transform.localScale = new Vector3(0.09f / size.x, 1.12f / size.y, 0.08f / size.z);
                 brace.GetComponent<Renderer>().material = iron;
+                braceRenderers[i + 1] = brace.GetComponent<Renderer>();
                 Collider braceCollider = brace.GetComponent<Collider>();
                 if (braceCollider != null) Object.DestroyImmediate(braceCollider);
             }
+            WildFrontier.World.FortressBarricadeVisual damageVisual =
+                barricade.AddComponent<WildFrontier.World.FortressBarricadeVisual>();
+            damageVisual.Configure(defense, braceRenderers);
         }
 
         private static Light CreateFortressAlarm()
