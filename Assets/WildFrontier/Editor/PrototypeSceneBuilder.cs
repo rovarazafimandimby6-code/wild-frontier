@@ -3341,15 +3341,19 @@ namespace WildFrontier.EditorTools
                 player.GetComponent<WildFrontier.Companions.SquadCommandController>();
             CreateSquadCommandButton("Order Follow", "SUIVRE", hudRoot,
                 new Vector2(0.42f, 0.92f), squadCommands, squadCommands.OrderFollow,
+                WildFrontier.Companions.SquadCommandController.SquadCommand.Follow,
                 new Color(0.12f, 0.32f, 0.48f, 0.88f));
             CreateSquadCommandButton("Order Defend", "DEFENDRE", hudRoot,
                 new Vector2(0.52f, 0.92f), squadCommands, squadCommands.OrderDefend,
+                WildFrontier.Companions.SquadCommandController.SquadCommand.Defend,
                 new Color(0.42f, 0.34f, 0.12f, 0.88f));
             CreateSquadCommandButton("Order Attack", "ATTAQUER", hudRoot,
                 new Vector2(0.62f, 0.92f), squadCommands, squadCommands.OrderAttack,
+                WildFrontier.Companions.SquadCommandController.SquadCommand.Attack,
                 new Color(0.52f, 0.16f, 0.12f, 0.88f));
             CreateSquadCommandButton("Order Hold", "TENIR", hudRoot,
                 new Vector2(0.72f, 0.92f), squadCommands, squadCommands.OrderHold,
+                WildFrontier.Companions.SquadCommandController.SquadCommand.Hold,
                 new Color(0.34f, 0.36f, 0.16f, 0.88f));
             WildFrontier.Survival.SurvivalInventoryHUD survivalHud =
                 gameplayRoot.AddComponent<WildFrontier.Survival.SurvivalInventoryHUD>();
@@ -3378,13 +3382,17 @@ namespace WildFrontier.EditorTools
 
         private static void CreateSquadCommandButton(string name, string label, Transform parent,
             Vector2 anchor, WildFrontier.Companions.SquadCommandController controller,
-            UnityEngine.Events.UnityAction action, Color color)
+            UnityEngine.Events.UnityAction action,
+            WildFrontier.Companions.SquadCommandController.SquadCommand command, Color color)
         {
             GameObject buttonObject = CreateImage(name, parent, anchor, anchor, Vector2.zero,
                 new Vector2(150f, 64f), color);
             Button button = buttonObject.AddComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             button.onClick.AddListener(action);
+            WildFrontier.UI.SquadCommandButtonVisual visual =
+                buttonObject.AddComponent<WildFrontier.UI.SquadCommandButtonVisual>();
+            visual.Configure(command, buttonObject.GetComponent<Image>());
             AddButtonLabel(buttonObject.transform, label);
         }
 
