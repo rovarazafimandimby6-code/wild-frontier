@@ -127,6 +127,12 @@ namespace WildFrontier.World
 
         private void Update()
         {
+            if (Time.time >= nextStatusRefresh)
+            {
+                nextStatusRefresh = Time.time + 0.4f;
+                RefreshStatusBeacon();
+            }
+
             // A destroyed tower is silent until the player repairs or rebuilds it.
             if (defenseStructure != null && !defenseStructure.IsIntact)
             {
@@ -177,7 +183,7 @@ namespace WildFrontier.World
                 HealthComponent health = hitEnemy.GetComponent<HealthComponent>();
                 if (health == null || !health.IsAlive) return;
                 health.ApplyDamage(damage);
-                target.PlayHitFeedback();
+                target.ReactToHit(transform.position, damage);
                 ammunition = Mathf.Max(0, ammunition - 1);
                 SaveAmmunition();
                 nextShotTime = Time.time + shotInterval;
