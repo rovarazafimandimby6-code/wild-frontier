@@ -3271,7 +3271,7 @@ namespace WildFrontier.EditorTools
             scaler.matchWidthOrHeight = 0.5f;
 
             GameObject gameplayRoot = new GameObject("Gameplay HUD", typeof(RectTransform), typeof(CanvasGroup));
-            gameplayRoot.transform.SetParent(hudRoot, false);
+            gameplayRoot.transform.SetParent(canvasObject.transform, false);
             RectTransform gameplayRect = gameplayRoot.GetComponent<RectTransform>();
             gameplayRect.anchorMin = Vector2.zero;
             gameplayRect.anchorMax = Vector2.one;
