@@ -155,11 +155,19 @@ namespace WildFrontier.World
                 Random.Range(-0.08f, 0.08f))).normalized;
             Vector3 position = fortressCenter + direction * Random.Range(spawnRadius - 2f, spawnRadius + 2f);
             position.y = fortressCenter.y + 80f;
-            if (Physics.Raycast(position, Vector3.down, out RaycastHit groundHit,
-                180f, ~0, QueryTriggerInteraction.Ignore))
-                position.y = groundHit.point.y + 0.08f;
-            else
-                position.y = fortressCenter.y;
+            RaycastHit[] groundHits = Physics.RaycastAll(position, Vector3.down,
+                180f, ~0, QueryTriggerInteraction.Ignore);
+            bool foundTerrain = false;
+            for (int hitIndex = 0; hitIndex < groundHits.Length; hitIndex++)
+            {
+                if (groundHits[hitIndex].collider == null ||
+                    groundHits[hitIndex].collider.gameObject.name != "Expanded Wilderness Terrain - 300m")
+                    continue;
+                position.y = groundHits[hitIndex].point.y + 0.08f;
+                foundTerrain = true;
+                break;
+            }
+            if (!foundTerrain) position.y = fortressCenter.y;
 
             GameObject enemy = new GameObject("Siege Wave " + waveNumber + " - " + roleName);
             enemy.transform.position = position;
