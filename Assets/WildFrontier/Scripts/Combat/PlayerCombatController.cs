@@ -60,7 +60,7 @@ namespace WildFrontier.Combat
             if (enemyHealth != null)
             {
                 enemyHealth.ApplyDamage(damage);
-                selectedEnemy.PlayHitFeedback();
+                selectedEnemy.ReactToHit(transform.position, damage);
             }
 
             return true;
