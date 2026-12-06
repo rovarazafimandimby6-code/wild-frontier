@@ -23,6 +23,7 @@ namespace WildFrontier.Companions
 
         private CharacterController controller;
         private float verticalVelocity;
+        private Vector3 horizontalVelocity;
         private float nextAttackTime;
         private float nextTargetScanTime;
         private BasicEnemyAI enemyTarget;
@@ -262,9 +263,14 @@ namespace WildFrontier.Companions
         private void Move(Vector3 direction, float speed)
         {
             if (controller.isGrounded && verticalVelocity < 0f)
-                verticalVelocity = -2f;
+                verticalVelocity = -2.2f;
             verticalVelocity -= gravity * Time.deltaTime;
-            Vector3 velocity = direction * speed;
+
+            Vector3 desiredVelocity = Vector3.ProjectOnPlane(direction, Vector3.up).normalized *
+                Mathf.Max(0f, speed);
+            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, desiredVelocity,
+                15f * Time.deltaTime);
+            Vector3 velocity = horizontalVelocity;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
         }
@@ -272,9 +278,19 @@ namespace WildFrontier.Companions
         private void ApplyGravityOnly()
         {
             if (controller.isGrounded && verticalVelocity < 0f)
-                verticalVelocity = -2f;
+                verticalVelocity = -2.2f;
             verticalVelocity -= gravity * Time.deltaTime;
-            controller.Move(Vector3.up * (verticalVelocity * Time.deltaTime));
+            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, Vector3.zero,
+                21f * Time.deltaTime);
+            Vector3 velocity = horizontalVelocity;
+            velocity.y = verticalVelocity;
+            controller.Move(velocity * Time.deltaTime);
+        }
+
+        private void OnDisable()
+        {
+            horizontalVelocity = Vector3.zero;
+            verticalVelocity = -2.2f;
         }
 
         private void Face(Vector3 direction)
