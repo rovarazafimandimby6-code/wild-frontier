@@ -31,10 +31,24 @@ namespace WildFrontier.UI
             Refresh(SquadCommandController.CurrentCommand);
         }
 
+        private void Awake()
+        {
+            ResolveStatusText();
+        }
+
         private void OnEnable()
         {
+            ResolveStatusText();
             SquadCommandController.CommandChanged += Refresh;
             Refresh(SquadCommandController.CurrentCommand);
+        }
+
+        private void ResolveStatusText()
+        {
+            if (statusText != null) return;
+            Transform label = transform.Find("Squad Command Status");
+            if (label != null)
+                statusText = label.GetComponent<Text>();
         }
 
         private void OnDisable()
