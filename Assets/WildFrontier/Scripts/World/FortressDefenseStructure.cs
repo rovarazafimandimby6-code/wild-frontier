@@ -46,6 +46,9 @@ namespace WildFrontier.World
             int level = FortressDefenseManager.GetUpgradeLevel(structureId);
             maximumHealth = baseHealth + level * baseHealth * 0.35f;
             currentHealth = PlayerPrefs.GetFloat(HealthKey, maximumHealth);
+            if (float.IsNaN(currentHealth) || float.IsInfinity(currentHealth))
+                currentHealth = maximumHealth;
+            currentHealth = Mathf.Clamp(currentHealth, 0f, maximumHealth);
             if (currentHealth <= 0f) BreakStructure();
             else
             {
