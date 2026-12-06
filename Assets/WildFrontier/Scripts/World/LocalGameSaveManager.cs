@@ -25,6 +25,7 @@ namespace WildFrontier.World
         private CharacterController characterController;
         private PlayerRespawnController respawnController;
         private Vector3 lastSavedPosition;
+        private float lastSavedYaw;
         private float saveTimer;
         private bool hasSavedPosition;
 
@@ -41,8 +42,10 @@ namespace WildFrontier.World
             if (saveTimer < saveInterval) return;
 
             saveTimer = 0f;
+            float yawDelta = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, lastSavedYaw));
             if (!hasSavedPosition ||
-                (transform.position - lastSavedPosition).sqrMagnitude >= minimumMovement * minimumMovement)
+                (transform.position - lastSavedPosition).sqrMagnitude >= minimumMovement * minimumMovement ||
+                yawDelta >= 5f)
                 SavePosition();
         }
 
@@ -90,6 +93,7 @@ namespace WildFrontier.World
             if (characterController != null) characterController.enabled = true;
 
             lastSavedPosition = savedPosition;
+            lastSavedYaw = savedYaw;
             hasSavedPosition = true;
             if (savedVersion < CurrentSaveVersion)
             {
@@ -101,6 +105,7 @@ namespace WildFrontier.World
         private void SavePosition()
         {
             if (respawnController != null && respawnController.IsRespawning) return;
+            if (characterController != null && !characterController.isGrounded) return;
             Vector3 position = transform.position;
             if (!IsSafePosition(position)) return;
 
@@ -113,6 +118,7 @@ namespace WildFrontier.World
             PlayerPrefs.Save();
 
             lastSavedPosition = position;
+            lastSavedYaw = transform.eulerAngles.y;
             hasSavedPosition = true;
         }
 
