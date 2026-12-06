@@ -3270,7 +3270,16 @@ namespace WildFrontier.EditorTools
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            GameObject healthBackground = CreateImage("Player Health Background", canvasObject.transform,
+            GameObject gameplayRoot = new GameObject("Gameplay HUD", typeof(RectTransform), typeof(CanvasGroup));
+            gameplayRoot.transform.SetParent(hudRoot, false);
+            RectTransform gameplayRect = gameplayRoot.GetComponent<RectTransform>();
+            gameplayRect.anchorMin = Vector2.zero;
+            gameplayRect.anchorMax = Vector2.one;
+            gameplayRect.offsetMin = Vector2.zero;
+            gameplayRect.offsetMax = Vector2.zero;
+            Transform hudRoot = gameplayRoot.transform;
+
+            GameObject healthBackground = CreateImage("Player Health Background", hudRoot,
                 new Vector2(0.17f, 0.91f), new Vector2(0.17f, 0.91f), Vector2.zero,
                 new Vector2(300f, 24f), new Color(0.035f, 0.045f, 0.05f, 0.82f));
             GameObject healthFillObject = CreateImage("Player Health Fill", healthBackground.transform,
@@ -3287,7 +3296,7 @@ namespace WildFrontier.EditorTools
                 canvasObject.AddComponent<WildFrontier.UI.PlayerHealthBar>();
             healthBar.Initialize(player.GetComponent<WildFrontier.Combat.HealthComponent>(), healthFill);
 
-            GameObject staminaBackground = CreateImage("Player Stamina Background", canvasObject.transform,
+            GameObject staminaBackground = CreateImage("Player Stamina Background", hudRoot,
                 new Vector2(0.17f, 0.875f), new Vector2(0.17f, 0.875f), Vector2.zero,
                 new Vector2(300f, 11f), new Color(0.035f, 0.045f, 0.05f, 0.72f));
             GameObject staminaFillObject = CreateImage("Player Stamina Fill", staminaBackground.transform,
@@ -3304,7 +3313,7 @@ namespace WildFrontier.EditorTools
                 canvasObject.AddComponent<WildFrontier.UI.PlayerStaminaBar>();
             staminaBar.Initialize(player.GetComponent<ThirdPersonPlayerMotor>(), staminaFill);
 
-            GameObject joystick = CreateImage("Movement Joystick", canvasObject.transform,
+            GameObject joystick = CreateImage("Movement Joystick", hudRoot,
                 new Vector2(0.14f, 0.17f), new Vector2(0.14f, 0.17f), Vector2.zero,
                 new Vector2(190f, 190f), new Color(0.08f, 0.1f, 0.12f, 0.45f));
             FloatingJoystick floatingJoystick = joystick.AddComponent<FloatingJoystick>();
@@ -3315,7 +3324,7 @@ namespace WildFrontier.EditorTools
             SetObjectReference(floatingJoystick, "background", joystick.GetComponent<RectTransform>());
             SetObjectReference(floatingJoystick, "handle", handle.GetComponent<RectTransform>());
 
-            GameObject lookArea = CreateImage("Camera Look Area", canvasObject.transform,
+            GameObject lookArea = CreateImage("Camera Look Area", hudRoot,
                 new Vector2(0.48f, 0.08f), new Vector2(1f, 1f), Vector2.zero,
                 Vector2.zero, new Color(1f, 1f, 1f, 0.015f));
             lookArea.GetComponent<Image>().raycastTarget = true;
@@ -3329,16 +3338,16 @@ namespace WildFrontier.EditorTools
 
             WildFrontier.Companions.SquadCommandController squadCommands =
                 player.GetComponent<WildFrontier.Companions.SquadCommandController>();
-            CreateSquadCommandButton("Order Follow", "SUIVRE", canvasObject.transform,
+            CreateSquadCommandButton("Order Follow", "SUIVRE", hudRoot,
                 new Vector2(0.42f, 0.92f), squadCommands, squadCommands.OrderFollow,
                 new Color(0.12f, 0.32f, 0.48f, 0.88f));
-            CreateSquadCommandButton("Order Defend", "DEFENDRE", canvasObject.transform,
+            CreateSquadCommandButton("Order Defend", "DEFENDRE", hudRoot,
                 new Vector2(0.52f, 0.92f), squadCommands, squadCommands.OrderDefend,
                 new Color(0.42f, 0.34f, 0.12f, 0.88f));
-            CreateSquadCommandButton("Order Attack", "ATTAQUER", canvasObject.transform,
+            CreateSquadCommandButton("Order Attack", "ATTAQUER", hudRoot,
                 new Vector2(0.62f, 0.92f), squadCommands, squadCommands.OrderAttack,
                 new Color(0.52f, 0.16f, 0.12f, 0.88f));
-            CreateSquadCommandButton("Order Hold", "TENIR", canvasObject.transform,
+            CreateSquadCommandButton("Order Hold", "TENIR", hudRoot,
                 new Vector2(0.72f, 0.92f), squadCommands, squadCommands.OrderHold,
                 new Color(0.34f, 0.36f, 0.16f, 0.88f));
             WildFrontier.Survival.SurvivalInventoryHUD survivalHud =
@@ -3349,7 +3358,7 @@ namespace WildFrontier.EditorTools
                 canvasObject.AddComponent<WildFrontier.Options.GameOptionsHUD>();
             optionsHud.Initialize(player.GetComponent<WildFrontier.Options.GameOptionsController>());
 
-            GameObject attack = CreateImage("Attack Button", canvasObject.transform,
+            GameObject attack = CreateImage("Attack Button", hudRoot,
                 new Vector2(0.72f, 0.18f), new Vector2(0.72f, 0.18f), Vector2.zero,
                 new Vector2(150f, 110f), new Color(0.62f, 0.16f, 0.12f, 0.88f));
             WildFrontier.InputSystem.PlayerAttackButton attackButton =
@@ -3357,12 +3366,17 @@ namespace WildFrontier.EditorTools
             attackButton.SetController(player.GetComponent<WildFrontier.Combat.PlayerCombatController>());
             AddButtonLabel(attack.transform, "ATTACK");
 
-            GameObject sprint = CreateImage("Sprint Button", canvasObject.transform,
+            GameObject sprint = CreateImage("Sprint Button", hudRoot,
                 new Vector2(0.87f, 0.18f), new Vector2(0.87f, 0.18f), Vector2.zero,
                 new Vector2(150f, 110f), new Color(0.12f, 0.42f, 0.24f, 0.78f));
             sprint.AddComponent<SprintHoldButton>();
             SetObjectReference(sprint.GetComponent<SprintHoldButton>(), "inputAdapter", adapter);
             AddButtonLabel(sprint.transform, "SPRINT");
+
+            WildFrontier.UI.HomeScreenController homeScreen =
+                canvasObject.AddComponent<WildFrontier.UI.HomeScreenController>();
+            homeScreen.Initialize(canvas, gameplayRoot.GetComponent<CanvasGroup>(),
+                player.GetComponent<WildFrontier.Options.GameOptionsController>());
         }
 
         private static void CreateSquadCommandButton(string name, string label, Transform parent,
