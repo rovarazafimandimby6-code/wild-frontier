@@ -13,6 +13,7 @@ namespace WildFrontier.UI
         private GameObject overlay;
         private GameObject mainPanel;
         private GameObject settingsPanel;
+        private GameObject briefingPanel;
         private Text playButtonLabel;
         private Text settingsSummary;
         private bool hasStarted;
@@ -76,13 +77,13 @@ namespace WildFrontier.UI
                 16, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.055f),
                 new Vector2(0.84f, 0.05f), new Color(0.65f, 0.72f, 0.64f, 1f));
 
-            GameObject briefing = CreatePanel("Field Briefing", overlay.transform,
+            briefingPanel = CreatePanel("Field Briefing", overlay.transform,
                 new Vector2(0.75f, 0.5f), new Vector2(650f, 500f),
                 new Color(0.08f, 0.11f, 0.09f, 0.88f));
-            CreateText(briefing.transform, "RAPPORT DE TERRAIN", 28, TextAnchor.MiddleLeft,
+            CreateText(briefingPanel.transform, "RAPPORT DE TERRAIN", 28, TextAnchor.MiddleLeft,
                 new Vector2(0.08f, 0.82f), new Vector2(0.84f, 0.12f),
                 new Color(0.91f, 0.84f, 0.62f, 1f));
-            CreateText(briefing.transform,
+            CreateText(briefingPanel.transform,
                 "• Refuge fortifié à défendre\n\n• Forêt, lac et désert à explorer\n\n• Dépôts militaires abandonnés\n\n• Artefacts et caches dissimulés\n\n• Escouade de trois compagnons",
                 22, TextAnchor.UpperLeft, new Vector2(0.1f, 0.40f),
                 new Vector2(0.8f, 0.38f), Color.white);
@@ -132,6 +133,7 @@ namespace WildFrontier.UI
             gameplayHud.blocksRaycasts = false;
             overlay.SetActive(true);
             mainPanel.SetActive(true);
+            briefingPanel.SetActive(true);
             settingsPanel.SetActive(false);
             if (playButtonLabel != null) playButtonLabel.text = "REPRENDRE";
         }
@@ -139,6 +141,7 @@ namespace WildFrontier.UI
         private void OpenSettings()
         {
             mainPanel.SetActive(false);
+            briefingPanel.SetActive(false);
             settingsPanel.SetActive(true);
             RefreshSettings();
         }
@@ -147,6 +150,7 @@ namespace WildFrontier.UI
         {
             settingsPanel.SetActive(false);
             mainPanel.SetActive(true);
+            briefingPanel.SetActive(true);
             RefreshSettings();
         }
 
