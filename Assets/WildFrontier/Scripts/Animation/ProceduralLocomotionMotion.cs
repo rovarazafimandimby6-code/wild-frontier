@@ -10,7 +10,6 @@ namespace WildFrontier.Animation
         [SerializeField, Min(0f)] private float leanAngle = 5f;
         [SerializeField, Min(0.1f)] private float animationSpeed = 8f;
 
-        private CharacterController controller;
         private Vector3 baseLocalPosition;
         private Quaternion baseLocalRotation;
         private Vector3 lastPosition;
@@ -25,14 +24,12 @@ namespace WildFrontier.Animation
 
         private void Awake()
         {
-            controller = GetComponent<CharacterController>();
             CacheVisual();
             lastPosition = transform.position;
         }
 
         private void Start()
         {
-            if (controller == null) controller = GetComponent<CharacterController>();
             lastPosition = transform.position;
         }
 
