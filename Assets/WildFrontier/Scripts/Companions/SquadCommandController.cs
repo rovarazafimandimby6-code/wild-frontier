@@ -4,12 +4,28 @@ namespace WildFrontier.Companions
 {
     public sealed class SquadCommandController : MonoBehaviour
     {
-        public enum SquadCommand { Follow, Defend, Attack }
+        public enum SquadCommand { Follow, Hold, Defend, Attack }
         public static SquadCommand CurrentCommand { get; private set; } = SquadCommand.Follow;
+        public static Vector3 RallyPosition { get; private set; }
+        public static Transform RallyOwner { get; private set; }
+
+        private void Awake()
+        {
+            RallyPosition = transform.position;
+            RallyOwner = transform;
+        }
 
         public void OrderFollow() => SetCommand(SquadCommand.Follow);
-        public void OrderDefend() => SetCommand(SquadCommand.Defend);
-        public void OrderAttack() => SetCommand(SquadCommand.Attack);
+        public void OrderHold() => SetRallyCommand(SquadCommand.Hold);
+        public void OrderDefend() => SetRallyCommand(SquadCommand.Defend);
+        public void OrderAttack() => SetRallyCommand(SquadCommand.Attack);
+
+        private void SetRallyCommand(SquadCommand command)
+        {
+            RallyPosition = transform.position;
+            RallyOwner = transform;
+            SetCommand(command);
+        }
 
         private static void SetCommand(SquadCommand command)
         {
@@ -19,6 +35,7 @@ namespace WildFrontier.Companions
 
         private void OnDestroy()
         {
+            if (RallyOwner == transform) RallyOwner = null;
             if (CurrentCommand != SquadCommand.Follow)
                 CurrentCommand = SquadCommand.Follow;
         }
