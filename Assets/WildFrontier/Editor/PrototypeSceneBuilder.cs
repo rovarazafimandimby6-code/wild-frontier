@@ -139,8 +139,7 @@ namespace WildFrontier.EditorTools
             GameObject ground = new GameObject("Expanded Wilderness Terrain - 300m");
             ground.transform.position = Vector3.zero;
             ground.AddComponent<MeshFilter>().sharedMesh = terrainMesh;
-            ground.AddComponent<MeshRenderer>().sharedMaterial =
-                CreateEnemyMaterial(new Color(0.24f, 0.31f, 0.20f));
+            ground.AddComponent<MeshRenderer>().sharedMaterial = CreateTerrainSurfaceMaterial();
             ground.AddComponent<MeshCollider>().sharedMesh = terrainMesh;
             ground.isStatic = true;
 
@@ -166,6 +165,50 @@ namespace WildFrontier.EditorTools
             spawnMarker.transform.position = new Vector3(0f, 0.05f, 0f);
             spawnMarker.transform.localScale = new Vector3(1.2f, 0.05f, 1.2f);
             Object.DestroyImmediate(spawnMarker.GetComponent<Collider>());
+        }
+
+        private static Material CreateTerrainSurfaceMaterial()
+        {
+            const int resolution = 512;
+            const string texturePath = SceneFolder + "/WildernessGroundTexture.asset";
+            Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (texture == null)
+            {
+                texture = new Texture2D(resolution, resolution, TextureFormat.RGB24, true, false);
+                texture.name = "Wilderness Ground - Natural Earth";
+                texture.wrapMode = TextureWrapMode.Repeat;
+                texture.filterMode = FilterMode.Trilinear;
+                texture.anisoLevel = 8;
+                Color[] pixels = new Color[resolution * resolution];
+                for (int y = 0; y < resolution; y++)
+                {
+                    for (int x = 0; x < resolution; x++)
+                    {
+                        float u = (float)x / resolution;
+                        float v = (float)y / resolution;
+                        float broad = Mathf.PerlinNoise(u * 7.5f + 13.2f, v * 7.5f + 4.8f);
+                        float medium = Mathf.PerlinNoise(u * 19f + 31f, v * 19f + 17f);
+                        float value = Mathf.Clamp01(0.68f + (broad - 0.5f) * 0.22f +
+                            (medium - 0.5f) * 0.07f);
+                        Color earth = Color.Lerp(new Color(0.20f, 0.245f, 0.15f),
+                            new Color(0.39f, 0.37f, 0.25f), value);
+                        pixels[y * resolution + x] = earth;
+                    }
+                }
+                texture.SetPixels(pixels);
+                texture.Apply(true, false);
+                AssetDatabase.CreateAsset(texture, texturePath);
+            }
+
+            Material material = CreateEnemyMaterial(new Color(0.88f, 0.88f, 0.88f));
+            if (material.HasProperty("_MainTex"))
+                material.SetTexture("_MainTex", texture);
+            if (material.HasProperty("_Glossiness"))
+                material.SetFloat("_Glossiness", 0.08f);
+            if (material.HasProperty("_Smoothness"))
+                material.SetFloat("_Smoothness", 0.08f);
+            material.mainTextureScale = new Vector2(9f, 9f);
+            return material;
         }
 
         private static void CreatePostApocalypticAtmosphere()
@@ -3084,10 +3127,16 @@ namespace WildFrontier.EditorTools
                 new Vector3(0.105f * width, 0.075f * height, 0.105f * width), skin);
             CreateBodyPart("Head", PrimitiveType.Sphere, root,
                 new Vector3(0f, height * 0.91f, 0f),
-                new Vector3(0.29f * width, 0.25f * height, 0.27f * width), skin);
+                new Vector3(0.275f * width, 0.235f * height, 0.255f * width), skin);
             CreateBodyPart("Hair Cap", PrimitiveType.Sphere, root,
-                new Vector3(0f, height * 0.985f, -0.012f * width),
-                new Vector3(0.295f * width, 0.105f * height, 0.28f * width), hair);
+                new Vector3(0f, height * 0.982f, -0.018f * width),
+                new Vector3(0.282f * width, 0.105f * height, 0.265f * width), hair);
+            CreateBodyPart("Left Ear", PrimitiveType.Sphere, root,
+                new Vector3(-0.276f * width, height * 0.91f, 0f),
+                new Vector3(0.055f * width, 0.075f * height, 0.06f * width), skin);
+            CreateBodyPart("Right Ear", PrimitiveType.Sphere, root,
+                new Vector3(0.276f * width, height * 0.91f, 0f),
+                new Vector3(0.055f * width, 0.075f * height, 0.06f * width), skin);
 
             // Small facial features make the head readable from the normal third-person camera.
             for (int side = -1; side <= 1; side += 2)
@@ -3101,7 +3150,16 @@ namespace WildFrontier.EditorTools
             }
             CreateBodyPart("Nose", PrimitiveType.Sphere, root,
                 new Vector3(0f, height * 0.895f, 0.247f * width),
-                new Vector3(0.055f * width, 0.07f * height, 0.055f * width), skin);
+                new Vector3(0.048f * width, 0.062f * height, 0.05f * width), skin);
+            CreateBodyPart("Mouth", PrimitiveType.Cube, root,
+                new Vector3(0f, height * 0.862f, 0.238f * width),
+                new Vector3(0.075f * width, 0.012f * height, 0.018f * width), hair);
+            CreateBodyPart("Collar", PrimitiveType.Cylinder, root,
+                new Vector3(0f, height * 0.805f, 0f),
+                new Vector3(0.16f * width, 0.035f * height, 0.16f * width), darkFabric);
+            CreateBodyPart("Chest Utility Buckle", PrimitiveType.Cube, root,
+                new Vector3(0f, height * 0.64f, 0.176f * width),
+                new Vector3(0.085f * width, 0.075f * height, 0.025f * width), darkMetal);
 
             // Field equipment: shoulder protection, chest straps, radio and utility pouches.
             CreateBodyPart("Left Shoulder", PrimitiveType.Sphere, root,
@@ -3165,6 +3223,12 @@ namespace WildFrontier.EditorTools
             CreateBodyPart("Right Boot", PrimitiveType.Cube, root,
                 new Vector3(0.12f * width, height * 0.055f, 0.075f * width),
                 new Vector3(0.19f * width, 0.11f * height, 0.31f * width), darkMetal);
+            CreateBodyPart("Left Boot Sole", PrimitiveType.Cube, root,
+                new Vector3(-0.12f * width, height * 0.018f, 0.085f * width),
+                new Vector3(0.195f * width, 0.025f * height, 0.32f * width), hair);
+            CreateBodyPart("Right Boot Sole", PrimitiveType.Cube, root,
+                new Vector3(0.12f * width, height * 0.018f, 0.085f * width),
+                new Vector3(0.195f * width, 0.025f * height, 0.32f * width), hair);
 
             // Heavy enemies get a broader, more aggressive outline without changing their AI.
             if (label.IndexOf("Brute", System.StringComparison.OrdinalIgnoreCase) >= 0)
