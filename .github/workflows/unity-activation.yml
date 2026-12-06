@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - dev
-    paths:
-      - .github/workflows/unity-activation.yml
 
 permissions:
   contents: read
