@@ -29,6 +29,7 @@ namespace WildFrontier.EditorTools
             CreatePostApocalypticAtmosphere();
             CreateWildernessCover();
             CreateDistantMountainSilhouettes();
+            CreateAbandonedWreckageAndRoadDebris();
             CreateMalagasyLandmarks();
             CreateMalagasyMarketAndLivestock();
             CreateMalagasyRoadsAndTerraces();
@@ -276,6 +277,89 @@ namespace WildFrontier.EditorTools
                 ridge.transform.rotation = Quaternion.Euler(0f, -angle * Mathf.Rad2Deg, 0f);
                 ridge.GetComponent<Renderer>().sharedMaterial = i % 4 == 0 ? mountainFar : mountainNear;
                 ridge.isStatic = true;
+            }
+        }
+
+        private static void CreateAbandonedWreckageAndRoadDebris()
+        {
+            Material rust = CreateEnemyMaterial(new Color(0.29f, 0.16f, 0.10f));
+            Material fadedPaint = CreateEnemyMaterial(new Color(0.27f, 0.30f, 0.25f));
+            Material rubber = CreateEnemyMaterial(new Color(0.055f, 0.06f, 0.055f));
+            Material concrete = CreateEnemyMaterial(new Color(0.31f, 0.31f, 0.28f));
+
+            Vector3[] wreckPositions =
+            {
+                new Vector3(-82f, 0f, 74f),
+                new Vector3(112f, 0f, 52f),
+                new Vector3(91f, 0f, -103f),
+                new Vector3(-119f, 0f, -42f)
+            };
+
+            for (int i = 0; i < wreckPositions.Length; i++)
+            {
+                Transform wreck = new GameObject("Abandoned Military Transport Wreck " + (i + 1)).transform;
+                wreck.position = wreckPositions[i];
+                wreck.rotation = Quaternion.Euler(0f, 17f + i * 61f, 0f);
+
+                GameObject chassis = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                chassis.name = "Collapsed Vehicle Chassis";
+                chassis.transform.SetParent(wreck, false);
+                chassis.transform.localPosition = new Vector3(0f, 0.85f, 0f);
+                chassis.transform.localScale = new Vector3(2.4f, 0.72f, 4.1f);
+                chassis.transform.localRotation = Quaternion.Euler(0f, 0f, i % 2 == 0 ? 5f : -7f);
+                chassis.GetComponent<Renderer>().sharedMaterial = i % 2 == 0 ? rust : fadedPaint;
+                chassis.isStatic = true;
+
+                GameObject cabin = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                cabin.name = "Broken Vehicle Cabin";
+                cabin.transform.SetParent(wreck, false);
+                cabin.transform.localPosition = new Vector3(0f, 1.55f, -0.45f);
+                cabin.transform.localScale = new Vector3(1.85f, 1.15f, 1.65f);
+                cabin.transform.localRotation = Quaternion.Euler(0f, 0f, i % 2 == 0 ? -9f : 6f);
+                cabin.GetComponent<Renderer>().sharedMaterial = fadedPaint;
+                cabin.isStatic = true;
+
+                for (int wheel = 0; wheel < 4; wheel++)
+                {
+                    GameObject tire = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    tire.name = "Flat Wreck Tire";
+                    tire.transform.SetParent(wreck, false);
+                    tire.transform.localPosition = new Vector3(wheel < 2 ? -1.18f : 1.18f,
+                        0.48f, wheel % 2 == 0 ? -1.25f : 1.35f);
+                    tire.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    tire.transform.localScale = new Vector3(0.72f, 0.22f, 0.72f);
+                    tire.GetComponent<Renderer>().sharedMaterial = rubber;
+                    tire.isStatic = true;
+                }
+
+                GameObject brokenPanel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                brokenPanel.name = "Detached Wreck Panel";
+                brokenPanel.transform.SetParent(wreck, false);
+                brokenPanel.transform.localPosition = new Vector3(1.45f, 0.38f, 1.9f);
+                brokenPanel.transform.localScale = new Vector3(1.1f, 0.12f, 0.8f);
+                brokenPanel.transform.localRotation = Quaternion.Euler(12f, 22f, 31f);
+                brokenPanel.GetComponent<Renderer>().sharedMaterial = rust;
+                brokenPanel.isStatic = true;
+            }
+
+            // Small concrete fragments and damaged road barriers make routes feel abandoned.
+            Vector3[] debrisPositions =
+            {
+                new Vector3(-54f, 0f, 43f), new Vector3(67f, 0f, 81f),
+                new Vector3(104f, 0f, -57f), new Vector3(-103f, 0f, -82f),
+                new Vector3(34f, 0f, 119f), new Vector3(-132f, 0f, 18f)
+            };
+
+            for (int i = 0; i < debrisPositions.Length; i++)
+            {
+                GameObject slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                slab.name = "Broken Roadside Concrete Slab";
+                slab.transform.position = debrisPositions[i] + Vector3.up * 0.28f;
+                slab.transform.localScale = new Vector3(1.8f + (i % 3) * 0.7f,
+                    0.45f, 0.9f + (i % 2) * 0.5f);
+                slab.transform.rotation = Quaternion.Euler(4f, i * 37f, i % 2 == 0 ? 9f : -13f);
+                slab.GetComponent<Renderer>().sharedMaterial = concrete;
+                slab.isStatic = true;
             }
         }
 
