@@ -75,6 +75,8 @@ namespace WildFrontier.Enemies
         private Transform playerForDistanceCheck;
         private float nextDistanceCheckTime;
         private bool outsideSimulationRange;
+        private bool investigatingNoise;
+        private float investigateNoiseUntil;
 
         private void Awake()
         {
@@ -141,6 +143,36 @@ namespace WildFrontier.Enemies
                 enemy.lastKnownTargetPosition = alarmPosition;
                 enemy.lostTargetTimer = 0f;
                 enemy.nextTargetSelectionTime = 0f;
+            }
+        }
+
+        public static void ReportNoise(Vector3 position, float radius, Transform source, float investigationDuration = 5f)
+        {
+            float radiusSquared = radius * radius;
+            float expiry = Time.time + Mathf.Max(1f, investigationDuration);
+            for (int i = ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                BasicEnemyAI enemy = ActiveEnemies[i];
+                if (enemy == null || !enemy.isActiveAndEnabled ||
+                    enemy.health == null || !enemy.health.IsAlive)
+                {
+                    ActiveEnemies.RemoveAt(i);
+                    continue;
+                }
+
+                if ((enemy.transform.position - position).sqrMagnitude > radiusSquared)
+                    continue;
+
+                enemy.target = null;
+                enemy.targetIsStructure = false;
+                enemy.investigatingNoise = true;
+                enemy.investigateNoiseUntil = expiry;
+                enemy.lastKnownTargetPosition = position;
+                enemy.lostTargetTimer = 0f;
+                enemy.attackWindupActive = false;
+                enemy.state = EnemyState.Chase;
+                if (source != null && enemy.target == source)
+                    enemy.target = null;
             }
         }
 
@@ -398,7 +430,16 @@ namespace WildFrontier.Enemies
                 return;
             }
 
-            if (Time.time >= nextTargetSelectionTime || target == null || !IsTargetAlive(target))
+            if (investigatingNoise && (Time.time >= investigateNoiseUntil ||
+                FlatDistance(transform.position, lastKnownTargetPosition) <= 1.1f))
+            {
+                investigatingNoise = false;
+                state = EnemyState.Return;
+                target = null;
+            }
+
+            if (!investigatingNoise &&
+                (Time.time >= nextTargetSelectionTime || target == null || !IsTargetAlive(target)))
             {
                 nextTargetSelectionTime = Time.time + 0.65f;
                 GameObject player = GameObject.FindGameObjectWithTag("Player");
@@ -480,13 +521,14 @@ namespace WildFrontier.Enemies
             }
 
             bool seesTarget = hasBreachedFortification && target != null ? true : CanSeeTarget();
-            if (seesTarget)
+            if (seesTarget && target != null)
             {
+                investigatingNoise = false;
                 state = EnemyState.Chase;
                 lastKnownTargetPosition = target.position;
                 lostTargetTimer = 0f;
             }
-            else if (state == EnemyState.Chase)
+            else if (state == EnemyState.Chase && !investigatingNoise)
             {
                 lostTargetTimer += Time.deltaTime;
                 if (lostTargetTimer >= loseTargetAfter)
@@ -502,7 +544,11 @@ namespace WildFrontier.Enemies
                     break;
 
                 case EnemyState.Chase:
-                    if (target != null)
+                    if (investigatingNoise)
+                    {
+                        MoveTowards(lastKnownTargetPosition, patrolSpeed + 0.35f);
+                    }
+                    else if (target != null)
                     {
                         if (attackWindupActive)
                         {
