@@ -28,6 +28,24 @@ namespace WildFrontier.InputSystem
             previousPosition = current;
         }
 
-        public void OnPointerUp(PointerEventData eventData) => lookDelta = Vector2.zero;
+        public void OnPointerUp(PointerEventData eventData) => ResetInput();
+
+        private void OnDisable() => ResetInput();
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) ResetInput();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) ResetInput();
+        }
+
+        private void ResetInput()
+        {
+            previousPosition = Vector2.zero;
+            lookDelta = Vector2.zero;
+        }
     }
 }
