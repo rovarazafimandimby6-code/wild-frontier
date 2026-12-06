@@ -24,7 +24,9 @@ namespace WildFrontier.World
         private int waveNumber;
         private float nextWaveTime;
         private bool started;
-        private bool waitingForWaveClear;\n        private int guardsLostAtWaveStart;\n        private int structuresLostAtWaveStart;
+        private bool waitingForWaveClear;
+        private int guardsLostAtWaveStart;
+        private int structuresLostAtWaveStart;\n        private int guardsLostAtWaveStart;\n        private int structuresLostAtWaveStart;
 
         public int CurrentWave { get { return waveNumber; } }
         public int ActiveWaveEnemyCount
@@ -73,11 +75,15 @@ namespace WildFrontier.World
             {
                 waitingForWaveClear = false;
                 FortressBattleLedger.RecordWaveCleared();
-                // Small salvage cache rewards successful defence without flooding the economy.
-                FortressDefenseManager.Add(FortressMaterial.Timber, 2 + Mathf.Min(waveNumber, 3));
-                FortressDefenseManager.Add(FortressMaterial.Stone, 1);
-                FortressDefenseManager.Add(FortressMaterial.ScrapMetal, 1);
-                if (waveNumber % 3 == 0)
+                // Salvage scales with losses recorded during this specific wave.
+                int guardLosses = Mathf.Max(0, FortressBattleLedger.GuardsLost - guardsLostAtWaveStart);
+                int structureLosses = Mathf.Max(0, FortressBattleLedger.StructuresDestroyed - structuresLostAtWaveStart);
+                int defenceLosses = guardLosses + structureLosses * 2;
+                int timberReward = Mathf.Max(1, 2 + Mathf.Min(waveNumber, 3) - defenceLosses);
+                FortressDefenseManager.Add(FortressMaterial.Timber, timberReward);
+                if (defenceLosses < 3) FortressDefenseManager.Add(FortressMaterial.Stone, 1);
+                if (defenceLosses < 4) FortressDefenseManager.Add(FortressMaterial.ScrapMetal, 1);
+                if (waveNumber % 3 == 0 && defenceLosses == 0)
                     FortressDefenseManager.Add(FortressMaterial.Components, 1);
                 nextWaveTime = Time.time + restBetweenWaves;
             }
@@ -91,6 +97,8 @@ namespace WildFrontier.World
             }
 
             waveNumber++;
+            guardsLostAtWaveStart = FortressBattleLedger.GuardsLost;
+            structuresLostAtWaveStart = FortressBattleLedger.StructuresDestroyed;
             int desiredCount = Mathf.Min(6, 3 + waveNumber);
             int availableSlots = Mathf.Max(0, maximumActiveEnemies - activeTotal);
             int spawnCount = Mathf.Min(desiredCount, availableSlots);
