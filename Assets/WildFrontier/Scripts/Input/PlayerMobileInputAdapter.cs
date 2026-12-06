@@ -19,11 +19,15 @@ namespace WildFrontier.InputSystem
 
         private void Update()
         {
-            if (movementJoystick != null)
+            if (playerMotor != null)
             {
-                playerMotor?.SetMoveInput(movementJoystick.Value);
-                playerMotor?.SetSprint(sprintHeld ||
-                    (sprintWhileJoystickHeld && movementJoystick.IsPressed));
+                Vector2 movement = movementJoystick != null
+                    ? movementJoystick.Value
+                    : Vector2.zero;
+                bool sprint = movementJoystick != null &&
+                    (sprintHeld || (sprintWhileJoystickHeld && movementJoystick.IsPressed));
+                playerMotor.SetMoveInput(movement);
+                playerMotor.SetSprint(sprint);
             }
 
             if (lookArea != null && cameraRig != null)
@@ -35,6 +39,17 @@ namespace WildFrontier.InputSystem
             playerMotor?.SetMoveInput(Vector2.zero);
             playerMotor?.SetSprint(false);
             sprintHeld = false;
+            cameraRig?.SetLookInput(Vector2.zero);
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) OnDisable();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) OnDisable();
         }
     }
 }
