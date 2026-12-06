@@ -99,11 +99,19 @@ namespace WildFrontier.World
                 GameObject reserve = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 reserve.name = "Fortress Reserve Guard " + (i + 1);
                 Vector3 guardPosition = shelter + new Vector3(i == 0 ? -1.4f : 1.4f, 30f, -1.2f);
-                if (Physics.Raycast(guardPosition, Vector3.down, out RaycastHit groundHit,
-                    60f, ~0, QueryTriggerInteraction.Ignore))
-                    guardPosition.y = groundHit.point.y;
-                else
-                    guardPosition.y = shelter.y;
+                RaycastHit[] groundHits = Physics.RaycastAll(guardPosition, Vector3.down,
+                    60f, ~0, QueryTriggerInteraction.Ignore);
+                bool foundTerrain = false;
+                for (int hitIndex = 0; hitIndex < groundHits.Length; hitIndex++)
+                {
+                    if (groundHits[hitIndex].collider == null ||
+                        groundHits[hitIndex].collider.gameObject.name != "Expanded Wilderness Terrain - 300m")
+                        continue;
+                    guardPosition.y = groundHits[hitIndex].point.y;
+                    foundTerrain = true;
+                    break;
+                }
+                if (!foundTerrain) guardPosition.y = shelter.y;
                 reserve.transform.position = guardPosition;
                 reserve.transform.localScale = new Vector3(0.82f, 1f, 0.82f);
                 Renderer body = reserve.GetComponent<Renderer>();
