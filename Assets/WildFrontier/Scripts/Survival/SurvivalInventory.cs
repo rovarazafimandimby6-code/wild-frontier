@@ -112,8 +112,11 @@ namespace WildFrontier.Survival
         private void RecalculateWeight()
         {
             CurrentWeight = 0f;
-            foreach (Item item in System.Enum.GetValues(typeof(Item)))
+            for (int i = 0; i <= (int)Item.Bandage; i++)
+            {
+                Item item = (Item)i;
                 CurrentWeight += Count(item) * WeightOf(item);
+            }
         }
 
         private static string ItemLabel(Item item)
