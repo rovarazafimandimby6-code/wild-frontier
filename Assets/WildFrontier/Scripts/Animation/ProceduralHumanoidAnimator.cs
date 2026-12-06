@@ -73,16 +73,21 @@ namespace WildFrontier.Animation
             movementBlend = Mathf.SmoothDamp(movementBlend, targetMovement,
                 ref movementBlendVelocity, 0.11f);
 
-            if (movementBlend > 0.025f)
+            // Keep the gait cadence tied to measured world speed. A fixed animation
+            // frequency makes feet slide when the controller accelerates or slows down.
+            if (speed > 0.08f && movementBlend > 0.025f)
             {
-                float frequency = Mathf.Lerp(walkFrequency, runFrequency, movementBlend);
-                phase += Time.deltaTime * frequency;
+                float strideLength = Mathf.Lerp(2.35f, 3.15f,
+                    Mathf.InverseLerp(2.8f, 5.2f, speed));
+                float cyclesPerSecond = speed / Mathf.Max(1.4f, strideLength);
+                phase += Time.deltaTime * cyclesPerSecond * Mathf.PI * 2f;
             }
 
             float amplitude = Mathf.Lerp(walkSwingAngle, runSwingAngle, movementBlend) * movementBlend;
             float leftSwing = Mathf.Sin(phase) * amplitude;
             float rightSwing = -leftSwing;
-            float liftAmount = 0.045f * movementBlend;
+            // Small toe clearance: large vertical offsets make feet look weightless.
+            float liftAmount = 0.025f * movementBlend;
             float leftLift = Mathf.Max(0f, Mathf.Cos(phase)) * liftAmount;
             float rightLift = Mathf.Max(0f, Mathf.Cos(phase + Mathf.PI)) * liftAmount;
 
