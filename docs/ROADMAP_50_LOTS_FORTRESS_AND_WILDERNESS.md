@@ -157,3 +157,13 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Les actions des boutons d'accueil, de pause et de soins sont reliées au démarrage du jeu, après chargement des objets UI.
 - Les commandes de difficulté/sensibilité redondantes ont été retirées du HUD de combat : elles restent accessibles depuis l'accueil et le menu pause.
 - Le validateur vérifie désormais la hiérarchie Gameplay HUD, l'écran d'accueil, la jauge d'endurance et le contrôleur de blessures.
+
+
+## Interface vivante et ordres d'escouade — 6 décembre 2026
+
+- L'accueil affiche maintenant le nombre d'ennemis actifs dans le rapport de terrain, actualisé une fois par seconde.
+- Les transitions du menu utilisent le temps non mis à l'échelle : le fondu reste fluide même lorsque le jeu est en pause.
+- La touche Retour/Echap Android ferme d'abord les options, reprend la partie depuis le menu ou ouvre la pause pendant le jeu.
+- Le passage de l'application en arrière-plan ouvre automatiquement la pause afin d'éviter de laisser le personnage vulnérable.
+- Les quatre ordres d'escouade ont un état visuel actif ; le bouton sélectionné est mis en évidence via un événement, sans boucle de vérification permanente.
+- Vérification statique prévue après enregistrement ; compilation Unity et test sur appareil non effectués.
