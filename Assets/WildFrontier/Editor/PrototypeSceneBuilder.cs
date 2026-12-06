@@ -3287,6 +3287,23 @@ namespace WildFrontier.EditorTools
                 canvasObject.AddComponent<WildFrontier.UI.PlayerHealthBar>();
             healthBar.Initialize(player.GetComponent<WildFrontier.Combat.HealthComponent>(), healthFill);
 
+            GameObject staminaBackground = CreateImage("Player Stamina Background", canvasObject.transform,
+                new Vector2(0.17f, 0.875f), new Vector2(0.17f, 0.875f), Vector2.zero,
+                new Vector2(300f, 11f), new Color(0.035f, 0.045f, 0.05f, 0.72f));
+            GameObject staminaFillObject = CreateImage("Player Stamina Fill", staminaBackground.transform,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                new Color(0.22f, 0.62f, 0.82f, 1f));
+            RectTransform staminaFillRect = staminaFillObject.GetComponent<RectTransform>();
+            staminaFillRect.offsetMin = new Vector2(2f, 2f);
+            staminaFillRect.offsetMax = new Vector2(-2f, -2f);
+            Image staminaFill = staminaFillObject.GetComponent<Image>();
+            staminaFill.type = Image.Type.Filled;
+            staminaFill.fillMethod = Image.FillMethod.Horizontal;
+            staminaFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            WildFrontier.UI.PlayerStaminaBar staminaBar =
+                canvasObject.AddComponent<WildFrontier.UI.PlayerStaminaBar>();
+            staminaBar.Initialize(player.GetComponent<ThirdPersonPlayerMotor>(), staminaFill);
+
             GameObject joystick = CreateImage("Movement Joystick", canvasObject.transform,
                 new Vector2(0.14f, 0.17f), new Vector2(0.14f, 0.17f), Vector2.zero,
                 new Vector2(190f, 190f), new Color(0.08f, 0.1f, 0.12f, 0.45f));
