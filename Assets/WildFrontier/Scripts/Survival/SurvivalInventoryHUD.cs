@@ -1,0 +1,113 @@
+using UnityEngine;
+using UnityEngine.UI;
+using WildFrontier.Combat;
+
+namespace WildFrontier.Survival
+{
+    /// <summary>Compact touch HUD for carried supplies, crafting and healing.</summary>
+    public sealed class SurvivalInventoryHUD : MonoBehaviour
+    {
+        private SurvivalInventory inventory;
+        private HealthComponent health;
+        private Text statusText;
+        private Button craftButton;
+        private Button healButton;
+        private float refreshTimer;
+
+        public void Initialize(SurvivalInventory source, HealthComponent playerHealth)
+        {
+            inventory = source;
+            health = playerHealth;
+            statusText = CreateText("Survival Inventory Status", new Vector2(0.99f, 0.82f),
+                new Vector2(0.99f, 0.82f), new Vector2(360f, 72f), 18);
+            craftButton = CreateButton("Craft Bandage", "FABRIQUER", new Vector2(0.88f, 0.75f));
+            healButton = CreateButton("Use Bandage", "SOIGNER", new Vector2(0.88f, 0.68f));
+            craftButton.onClick.AddListener(CraftBandage);
+            healButton.onClick.AddListener(UseBandage);
+            Refresh();
+        }
+
+        private void Update()
+        {
+            refreshTimer -= Time.deltaTime;
+            if (refreshTimer > 0f) return;
+            refreshTimer = 0.5f;
+            Refresh();
+        }
+
+        private void CraftBandage()
+        {
+            if (inventory != null && inventory.TryCraftBandage(out string message))
+                Debug.Log(message);
+            Refresh();
+        }
+
+        private void UseBandage()
+        {
+            if (inventory != null && inventory.TryUseBandage(health, out string message))
+                Debug.Log(message);
+            else if (inventory != null)
+                Debug.Log(message);
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            if (inventory == null) return;
+            if (statusText != null) statusText.text = inventory.GetSummary();
+            if (craftButton != null) craftButton.gameObject.SetActive(inventory.CanCraftBandage);
+            if (healButton != null) healButton.gameObject.SetActive(inventory.CanUseBandage);
+        }
+
+        private Text CreateText(string objectName, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 size, int fontSize)
+        {
+            GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            go.transform.SetParent(transform, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = size;
+            Text text = go.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = fontSize;
+            text.color = Color.white;
+            text.alignment = TextAnchor.MiddleRight;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            return text;
+        }
+
+        private Button CreateButton(string objectName, string label, Vector2 anchor)
+        {
+            GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            go.transform.SetParent(transform, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(170f, 58f);
+            Image image = go.GetComponent<Image>();
+            image.color = new Color(0.12f, 0.28f, 0.22f, 0.9f);
+            Button button = go.GetComponent<Button>();
+            button.targetGraphic = image;
+
+            GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            labelObject.transform.SetParent(go.transform, false);
+            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+            Text text = labelObject.GetComponent<Text>();
+            text.text = label;
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = 20;
+            text.color = Color.white;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.raycastTarget = false;
+            return button;
+        }
+    }
+}
