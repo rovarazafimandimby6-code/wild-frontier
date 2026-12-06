@@ -126,10 +126,18 @@ namespace WildFrontier.EditorTools
 
         private static void CreateWorld()
         {
-            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Expanded Wilderness Ground - 300m";
+            Mesh terrainMesh = BuildWildernessTerrainMesh();
+            const string terrainMeshPath = SceneFolder + "/WildernessTerrain.asset";
+            if (AssetDatabase.LoadAssetAtPath<Mesh>(terrainMeshPath) != null)
+                AssetDatabase.DeleteAsset(terrainMeshPath);
+            AssetDatabase.CreateAsset(terrainMesh, terrainMeshPath);
+
+            GameObject ground = new GameObject("Expanded Wilderness Terrain - 300m");
             ground.transform.position = Vector3.zero;
-            ground.transform.localScale = new Vector3(30f, 1f, 30f);
+            ground.AddComponent<MeshFilter>().sharedMesh = terrainMesh;
+            ground.AddComponent<MeshRenderer>().sharedMaterial =
+                CreateEnemyMaterial(new Color(0.24f, 0.31f, 0.20f));
+            ground.AddComponent<MeshCollider>().sharedMesh = terrainMesh;
             ground.isStatic = true;
 
             CreateBlock("North Boundary", new Vector3(0f, 2f, 151f), new Vector3(304f, 4f, 2f));
@@ -154,6 +162,70 @@ namespace WildFrontier.EditorTools
             spawnMarker.transform.position = new Vector3(0f, 0.05f, 0f);
             spawnMarker.transform.localScale = new Vector3(1.2f, 0.05f, 1.2f);
             Object.DestroyImmediate(spawnMarker.GetComponent<Collider>());
+        }
+
+        private static Mesh BuildWildernessTerrainMesh()
+        {
+            const int segments = 60;
+            const float worldSize = 300f;
+            const float halfSize = worldSize * 0.5f;
+            int side = segments + 1;
+
+            Vector3[] vertices = new Vector3[side * side];
+            Vector2[] uv = new Vector2[side * side];
+            int[] triangles = new int[segments * segments * 6];
+
+            for (int z = 0; z <= segments; z++)
+            {
+                for (int x = 0; x <= segments; x++)
+                {
+                    float worldX = -halfSize + (float)x / segments * worldSize;
+                    float worldZ = -halfSize + (float)z / segments * worldSize;
+                    float distanceFromCenter = new Vector2(worldX, worldZ).magnitude;
+
+                    // Keep the fortress, spawn area and nearby Malagasy landmarks level.
+                    float outerBlend = Mathf.SmoothStep(0f, 1f,
+                        Mathf.InverseLerp(58f, 92f, distanceFromCenter));
+                    float broadNoise = Mathf.PerlinNoise(
+                        (worldX + 417f) * 0.018f, (worldZ + 263f) * 0.018f);
+                    float detailNoise = Mathf.PerlinNoise(
+                        (worldX + 91f) * 0.047f, (worldZ + 719f) * 0.047f);
+                    float elevation = ((broadNoise - 0.5f) * 0.72f +
+                        (detailNoise - 0.5f) * 0.22f) * outerBlend;
+
+                    int index = z * side + x;
+                    vertices[index] = new Vector3(worldX, elevation, worldZ);
+                    uv[index] = new Vector2((float)x / segments, (float)z / segments);
+                }
+            }
+
+            int triangleIndex = 0;
+            for (int z = 0; z < segments; z++)
+            {
+                for (int x = 0; x < segments; x++)
+                {
+                    int lowerLeft = z * side + x;
+                    int upperLeft = lowerLeft + side;
+                    int upperRight = upperLeft + 1;
+                    int lowerRight = lowerLeft + 1;
+
+                    triangles[triangleIndex++] = lowerLeft;
+                    triangles[triangleIndex++] = upperLeft;
+                    triangles[triangleIndex++] = upperRight;
+                    triangles[triangleIndex++] = lowerLeft;
+                    triangles[triangleIndex++] = upperRight;
+                    triangles[triangleIndex++] = lowerRight;
+                }
+            }
+
+            Mesh mesh = new Mesh();
+            mesh.name = "WILD FRONTIER - Procedural 300m Terrain";
+            mesh.vertices = vertices;
+            mesh.uv = uv;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         private static GameObject CreatePlayer()
