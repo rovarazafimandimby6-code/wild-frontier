@@ -55,7 +55,21 @@ namespace WildFrontier.InputSystem
                 Value.y * radius.y * handleRange);
         }
 
-        public void OnPointerUp(PointerEventData eventData)
+        public void OnPointerUp(PointerEventData eventData) => ResetInput();
+
+        private void OnDisable() => ResetInput();
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) ResetInput();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) ResetInput();
+        }
+
+        private void ResetInput()
         {
             IsPressed = false;
             Value = Vector2.zero;
