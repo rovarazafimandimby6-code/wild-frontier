@@ -19,6 +19,8 @@ namespace WildFrontier.EditorTools
 
             Debug.Log("Wild Frontier: generating the first playable scene before Android build.");
             PrototypeSceneBuilder.Build();
+            if (!PrototypeSceneValidator.ValidateScene())
+                throw new BuildFailedException("Wild Frontier: scene validation reported structural errors.");
 
             SceneAsset scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
             if (scene == null)
