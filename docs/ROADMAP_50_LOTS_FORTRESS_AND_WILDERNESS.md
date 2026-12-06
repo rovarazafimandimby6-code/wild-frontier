@@ -148,3 +148,12 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Blessures tactiques : sous 55 % de santé, la vitesse est légèrement réduite ; sous 25 %, la pénalité devient plus marquée. Les soins restaurent progressivement la mobilité en même temps que la santé.
 - La barre de santé change de couleur selon l'état du joueur.
 - Modifications enregistrées sur `dev`. Contrôle statique uniquement ; pas de compilation Unity ni de test appareil.
+
+
+### Fiabilisation de l'interface générée
+
+- Les références des panneaux et contrôles créés par le constructeur de scène sont sérialisées pour rester disponibles après chargement de la scène.
+- Le jeu est mis en pause au démarrage réel de la scène, et non pendant la génération dans l'éditeur.
+- Les actions des boutons d'accueil, de pause et de soins sont reliées au démarrage du jeu, après chargement des objets UI.
+- Les commandes de difficulté/sensibilité redondantes ont été retirées du HUD de combat : elles restent accessibles depuis l'accueil et le menu pause.
+- Le validateur vérifie désormais la hiérarchie Gameplay HUD, l'écran d'accueil, la jauge d'endurance et le contrôleur de blessures.
