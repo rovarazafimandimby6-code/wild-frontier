@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,10 +16,12 @@ namespace WildFrontier.EditorTools
     {
         private const string SceneFolder = "Assets/WildFrontier/Scenes";
         private const string ScenePath = SceneFolder + "/Prototype_Area.unity";
+        private static readonly Dictionary<Color, Material> SharedMaterials = new Dictionary<Color, Material>();
 
         [MenuItem("Wild Frontier/Build First Playable Test Scene")]
         public static void Build()
         {
+            ClearSharedMaterials();
             EnsureFolder("Assets/WildFrontier", "Scenes");
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -2855,9 +2858,22 @@ namespace WildFrontier.EditorTools
 
         private static Material CreateEnemyMaterial(Color color)
         {
-            Material material = new Material(Shader.Find("Standard"));
+            if (SharedMaterials.TryGetValue(color, out Material cached) && cached != null)
+                return cached;
+
+            Shader shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            Material material = new Material(shader);
             material.color = color;
+            SharedMaterials[color] = material;
             return material;
+        }
+
+        private static void ClearSharedMaterials()
+        {
+            foreach (Material material in SharedMaterials.Values)
+                if (material != null) Object.DestroyImmediate(material);
+            SharedMaterials.Clear();
         }
 
         private static Camera CreateCamera(Transform player)
