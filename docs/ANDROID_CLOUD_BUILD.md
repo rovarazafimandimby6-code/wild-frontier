@@ -22,7 +22,8 @@ La génération du fichier de licence peut nécessiter une activation Unity sur 
 ## Limites connues
 
 - Le workflow utilise Unity 2022.3.20f1 et construit un APK Android.
-- Il ne corrige pas automatiquement les erreurs C# ou les scènes manquantes.
-- Les scripts et la scène doivent d'abord passer une compilation réelle.
+- Le callback éditeur `AndroidBuildBootstrap` génère et inscrit `Prototype_Area.unity` avant le build Android ; il ne peut pas corriger une erreur C# empêchant la compilation des scripts.
+- Les scripts doivent d'abord passer une compilation réelle. Après le build, exécuter aussi `Wild Frontier → Validate First Playable Scene` dans Unity pour contrôler les références et la configuration.
 - Le premier APK est un build de validation, pas la V1 complète.
+- Le profil et le protocole de test appareil sont décrits dans `docs/ANDROID_VALIDATION_PROFILE.md`.
 - Le dépôt doit rester public pour que les minutes GitHub Actions gratuites puissent être utilisées selon les quotas applicables ; les quotas et conditions GitHub peuvent changer.
