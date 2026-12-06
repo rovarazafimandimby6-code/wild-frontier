@@ -3423,13 +3423,13 @@ namespace WildFrontier.EditorTools
                 new Vector3(0.44f * width, 0.07f * height, 0.32f * width), darkMetal);
 
             Transform leftArm = CreateLimb("Left Arm", root, new Vector3(-0.27f * width, height * 0.76f, 0f),
-                new Vector3(0.13f * width, 0.34f * height, 0.13f * width), clothing);
+                new Vector3(0.13f * width, 0.17f * height, 0.13f * width), clothing);
             Transform rightArm = CreateLimb("Right Arm", root, new Vector3(0.27f * width, height * 0.76f, 0f),
-                new Vector3(0.13f * width, 0.34f * height, 0.13f * width), clothing);
+                new Vector3(0.13f * width, 0.17f * height, 0.13f * width), clothing);
             Transform leftLeg = CreateLimb("Left Leg", root, new Vector3(-0.12f * width, height * 0.34f, 0f),
-                new Vector3(0.16f * width, 0.36f * height, 0.17f * width), clothing);
+                new Vector3(0.16f * width, 0.17f * height, 0.17f * width), clothing);
             Transform rightLeg = CreateLimb("Right Leg", root, new Vector3(0.12f * width, height * 0.34f, 0f),
-                new Vector3(0.16f * width, 0.36f * height, 0.17f * width), clothing);
+                new Vector3(0.16f * width, 0.17f * height, 0.17f * width), clothing);
 
             // Gloves, reinforced knees and boots add a practical survival-combat silhouette.
             CreateBodyPart("Left Glove", PrimitiveType.Sphere, root,
@@ -3438,23 +3438,23 @@ namespace WildFrontier.EditorTools
             CreateBodyPart("Right Glove", PrimitiveType.Sphere, root,
                 new Vector3(0.27f * width, height * 0.43f, 0.025f),
                 new Vector3(0.12f * width, 0.075f * height, 0.12f * width), darkMetal);
-            CreateBodyPart("Left Knee Pad", PrimitiveType.Cube, root,
-                new Vector3(-0.12f * width, height * 0.245f, 0.135f * width),
+            CreateBodyPart("Left Knee Pad", PrimitiveType.Cube, leftLeg,
+                new Vector3(0f, -height * 0.095f, 0.135f * width),
                 new Vector3(0.18f * width, 0.11f * height, 0.07f * width), armor);
-            CreateBodyPart("Right Knee Pad", PrimitiveType.Cube, root,
-                new Vector3(0.12f * width, height * 0.245f, 0.135f * width),
+            CreateBodyPart("Right Knee Pad", PrimitiveType.Cube, rightLeg,
+                new Vector3(0f, -height * 0.095f, 0.135f * width),
                 new Vector3(0.18f * width, 0.11f * height, 0.07f * width), armor);
-            CreateBodyPart("Left Boot", PrimitiveType.Cube, root,
-                new Vector3(-0.12f * width, height * 0.055f, 0.075f * width),
+            CreateBodyPart("Left Boot", PrimitiveType.Cube, leftLeg,
+                new Vector3(0f, -height * 0.285f, 0.075f * width),
                 new Vector3(0.19f * width, 0.11f * height, 0.31f * width), darkMetal);
-            CreateBodyPart("Right Boot", PrimitiveType.Cube, root,
-                new Vector3(0.12f * width, height * 0.055f, 0.075f * width),
+            CreateBodyPart("Right Boot", PrimitiveType.Cube, rightLeg,
+                new Vector3(0f, -height * 0.285f, 0.075f * width),
                 new Vector3(0.19f * width, 0.11f * height, 0.31f * width), darkMetal);
-            CreateBodyPart("Left Boot Sole", PrimitiveType.Cube, root,
-                new Vector3(-0.12f * width, height * 0.018f, 0.085f * width),
+            CreateBodyPart("Left Boot Sole", PrimitiveType.Cube, leftLeg,
+                new Vector3(0f, -height * 0.322f, 0.085f * width),
                 new Vector3(0.195f * width, 0.025f * height, 0.32f * width), hair);
-            CreateBodyPart("Right Boot Sole", PrimitiveType.Cube, root,
-                new Vector3(0.12f * width, height * 0.018f, 0.085f * width),
+            CreateBodyPart("Right Boot Sole", PrimitiveType.Cube, rightLeg,
+                new Vector3(0f, -height * 0.322f, 0.085f * width),
                 new Vector3(0.195f * width, 0.025f * height, 0.32f * width), hair);
 
             // Heavy enemies get a broader, more aggressive outline without changing their AI.
