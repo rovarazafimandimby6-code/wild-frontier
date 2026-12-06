@@ -19,6 +19,7 @@ namespace WildFrontier.Player
         private Vector2 moveInput;
         private bool sprintRequested;
         private float verticalVelocity;
+        private float nextSprintNoiseTime;
 
         public Vector2 MoveInput => moveInput;
         public bool IsMoving => moveInput.sqrMagnitude > 0.01f;
@@ -46,6 +47,12 @@ namespace WildFrontier.Player
             Vector3 velocity = direction * (speed * moveInput.magnitude);
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
+
+            if (sprintRequested && moveInput.sqrMagnitude > 0.2f && Time.time >= nextSprintNoiseTime)
+            {
+                nextSprintNoiseTime = Time.time + 2.2f;
+                WildFrontier.Enemies.BasicEnemyAI.ReportNoise(transform.position, 17f, transform, 3.5f);
+            }
 
             if (direction.sqrMagnitude > 0.001f)
             {
