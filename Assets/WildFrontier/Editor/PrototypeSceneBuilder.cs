@@ -3330,6 +3330,9 @@ namespace WildFrontier.EditorTools
 
             Shader shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                throw new System.InvalidOperationException(
+                    "No compatible Lit shader is available. Check the project's render pipeline and included shaders.");
             Material material = new Material(shader);
             material.color = color;
             if (material.HasProperty("_Metallic"))
