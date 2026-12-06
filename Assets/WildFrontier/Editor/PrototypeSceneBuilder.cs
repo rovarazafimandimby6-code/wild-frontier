@@ -246,11 +246,13 @@ namespace WildFrontier.EditorTools
         {
             Material bark = CreateEnemyMaterial(new Color(0.20f, 0.15f, 0.10f));
             Material foliageDark = CreateEnemyMaterial(new Color(0.12f, 0.22f, 0.13f));
+            Material foliageMid = CreateEnemyMaterial(new Color(0.17f, 0.28f, 0.16f));
             Material foliageDry = CreateEnemyMaterial(new Color(0.29f, 0.31f, 0.17f));
             Material rock = CreateEnemyMaterial(new Color(0.28f, 0.29f, 0.26f));
             System.Random random = new System.Random(271206);
 
-            // Deterministic scatter keeps every generated scene reproducible.
+            // Multi-volume crowns and angled branches break the old single-sphere tree silhouette.
+            // Decorative foliage has no colliders; only trunks and rocks remain solid.
             for (int i = 0; i < 46; i++)
             {
                 float angle = (float)random.NextDouble() * Mathf.PI * 2f;
@@ -267,12 +269,54 @@ namespace WildFrontier.EditorTools
                 trunk.GetComponent<Renderer>().sharedMaterial = bark;
                 trunk.isStatic = true;
 
-                GameObject canopy = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                canopy.name = "Wilderness Tree Canopy";
-                canopy.transform.position = position + Vector3.up * (height * 0.78f);
-                canopy.transform.localScale = new Vector3(canopyWidth, height * 0.48f, canopyWidth);
-                canopy.GetComponent<Renderer>().sharedMaterial = i % 4 == 0 ? foliageDry : foliageDark;
-                canopy.isStatic = true;
+                Vector3 crownCenter = position + Vector3.up * (height * 0.78f);
+                Material crownMaterial = i % 5 == 0 ? foliageDry :
+                    (i % 2 == 0 ? foliageDark : foliageMid);
+
+                GameObject crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                crown.name = "Wilderness Tree Crown";
+                crown.transform.position = crownCenter;
+                crown.transform.localScale = new Vector3(canopyWidth, height * 0.48f, canopyWidth);
+                crown.GetComponent<Renderer>().sharedMaterial = crownMaterial;
+                Object.DestroyImmediate(crown.GetComponent<Collider>());
+                crown.isStatic = true;
+
+                for (int cluster = 0; cluster < 2; cluster++)
+                {
+                    float side = cluster == 0 ? -1f : 1f;
+                    GameObject foliage = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    foliage.name = "Wilderness Tree Crown Cluster";
+                    foliage.transform.position = crownCenter +
+                        new Vector3(side * canopyWidth * 0.43f, -height * 0.035f,
+                            (float)random.NextDouble() * 0.42f - 0.21f);
+                    foliage.transform.localScale = new Vector3(canopyWidth * 0.66f,
+                        height * 0.34f, canopyWidth * 0.7f);
+                    foliage.transform.rotation = Quaternion.Euler(
+                        (float)random.NextDouble() * 18f,
+                        (float)random.NextDouble() * 360f,
+                        side * (8f + (float)random.NextDouble() * 12f));
+                    foliage.GetComponent<Renderer>().sharedMaterial =
+                        cluster == 0 ? crownMaterial : (i % 3 == 0 ? foliageMid : foliageDark);
+                    Object.DestroyImmediate(foliage.GetComponent<Collider>());
+                    foliage.isStatic = true;
+                }
+
+                for (int branch = 0; branch < 2; branch++)
+                {
+                    float side = branch == 0 ? -1f : 1f;
+                    Vector3 direction = new Vector3(side * 0.72f, 0.48f, 
+                        (float)random.NextDouble() * 0.3f - 0.15f).normalized;
+                    float branchLength = 0.85f + (float)random.NextDouble() * 0.35f;
+                    Vector3 startPoint = position + Vector3.up * (height * 0.53f);
+                    GameObject limb = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    limb.name = "Wilderness Tree Branch";
+                    limb.transform.position = startPoint + direction * (branchLength * 0.5f);
+                    limb.transform.rotation = Quaternion.FromToRotation(Vector3.up, direction);
+                    limb.transform.localScale = new Vector3(0.105f, branchLength * 0.5f, 0.105f);
+                    limb.GetComponent<Renderer>().sharedMaterial = bark;
+                    Object.DestroyImmediate(limb.GetComponent<Collider>());
+                    limb.isStatic = true;
+                }
 
                 if (i % 3 == 0)
                 {
@@ -296,7 +340,10 @@ namespace WildFrontier.EditorTools
                 scrub.transform.position = new Vector3(Mathf.Cos(angle) * radius, 0.38f,
                     Mathf.Sin(angle) * radius);
                 scrub.transform.localScale = new Vector3(1.2f, 0.7f, 1.0f);
-                scrub.GetComponent<Renderer>().sharedMaterial = foliageDry;
+                scrub.transform.rotation = Quaternion.Euler(0f,
+                    (float)random.NextDouble() * 360f, (float)random.NextDouble() * 9f);
+                scrub.GetComponent<Renderer>().sharedMaterial = i % 3 == 0 ? foliageMid : foliageDry;
+                Object.DestroyImmediate(scrub.GetComponent<Collider>());
                 scrub.isStatic = true;
             }
         }
