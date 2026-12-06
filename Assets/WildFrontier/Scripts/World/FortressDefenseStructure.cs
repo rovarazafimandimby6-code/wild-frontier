@@ -21,6 +21,8 @@ namespace WildFrontier.World
         private Color intactColor;
         private bool destroyed;
         private float flashTimer;
+        private float nextHealthSaveTime;
+        private bool healthDirty;
         private Vector3 originalLocalScale;
 
         public bool IsIntact { get { return !destroyed && currentHealth > 0f; } }
@@ -67,8 +69,17 @@ namespace WildFrontier.World
             if (!ActiveStructures.Contains(this)) ActiveStructures.Add(this);
         }
 
-        private void OnDisable() { ActiveStructures.Remove(this); }
-        private void OnDestroy() { ActiveStructures.Remove(this); }
+        private void OnDisable()
+        {
+            ActiveStructures.Remove(this);
+            PersistHealth(true);
+        }
+
+        private void OnDestroy()
+        {
+            ActiveStructures.Remove(this);
+            PersistHealth(true);
+        }
 
         public static FortressDefenseStructure FindNearest(Vector3 position, float radius)
         {
@@ -198,16 +209,19 @@ namespace WildFrontier.World
         {
             if (!IsIntact || damage <= 0f) return;
             currentHealth = Mathf.Max(0f, currentHealth - damage);
-            PlayerPrefs.SetFloat(HealthKey, currentHealth);
-            PlayerPrefs.Save();
             flashTimer = 0.12f;
             if (currentHealth <= 0f)
             {
+                PersistHealth(true);
                 FortressBattleLedger.RecordStructureDestroyed();
                 SpawnRubble();
                 BreakStructure();
             }
-            else UpdateDamageVisual();
+            else
+            {
+                MarkHealthDirty();
+                UpdateDamageVisual();
+            }
         }
 
         private void SpawnRubble()
@@ -236,11 +250,30 @@ namespace WildFrontier.World
 
         private void Update()
         {
+            if (healthDirty && Time.unscaledTime >= nextHealthSaveTime)
+                PersistHealth(false);
+
             if (runtimeMaterial == null || flashTimer <= 0f) return;
             flashTimer -= Time.deltaTime;
             runtimeMaterial.color = flashTimer > 0f
                 ? new Color(0.9f, 0.22f, 0.12f, 1f)
                 : DamagedColor();
+        }
+
+        private void MarkHealthDirty()
+        {
+            healthDirty = true;
+            PersistHealth(false);
+        }
+
+        private void PersistHealth(bool force)
+        {
+            if (!healthDirty && !force) return;
+            if (!force && Time.unscaledTime < nextHealthSaveTime) return;
+            PlayerPrefs.SetFloat(HealthKey, currentHealth);
+            PlayerPrefs.Save();
+            healthDirty = false;
+            nextHealthSaveTime = Time.unscaledTime + 2f;
         }
 
         private Color DamagedColor()
