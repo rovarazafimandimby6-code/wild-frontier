@@ -3297,6 +3297,18 @@ namespace WildFrontier.EditorTools
                 canvasObject.AddComponent<WildFrontier.UI.PlayerHealthBar>();
             healthBar.Initialize(player.GetComponent<WildFrontier.Combat.HealthComponent>(), healthFill);
 
+            GameObject damageOverlay = CreateImage("Player Damage Feedback", canvasObject.transform,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                new Color(0.78f, 0.08f, 0.04f, 0f));
+            RectTransform damageRect = damageOverlay.GetComponent<RectTransform>();
+            damageRect.offsetMin = Vector2.zero;
+            damageRect.offsetMax = Vector2.zero;
+            Image damageImage = damageOverlay.GetComponent<Image>();
+            damageImage.raycastTarget = false;
+            WildFrontier.UI.PlayerDamageFeedback damageFeedback =
+                canvasObject.AddComponent<WildFrontier.UI.PlayerDamageFeedback>();
+            damageFeedback.Initialize(player.GetComponent<WildFrontier.Combat.HealthComponent>(), damageImage);
+
             GameObject staminaBackground = CreateImage("Player Stamina Background", hudRoot,
                 new Vector2(0.17f, 0.875f), new Vector2(0.17f, 0.875f), Vector2.zero,
                 new Vector2(300f, 11f), new Color(0.035f, 0.045f, 0.05f, 0.72f));
