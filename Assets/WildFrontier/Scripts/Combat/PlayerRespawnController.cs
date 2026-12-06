@@ -59,6 +59,31 @@ namespace WildFrontier.Combat
             StartCoroutine(RespawnAfterDelay());
         }
 
+        /// <summary>Allows a nearby guardian companion to revive the player before the timed respawn.</summary>
+        public bool TryCompanionRevive(float healthFraction)
+        {
+            if (!isRespawning || health == null) return false;
+            StopAllCoroutines();
+            transform.SetPositionAndRotation(transform.position, transform.rotation);
+            health.ResetHealth();
+            float restored = Mathf.Clamp01(healthFraction);
+            if (restored < 1f)
+                health.ApplyDamage(health.MaxHealth * (1f - restored));
+            health.SetInvulnerable(protectionDuration > 0f);
+            if (characterController != null) characterController.enabled = true;
+            if (combatController != null) combatController.enabled = true;
+            if (playerMotor != null) playerMotor.enabled = true;
+            isRespawning = false;
+            if (protectionDuration > 0f) StartCoroutine(RemoveProtectionAfterDelay());
+            return true;
+        }
+
+        private IEnumerator RemoveProtectionAfterDelay()
+        {
+            yield return new WaitForSeconds(protectionDuration);
+            if (health != null && health.IsAlive) health.SetInvulnerable(false);
+        }
+
         private IEnumerator RespawnAfterDelay()
         {
             yield return new WaitForSeconds(respawnDelay);
