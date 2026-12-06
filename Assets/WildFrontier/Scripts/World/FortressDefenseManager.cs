@@ -18,7 +18,7 @@ namespace WildFrontier.World
             EnsureLoaded();
             int index = (int)material;
             if (index < 0 || index >= Stock.Length || amount <= 0) return;
-            Stock[index] += amount;
+            Stock[index] = amount > 99999 - Stock[index] ? 99999 : Stock[index] + amount;
             PlayerPrefs.SetInt(Prefix + "Stock" + index, Stock[index]);
             PlayerPrefs.Save();
         }
@@ -26,7 +26,19 @@ namespace WildFrontier.World
         public static bool TryUpgrade(string upgradeId, out string message)
         {
             EnsureLoaded();
-            int level = PlayerPrefs.GetInt(Prefix + "Upgrade." + upgradeId, 0);
+            if (string.IsNullOrEmpty(upgradeId))
+            {
+                message = "Identifiant de fortification invalide.";
+                return false;
+            }
+
+            int level = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Upgrade." + upgradeId, 0), 0, 10);
+            if (level >= 10)
+            {
+                message = "Cette fortification a atteint son niveau maximal.";
+                return false;
+            }
+
             int timber = Costs[0] * (level + 1);
             int stone = Costs[1] * (level + 1);
             int metal = Costs[2] * (level + 1);
@@ -99,7 +111,7 @@ namespace WildFrontier.World
         {
             if (loaded) return;
             for (int i = 0; i < Stock.Length; i++)
-                Stock[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Stock" + i, 0));
+                Stock[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Stock" + i, 0), 0, 99999);
             loaded = true;
         }
 
