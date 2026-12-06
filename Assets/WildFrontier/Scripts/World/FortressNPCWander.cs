@@ -19,6 +19,9 @@ namespace WildFrontier.World
         private bool moving;
         private bool evacuating;
         private Vector3 assignedShelter;
+        private Transform playerTransform;
+        private float nextDistanceCheckTime;
+        private bool outsideSimulationRange;
 
         public void Configure(float radius, float speed, NPCActivity role = NPCActivity.Resident)
         {
@@ -46,11 +49,26 @@ namespace WildFrontier.World
         private void Start()
         {
             homePosition = transform.position;
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null) playerTransform = player.transform;
             ChooseNextDestination();
         }
 
         private void Update()
         {
+            if (Time.time >= nextDistanceCheckTime)
+            {
+                nextDistanceCheckTime = Time.time + 2f;
+                if (playerTransform == null)
+                {
+                    GameObject player = GameObject.FindGameObjectWithTag("Player");
+                    if (player != null) playerTransform = player.transform;
+                }
+                outsideSimulationRange = playerTransform != null &&
+                    (playerTransform.position - transform.position).sqrMagnitude > 95f * 95f;
+            }
+            if (outsideSimulationRange && !FortressSiegeManager.IsUnderAttack) return;
+
             if (FortressSiegeManager.IsUnderAttack)
             {
                 if (!evacuating)
