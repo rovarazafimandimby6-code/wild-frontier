@@ -46,12 +46,8 @@ namespace WildFrontier.UI
 
         private void Start()
         {
-            if (playButton != null) playButton.onClick.AddListener(StartOrResume);
-            if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
-            if (difficultyButton != null) difficultyButton.onClick.AddListener(CycleDifficulty);
-            if (sensitivityButton != null) sensitivityButton.onClick.AddListener(CycleSensitivity);
-            if (backButton != null) backButton.onClick.AddListener(CloseSettings);
-            if (pauseButton != null) pauseButton.onClick.AddListener(OpenMenu);
+            // CreateButton already registers each action during BuildInterface.
+            // Registering them again here made every tap execute twice.
             RefreshSettings();
         }
 
