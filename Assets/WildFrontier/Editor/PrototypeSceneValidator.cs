@@ -170,6 +170,13 @@ namespace WildFrontier.EditorTools
                     RequireComponent<CanvasGroup>(gameplayHud, ref errors);
                     RequireComponent<WildFrontier.InputSystem.PlayerMobileInputAdapter>(gameplayHud, ref errors);
                     RequireComponent<WildFrontier.Survival.SurvivalInventoryHUD>(gameplayHud, ref errors);
+                    WildFrontier.UI.SquadCommandButtonVisual[] orderButtons =
+                        gameplayHud.GetComponentsInChildren<WildFrontier.UI.SquadCommandButtonVisual>(true);
+                    if (orderButtons.Length != 4)
+                    {
+                        Debug.LogError("Wild Frontier validation: expected four highlighted squad order buttons, found " + orderButtons.Length + ".");
+                        errors++;
+                    }
                 }
             }
 
