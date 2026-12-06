@@ -10,7 +10,7 @@ namespace WildFrontier.Enemies
     {
         private static readonly List<BasicEnemyAI> ActiveEnemies = new List<BasicEnemyAI>(16);
         public enum CombatStyle { Agile, Balanced, Heavy }
-        public enum SiegeRole { Scout, Raider, Brute, Ranged, Leader }
+        public enum SiegeRole { Scout, Raider, Brute, Breacher, Ranged, Leader }
         private enum EnemyState { Patrol, Chase, Return, Dead }
 
         [Header("Target")]
@@ -61,6 +61,9 @@ namespace WildFrontier.Enemies
         private float leaderBoostRemaining;
         private float nextLeaderAuraTime;
         private int preferredSiegeSide;
+        private float nextRangedRepositionTime;
+        private Vector3 rangedRepositionPoint;
+        private bool hasRangedRepositionPoint;
 
         private void Awake()
         {
@@ -293,6 +296,13 @@ namespace WildFrontier.Enemies
                 agileStrafeDistance = 0f;
                 attackWindup = Mathf.Max(attackWindup, 0.65f);
             }
+            else if (role == SiegeRole.Breacher)
+            {
+                combatStyle = CombatStyle.Heavy;
+                agileStrafeDistance = 0f;
+                attackWindup = Mathf.Max(attackWindup, 0.8f);
+                attackRange = Mathf.Max(attackRange, 2.3f);
+            }
             else if (role == SiegeRole.Ranged)
             {
                 combatStyle = CombatStyle.Balanced;
@@ -339,11 +349,11 @@ namespace WildFrontier.Enemies
                 WildFrontier.World.FortressDefenseStructure structure = hasBreachedFortification
                     ? null
                     : WildFrontier.World.FortressDefenseStructure.FindBestSiegeTarget(
-                        transform.position, siegeRole == SiegeRole.Brute ? 20f : 13f, targetSide);
+                        transform.position, (siegeRole == SiegeRole.Brute || siegeRole == SiegeRole.Breacher) ? 20f : 13f, targetSide);
 
                 bool chooseStructure = structure != null &&
                     (combatTarget == null ||
-                     (siegeRole == SiegeRole.Brute) ||
+                     (siegeRole == SiegeRole.Brute || siegeRole == SiegeRole.Breacher) ||
                      (siegeRole == SiegeRole.Raider &&
                       (structure.transform.position - transform.position).sqrMagnitude <
                       (combatTarget.position - transform.position).sqrMagnitude));
@@ -428,7 +438,17 @@ namespace WildFrontier.Enemies
                         else
                         {
                             float distance = FlatDistance(transform.position, target.position);
-                            if (distance <= attackRange)
+                            if (siegeRole == SiegeRole.Ranged && distance <= attackRange)
+                            {
+                                if (HasClearShot()) TryStartAttack();
+                                else MoveRangedToClearAngle();
+                            }
+                            else if (siegeRole == SiegeRole.Ranged && distance < stoppingDistance)
+                            {
+                                Vector3 away = Vector3.ProjectOnPlane(transform.position - target.position, Vector3.up).normalized;
+                                MoveTowards(target.position + away * stoppingDistance, chaseSpeed * 0.8f);
+                            }
+                            else if (distance <= attackRange)
                                 TryStartAttack();
                             else if (combatStyle == CombatStyle.Agile && distance <= agileStrafeDistance)
                                 MoveAgileAroundTarget();
@@ -544,7 +564,12 @@ namespace WildFrontier.Enemies
             {
                 WildFrontier.World.FortressDefenseStructure structure =
                     target.GetComponent<WildFrontier.World.FortressDefenseStructure>();
-                if (structure != null) structure.ApplyDamage(attackDamage);
+                if (structure != null)
+                {
+                    float siegeDamage = siegeRole == SiegeRole.Breacher ? attackDamage * 1.75f :
+                        siegeRole == SiegeRole.Brute ? attackDamage * 1.35f : attackDamage;
+                    structure.ApplyDamage(siegeDamage);
+                }
                 return;
             }
 
@@ -573,6 +598,37 @@ namespace WildFrontier.Enemies
             if (playerHealth == null) playerHealth = target.GetComponentInParent<HealthComponent>();
             if (playerHealth != null)
                 playerHealth.ApplyDamage(attackDamage);
+        }
+
+        private bool HasClearShot()
+        {
+            if (target == null) return false;
+            Vector3 origin = transform.position + Vector3.up * 1.25f;
+            Vector3 destination = target.position + Vector3.up * 0.9f;
+            Vector3 ray = destination - origin;
+            float distance = ray.magnitude;
+            if (distance <= 0.01f) return true;
+            if (!Physics.Raycast(origin, ray.normalized, out RaycastHit hit, distance + 0.4f)) return true;
+            return hit.transform == target || hit.transform.IsChildOf(target);
+        }
+
+        private void MoveRangedToClearAngle()
+        {
+            if (target == null) return;
+            if (!hasRangedRepositionPoint || Time.time >= nextRangedRepositionTime)
+            {
+                Vector3 toward = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up).normalized;
+                Vector3 lateral = Vector3.Cross(Vector3.up, toward) * (Random.value < 0.5f ? -1f : 1f);
+                rangedRepositionPoint = transform.position + lateral * 3.5f;
+                nextRangedRepositionTime = Time.time + 2.2f;
+                hasRangedRepositionPoint = true;
+            }
+            if (FlatDistance(transform.position, rangedRepositionPoint) < 0.65f)
+            {
+                hasRangedRepositionPoint = false;
+                return;
+            }
+            MoveTowards(rangedRepositionPoint, chaseSpeed * 0.85f);
         }
 
         private void FaceTarget()
@@ -624,7 +680,7 @@ namespace WildFrontier.Enemies
         private void UpdateLeaderAura()
         {
             if (Time.time < nextLeaderAuraTime) return;
-            nextLeaderAuraTime = Time.time + 3.5f;
+            nextLeaderAuraTime = Time.time + 5f;
             for (int i = ActiveEnemies.Count - 1; i >= 0; i--)
             {
                 BasicEnemyAI ally = ActiveEnemies[i];
@@ -632,7 +688,7 @@ namespace WildFrontier.Enemies
                     ally.health == null || !ally.health.IsAlive)
                     continue;
                 if ((ally.transform.position - transform.position).sqrMagnitude <= 18f * 18f)
-                    ally.ReceiveLeaderRally(4.5f);
+                    ally.ReceiveLeaderRally(3.5f);
             }
         }
 
