@@ -5,8 +5,8 @@ namespace WildFrontier.Animation
     public sealed class ProceduralLocomotionMotion : MonoBehaviour
     {
         [SerializeField] private Transform visualRoot;
-        [SerializeField, Min(0f)] private float walkBobHeight = 0.035f;
-        [SerializeField, Min(0f)] private float runBobHeight = 0.065f;
+        [SerializeField, Min(0f)] private float walkBobHeight = 0.012f;
+        [SerializeField, Min(0f)] private float runBobHeight = 0.024f;
         [SerializeField, Min(0f)] private float leanAngle = 5f;
         [SerializeField, Min(0.1f)] private float animationSpeed = 8f;
 
@@ -15,6 +15,7 @@ namespace WildFrontier.Animation
         private Quaternion baseLocalRotation;
         private Vector3 lastPosition;
         private float phase;
+        private float bobVelocity;
 
         public void Initialize(Transform visual)
         {
@@ -69,11 +70,15 @@ namespace WildFrontier.Animation
 
             float bobAmount = Mathf.Lerp(walkBobHeight, runBobHeight, normalizedSpeed);
             float bob = speed > 0.12f ? Mathf.Abs(Mathf.Sin(phase * 2f)) * bobAmount : 0f;
-            visualRoot.localPosition = baseLocalPosition + Vector3.up * bob;
+            float smoothedBob = Mathf.SmoothDamp(visualRoot.localPosition.y - baseLocalPosition.y,
+                bob, ref bobVelocity, 0.08f);
+            visualRoot.localPosition = baseLocalPosition + Vector3.up * smoothedBob;
 
             float sideLean = Mathf.Clamp(Vector3.Dot(transform.InverseTransformDirection(horizontalVelocity) * 1.5f, Vector3.right), -leanAngle, leanAngle);
             float forwardLean = -normalizedSpeed * leanAngle;
-            visualRoot.localRotation = baseLocalRotation * Quaternion.Euler(forwardLean, 0f, -sideLean);
+            Quaternion desiredRotation = baseLocalRotation * Quaternion.Euler(forwardLean, 0f, -sideLean);
+            visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, desiredRotation,
+                1f - Mathf.Exp(-10f * Time.deltaTime));
         }
     }
 }
