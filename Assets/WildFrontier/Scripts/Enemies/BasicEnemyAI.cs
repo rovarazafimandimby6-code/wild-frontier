@@ -43,6 +43,7 @@ namespace WildFrontier.Enemies
         private Vector3 patrolPoint;
         private Vector3 lastKnownTargetPosition;
         private float verticalVelocity;
+        private Vector3 horizontalVelocity;
         private float lostTargetTimer;
         private float nextAttackTime;
         private bool attackWindupActive;
@@ -660,14 +661,24 @@ namespace WildFrontier.Enemies
             {
                 direction.Normalize();
                 Quaternion facing = Quaternion.LookRotation(direction, Vector3.up);
-                transform.rotation = Quaternion.Slerp(transform.rotation, facing, rotationSpeed * Time.deltaTime);
+                float turnBlend = 1f - Mathf.Exp(-rotationSpeed * Time.deltaTime);
+                transform.rotation = Quaternion.Slerp(transform.rotation, facing, turnBlend);
             }
 
             if (controller.isGrounded && verticalVelocity < 0f)
                 verticalVelocity = -2f;
 
             verticalVelocity -= gravity * Time.deltaTime;
-            Vector3 velocity = direction.sqrMagnitude > 0.04f ? direction * speed : Vector3.zero;
+            Vector3 desiredHorizontal = direction.sqrMagnitude > 0.04f
+                ? direction * Mathf.Max(0f, speed) : Vector3.zero;
+            float response = desiredHorizontal.sqrMagnitude > 0.01f ? 12f : 20f;
+            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity,
+                desiredHorizontal, response * Time.deltaTime);
+            if (desiredHorizontal.sqrMagnitude < 0.01f &&
+                horizontalVelocity.sqrMagnitude < 0.0025f)
+                horizontalVelocity = Vector3.zero;
+
+            Vector3 velocity = horizontalVelocity;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
         }
@@ -812,7 +823,8 @@ namespace WildFrontier.Enemies
             Vector3 direction = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up);
             if (direction.sqrMagnitude < 0.01f) return;
             Quaternion facing = Quaternion.LookRotation(direction.normalized, Vector3.up);
-            transform.rotation = Quaternion.Slerp(transform.rotation, facing, rotationSpeed * Time.deltaTime);
+            float turnBlend = 1f - Mathf.Exp(-rotationSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, facing, turnBlend);
         }
 
         private void MoveAgileAroundTarget()
