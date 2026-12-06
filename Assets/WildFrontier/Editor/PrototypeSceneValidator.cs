@@ -153,10 +153,21 @@ namespace WildFrontier.EditorTools
             else
             {
                 RequireComponent<GraphicRaycaster>(canvas.gameObject, ref errors);
-                RequireComponent<WildFrontier.InputSystem.PlayerMobileInputAdapter>(canvas.gameObject, ref errors);
-                RequireComponent<WildFrontier.Survival.SurvivalInventoryHUD>(canvas.gameObject, ref errors);
-                RequireComponent<WildFrontier.Options.GameOptionsHUD>(canvas.gameObject, ref errors);
                 RequireComponent<WildFrontier.UI.PlayerHealthBar>(canvas.gameObject, ref errors);
+                RequireComponent<WildFrontier.UI.PlayerStaminaBar>(canvas.gameObject, ref errors);
+                RequireComponent<WildFrontier.UI.HomeScreenController>(canvas.gameObject, ref errors);
+                GameObject gameplayHud = GameObject.Find("Gameplay HUD");
+                if (gameplayHud == null)
+                {
+                    Debug.LogError("Wild Frontier validation: Gameplay HUD root missing.");
+                    errors++;
+                }
+                else
+                {
+                    RequireComponent<CanvasGroup>(gameplayHud, ref errors);
+                    RequireComponent<WildFrontier.InputSystem.PlayerMobileInputAdapter>(gameplayHud, ref errors);
+                    RequireComponent<WildFrontier.Survival.SurvivalInventoryHUD>(gameplayHud, ref errors);
+                }
             }
 
             RequireSceneComponent<WildFrontier.InputSystem.FloatingJoystick>(roots, "movement joystick", ref errors);
