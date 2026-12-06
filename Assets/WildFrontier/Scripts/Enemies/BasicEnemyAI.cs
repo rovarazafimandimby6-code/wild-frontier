@@ -72,6 +72,9 @@ namespace WildFrontier.Enemies
         private Transform ignoredTarget;
         private float ignoreTargetUntil;
         private bool hasRetreatedAtLowHealth;
+        private Transform playerForDistanceCheck;
+        private float nextDistanceCheckTime;
+        private bool outsideSimulationRange;
 
         private void Awake()
         {
@@ -356,6 +359,27 @@ namespace WildFrontier.Enemies
         {
             if (state == EnemyState.Dead) return;
             UpdateHitFlash();
+            if (Time.time >= nextDistanceCheckTime)
+            {
+                nextDistanceCheckTime = Time.time + 1f;
+                if (playerForDistanceCheck == null)
+                {
+                    GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+                    if (playerObject != null) playerForDistanceCheck = playerObject.transform;
+                }
+                outsideSimulationRange = playerForDistanceCheck != null &&
+                    (playerForDistanceCheck.position - transform.position).sqrMagnitude > 125f * 125f;
+            }
+            if (outsideSimulationRange && !WildFrontier.World.FortressSiegeManager.IsUnderAttack)
+            {
+                if (state == EnemyState.Chase || state == EnemyState.Return)
+                {
+                    target = null;
+                    targetIsStructure = false;
+                    state = EnemyState.Patrol;
+                }
+                return;
+            }
             if (!hasRetreatedAtLowHealth && (siegeRole == SiegeRole.Scout || siegeRole == SiegeRole.Raider) &&
                 health != null && health.MaxHealth > 0f && health.CurrentHealth / health.MaxHealth <= 0.2f)
             {
