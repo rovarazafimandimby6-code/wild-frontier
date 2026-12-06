@@ -154,7 +154,12 @@ namespace WildFrontier.World
             direction = (direction + new Vector3(Random.Range(-0.08f, 0.08f), 0f,
                 Random.Range(-0.08f, 0.08f))).normalized;
             Vector3 position = fortressCenter + direction * Random.Range(spawnRadius - 2f, spawnRadius + 2f);
-            position.y = 0f;
+            position.y = fortressCenter.y + 80f;
+            if (Physics.Raycast(position, Vector3.down, out RaycastHit groundHit,
+                180f, ~0, QueryTriggerInteraction.Ignore))
+                position.y = groundHit.point.y + 0.08f;
+            else
+                position.y = fortressCenter.y;
 
             GameObject enemy = new GameObject("Siege Wave " + waveNumber + " - " + roleName);
             enemy.transform.position = position;
@@ -263,7 +268,16 @@ namespace WildFrontier.World
 
         private static Material CreateRoleMaterial(Color color)
         {
-            Material material = new Material(Shader.Find("Standard"));
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Unlit/Color");
+            if (shader == null)
+            {
+                Debug.LogError("Wild Frontier: aucun shader compatible pour les matériaux des vagues.");
+                return null;
+            }
+
+            Material material = new Material(shader);
             material.color = color;
             return material;
         }
@@ -279,7 +293,7 @@ namespace WildFrontier.World
             Collider partCollider = part.GetComponent<Collider>();
             if (partCollider != null) Destroy(partCollider);
             Renderer partRenderer = part.GetComponent<Renderer>();
-            if (partRenderer != null) partRenderer.sharedMaterial = material;
+            if (partRenderer != null && material != null) partRenderer.sharedMaterial = material;
         }
     }
 }
