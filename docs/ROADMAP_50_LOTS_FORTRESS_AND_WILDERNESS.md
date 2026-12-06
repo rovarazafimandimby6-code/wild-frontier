@@ -137,3 +137,14 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Le HUD mobile affiche une jauge compacte sous la barre de santé, avec une couleur qui évolue selon la réserve.
 - Les bruits de course ne sont émis que lorsque le sprint est réellement actif : une demande de sprint sans endurance ne déclenche pas de bruit de sprint.
 - Modifications enregistrées sur `dev`. Vérification statique uniquement ; compilation Unity et essai sur appareil non effectués.
+
+
+## Interface d'accueil et blessures — 6 décembre 2026
+
+- Ajout d'un véritable écran d'accueil plein écran en français, avec identité du jeu, briefing de terrain, bouton Commencer, accès aux options et rappel du mode solo hors ligne.
+- L'accueil met la simulation en pause ; le bouton MENU ouvre le même panneau pendant la partie et permet de reprendre sans recharger la scène.
+- Les options d'accueil permettent de modifier la difficulté et la sensibilité de caméra ; les valeurs restent gérées par le système de préférences existant.
+- Le HUD de jeu est maintenant séparé du menu afin que l'accueil et la pause puissent l'afficher/masquer sans désactiver les systèmes de jeu.
+- Blessures tactiques : sous 55 % de santé, la vitesse est légèrement réduite ; sous 25 %, la pénalité devient plus marquée. Les soins restaurent progressivement la mobilité en même temps que la santé.
+- La barre de santé change de couleur selon l'état du joueur.
+- Modifications enregistrées sur `dev`. Contrôle statique uniquement ; pas de compilation Unity ni de test appareil.
