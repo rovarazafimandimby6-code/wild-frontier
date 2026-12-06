@@ -186,6 +186,8 @@ namespace WildFrontier.UI
         {
             hasStarted = true;
             fadeTarget = 0f;
+            overlayGroup.interactable = false;
+            overlayGroup.blocksRaycasts = false;
             gameplayHud.alpha = 1f;
             gameplayHud.interactable = true;
             gameplayHud.blocksRaycasts = true;
@@ -200,6 +202,8 @@ namespace WildFrontier.UI
             gameplayHud.blocksRaycasts = false;
             overlay.SetActive(true);
             overlayGroup.alpha = 0f;
+            overlayGroup.interactable = true;
+            overlayGroup.blocksRaycasts = true;
             fadeTarget = 1f;
             mainPanel.SetActive(true);
             briefingPanel.SetActive(true);
