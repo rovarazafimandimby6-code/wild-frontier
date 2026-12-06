@@ -74,7 +74,7 @@ namespace WildFrontier.World
             if (waitingForWaveClear && spawnedEnemies.Count == 0)
             {
                 waitingForWaveClear = false;
-                FortressBattleLedger.RecordWaveCleared();
+                FortressBattleLedger.RecordWaveCleared(waveNumber);
                 // Salvage scales with losses recorded during this specific wave.
                 int guardLosses = Mathf.Max(0, FortressBattleLedger.GuardsLost - guardsLostAtWaveStart);
                 int structureLosses = Mathf.Max(0, FortressBattleLedger.StructuresDestroyed - structuresLostAtWaveStart);
