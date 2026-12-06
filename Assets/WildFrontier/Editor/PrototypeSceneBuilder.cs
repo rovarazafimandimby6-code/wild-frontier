@@ -30,6 +30,7 @@ namespace WildFrontier.EditorTools
             CreateMysteryArtifacts();
             CreateDefenseSupplyCaches();
             CreateFortressLife();
+            CreateEmergencyShelterMarkers();
             CreateFortressApproachBarricades();
             CreateFortressWatchtowers();
             Light fortressAlarmLight = CreateFortressAlarm();
