@@ -14,10 +14,15 @@ namespace WildFrontier.Combat
         public event Action<float, float> HealthChanged;
         public event Action Died;
 
-        private void Awake() => CurrentHealth = maxHealth;
+        private void Awake()
+        {
+            maxHealth = IsFinite(maxHealth) ? Mathf.Max(1f, maxHealth) : 100f;
+            CurrentHealth = maxHealth;
+        }
 
         public void SetMaxHealth(float value)
         {
+            if (!IsFinite(value)) return;
             maxHealth = Mathf.Max(1f, value);
             CurrentHealth = maxHealth;
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
@@ -27,7 +32,7 @@ namespace WildFrontier.Combat
 
         public void ApplyDamage(float amount)
         {
-            if (!IsAlive || IsInvulnerable || amount <= 0f) return;
+            if (!IsAlive || IsInvulnerable || !IsFinite(amount) || amount <= 0f) return;
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
             if (CurrentHealth <= 0f)
@@ -39,7 +44,7 @@ namespace WildFrontier.Combat
 
         public void Restore(float amount)
         {
-            if (!IsAlive || amount <= 0f) return;
+            if (!IsAlive || !IsFinite(amount) || amount <= 0f) return;
             CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + amount);
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
@@ -48,6 +53,11 @@ namespace WildFrontier.Combat
         {
             CurrentHealth = maxHealth;
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
     }
 }
