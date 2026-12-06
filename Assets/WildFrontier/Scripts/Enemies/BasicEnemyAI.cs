@@ -122,6 +122,25 @@ namespace WildFrontier.Enemies
             return count;
         }
 
+        public static void AlertNearbyEnemies(Vector3 alarmPosition, float alertRadius)
+        {
+            float radiusSquared = alertRadius * alertRadius;
+            for (int i = ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                BasicEnemyAI enemy = ActiveEnemies[i];
+                if (enemy == null || !enemy.isActiveAndEnabled || enemy.health == null || !enemy.health.IsAlive)
+                {
+                    ActiveEnemies.RemoveAt(i);
+                    continue;
+                }
+                if ((enemy.transform.position - alarmPosition).sqrMagnitude > radiusSquared) continue;
+                enemy.state = EnemyState.Chase;
+                enemy.lastKnownTargetPosition = alarmPosition;
+                enemy.lostTargetTimer = 0f;
+                enemy.nextTargetSelectionTime = 0f;
+            }
+        }
+
         public static BasicEnemyAI FindNearestAlive(Vector3 position, float maxDistance)
         {
             float bestDistanceSquared = maxDistance * maxDistance;
