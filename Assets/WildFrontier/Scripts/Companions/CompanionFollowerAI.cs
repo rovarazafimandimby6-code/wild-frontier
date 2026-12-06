@@ -27,6 +27,7 @@ namespace WildFrontier.Companions
         private float nextTargetScanTime;
         private BasicEnemyAI enemyTarget;
         private float guardianReviveProgress;
+        private float nextReviveAttemptTime;
         private float nextRecallNoticeTime;
 
         private void Awake()
@@ -183,12 +184,19 @@ namespace WildFrontier.Companions
 
             ApplyGravityOnly();
             guardianReviveProgress += Time.deltaTime;
-            if (guardianReviveProgress >= 2.4f)
+            if (guardianReviveProgress >= 2.4f && Time.time >= nextReviveAttemptTime)
             {
                 if (respawn.TryCompanionRevive(0.35f))
                 {
                     guardianReviveProgress = 0f;
                     nextAttackTime = Time.time + 1f;
+                }
+                else
+                {
+                    // Avoid hammering the respawn controller every frame if another
+                    // state transition temporarily prevents the revive.
+                    guardianReviveProgress = 1.8f;
+                    nextReviveAttemptTime = Time.time + 1.2f;
                 }
             }
         }
