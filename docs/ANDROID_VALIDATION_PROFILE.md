@@ -4,6 +4,7 @@
 
 Profil conservateur prévu pour les téléphones Android d'entrée de gamme, dont un appareil avec 4 Go de RAM :
 - Unity 2022.3.20f1, Android Build Support, SDK/NDK et OpenJDK Unity.
+- Identifiant d'application : `com.wildfrontier.survival` ; orientation paysage ; architecture ARM64 ; Android minimum API 23.
 - Cible initiale : 30 FPS ; aucune promesse de 30 FPS constants avant mesure.
 - Ombres dures à basse résolution, distance d'ombre limitée à 32 m.
 - Une lumière pixelisée au maximum, anticrénelage désactivé, filtrage anisotrope désactivé.
