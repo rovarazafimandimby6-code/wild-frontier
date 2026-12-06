@@ -990,8 +990,8 @@ namespace WildFrontier.EditorTools
                 new Vector3(8f, 6f, 6f), darkTimber);
             CreateBlock("Rova Palace Upper Gallery", new Vector3(-29f, 10.1f, -28f),
                 new Vector3(9f, 1.2f, 6.8f), redBrick);
-            CreateBodyPart("Rova Palace Roof", PrimitiveType.Cube, transformForWorld(),
-                new Vector3(-29f, 11.2f, -28f), new Vector3(10f, 1.2f, 8f), roofTile);
+            CreatePitchedRoof("Rova Palace Roof", transformForWorld(),
+                new Vector3(-29f, 11.5f, -28f), 10.4f, 8.4f, 25f, roofTile, darkTimber);
             CreateBlock("Rova Palace Front Veranda", new Vector3(-29f, 6.2f, -23.8f),
                 new Vector3(10f, 0.35f, 2.2f), darkTimber);
             CreateBlock("Rova Palace Left Wing", new Vector3(-35.5f, 5.5f, -28f),
@@ -1040,16 +1040,52 @@ namespace WildFrontier.EditorTools
         {
             GameObject house = new GameObject(name);
             house.transform.position = position;
+            Material glass = CreateEnemyMaterial(new Color(0.12f, 0.24f, 0.27f));
             CreateBodyPart("House Walls", PrimitiveType.Cube, house.transform,
                 new Vector3(0f, 1.5f, 0f), new Vector3(5f, 3f, 4f), wall);
-            CreateBodyPart("House Roof", PrimitiveType.Cube, house.transform,
-                new Vector3(0f, 3.25f, 0f), new Vector3(5.8f, 0.65f, 4.8f), roof);
+            CreatePitchedRoof("House Roof", house.transform,
+                new Vector3(0f, 3.55f, 0f), 5.9f, 4.9f, 28f, roof, timber);
             CreateBodyPart("House Door", PrimitiveType.Cube, house.transform,
                 new Vector3(0f, 0.95f, -2.03f), new Vector3(0.85f, 1.9f, 0.08f), timber);
-            CreateBodyPart("House Window Left", PrimitiveType.Cube, house.transform,
-                new Vector3(-1.55f, 1.8f, -2.05f), new Vector3(0.72f, 0.72f, 0.08f), timber);
-            CreateBodyPart("House Window Right", PrimitiveType.Cube, house.transform,
-                new Vector3(1.55f, 1.8f, -2.05f), new Vector3(0.72f, 0.72f, 0.08f), timber);
+            CreateBodyPart("Door Header", PrimitiveType.Cube, house.transform,
+                new Vector3(0f, 1.98f, -2.08f), new Vector3(1.12f, 0.14f, 0.16f), timber);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * 1.55f;
+                CreateBodyPart("Window Glass", PrimitiveType.Cube, house.transform,
+                    new Vector3(x, 1.8f, -2.055f), new Vector3(0.54f, 0.54f, 0.035f), glass);
+                CreateBodyPart("Window Frame", PrimitiveType.Cube, house.transform,
+                    new Vector3(x, 1.8f, -2.09f), new Vector3(0.76f, 0.76f, 0.08f), timber);
+                CreateBodyPart("Window Crossbar", PrimitiveType.Cube, house.transform,
+                    new Vector3(x, 1.8f, -2.15f), new Vector3(0.62f, 0.075f, 0.055f), timber);
+                CreateBodyPart("Window Shutter", PrimitiveType.Cube, house.transform,
+                    new Vector3(x + side * 0.48f, 1.8f, -2.04f), new Vector3(0.18f, 0.78f, 0.12f), roof);
+            }
+        }
+
+        private static void CreatePitchedRoof(string name, Transform parent, Vector3 ridgePosition,
+            float width, float depth, float angle, Material roofMaterial, Material trimMaterial)
+        {
+            GameObject roofRoot = new GameObject(name);
+            roofRoot.transform.SetParent(parent, false);
+            roofRoot.transform.localPosition = ridgePosition;
+            float radians = angle * Mathf.Deg2Rad;
+            float halfRun = width * 0.25f;
+            float panelLength = Mathf.Sqrt(halfRun * halfRun + halfRun * halfRun *
+                Mathf.Tan(radians) * Mathf.Tan(radians)) * 2f + 0.25f;
+            float drop = halfRun * Mathf.Tan(radians);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                GameObject panel = CreateBodyPart("Sloped Roof Panel", PrimitiveType.Cube,
+                    roofRoot.transform, new Vector3(side * halfRun, -drop * 0.5f, 0f),
+                    new Vector3(panelLength, 0.32f, depth), roofMaterial);
+                panel.transform.localRotation = Quaternion.Euler(0f, 0f, -side * angle);
+                CreateBodyPart("Roof Eave Fascia", PrimitiveType.Cube, roofRoot.transform,
+                    new Vector3(side * (halfRun * 2f), -drop, 0f),
+                    new Vector3(0.22f, 0.38f, depth + 0.12f), trimMaterial);
+            }
+            CreateBodyPart("Roof Ridge Beam", PrimitiveType.Cube, roofRoot.transform,
+                new Vector3(0f, 0.08f, 0f), new Vector3(0.24f, 0.24f, depth + 0.18f), trimMaterial);
         }
 
         private static void CreateRavinala(string name, Vector3 position, Material leaves)
@@ -2919,9 +2955,11 @@ namespace WildFrontier.EditorTools
             CreateWatchTower("Southeast Watchtower", new Vector3(16f, 0f, 50f), stone, darkWood, roof);
 
             CreateBlock("Barracks", new Vector3(-8f, 1.5f, 39f), new Vector3(8f, 3f, 6f));
-            CreateBlock("Barracks Roof", new Vector3(-8f, 3.5f, 39f), new Vector3(8.8f, 1f, 6.8f));
+            CreatePitchedRoof("Barracks Roof", transformForWorld(),
+                new Vector3(-8f, 4.05f, 39f), 8.8f, 6.8f, 27f, roof, darkWood);
             CreateBlock("Storehouse", new Vector3(8f, 1.2f, 43f), new Vector3(6f, 2.4f, 5f));
-            CreateBlock("Storehouse Roof", new Vector3(8f, 2.8f, 43f), new Vector3(6.8f, 0.8f, 5.8f));
+            CreatePitchedRoof("Storehouse Roof", transformForWorld(),
+                new Vector3(8f, 3.25f, 43f), 6.8f, 5.8f, 27f, roof, darkWood);
 
             CreateBlock("Training Yard Fence North", new Vector3(0f, 0.7f, 47f), new Vector3(7f, 1.4f, 0.25f));
             CreateBlock("Training Yard Fence West", new Vector3(-3.4f, 0.7f, 44f), new Vector3(0.25f, 1.4f, 6f));
