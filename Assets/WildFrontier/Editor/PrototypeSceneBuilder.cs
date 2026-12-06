@@ -44,7 +44,7 @@ namespace WildFrontier.EditorTools
             WildFrontier.World.FortressSiegeManager siegeManager =
                 player.AddComponent<WildFrontier.World.FortressSiegeManager>();
             siegeManager.Configure(fortressAlarmLight, new Vector3(0f, 0f, 38f), 32f,
-                new Vector3(-1f, 0f, 37f));
+                new Vector3(-1f, 0f, 37f), new Vector3(10f, 0f, 43f));
             WildFrontier.World.FortressSiegeWaveDirector waveDirector =
                 player.AddComponent<WildFrontier.World.FortressSiegeWaveDirector>();
             waveDirector.Configure(new Vector3(0f, 0f, 38f), 26f, 16, 22f, 28f);
@@ -2286,6 +2286,27 @@ namespace WildFrontier.EditorTools
             WildFrontier.World.FortressBarricadeVisual damageVisual =
                 barricade.AddComponent<WildFrontier.World.FortressBarricadeVisual>();
             damageVisual.Configure(defense, braceRenderers);
+        }
+
+        private static void CreateEmergencyShelterMarkers()
+        {
+            Material markerMaterial = CreateEnemyMaterial(new Color(0.22f, 0.38f, 0.24f));
+            Vector3[] points = { new Vector3(-1f, 0.03f, 37f), new Vector3(10f, 0.03f, 43f) };
+            string[] names = { "Primary Evacuation Shelter", "Secondary Evacuation Shelter" };
+            for (int i = 0; i < points.Length; i++)
+            {
+                GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                marker.name = names[i];
+                marker.transform.position = points[i];
+                marker.transform.localScale = new Vector3(2.8f, 0.035f, 2.8f);
+                Renderer renderer = marker.GetComponent<Renderer>();
+                if (renderer != null) renderer.material = markerMaterial;
+                Collider collider = marker.GetComponent<Collider>();
+                if (collider != null) Object.DestroyImmediate(collider);
+                GameObject sign = CreateBodyPart(names[i] + " Sign", PrimitiveType.Cube,
+                    marker.transform, new Vector3(0f, 0.85f, 0f),
+                    new Vector3(0.9f, 0.65f, 0.12f), markerMaterial);
+            }
         }
 
         private static Light CreateFortressAlarm()
