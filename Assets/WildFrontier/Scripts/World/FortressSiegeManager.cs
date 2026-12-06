@@ -18,6 +18,7 @@ namespace WildFrontier.World
         [SerializeField, Min(0f)] private float alarmHoldDuration = 4f;
         [SerializeField, Min(0.05f)] private float flashInterval = 0.35f;
 
+        private static Material reserveGuardMaterial;
         private Light alarmLight;
         private Vector3 fortressCenter;
         private float nextScanTime;
@@ -97,13 +98,30 @@ namespace WildFrontier.World
             {
                 GameObject reserve = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 reserve.name = "Fortress Reserve Guard " + (i + 1);
-                reserve.transform.position = shelter + new Vector3(i == 0 ? -1.4f : 1.4f, 0f, -1.2f);
+                Vector3 guardPosition = shelter + new Vector3(i == 0 ? -1.4f : 1.4f, 30f, -1.2f);
+                if (Physics.Raycast(guardPosition, Vector3.down, out RaycastHit groundHit,
+                    60f, ~0, QueryTriggerInteraction.Ignore))
+                    guardPosition.y = groundHit.point.y;
+                else
+                    guardPosition.y = shelter.y;
+                reserve.transform.position = guardPosition;
                 reserve.transform.localScale = new Vector3(0.82f, 1f, 0.82f);
                 Renderer body = reserve.GetComponent<Renderer>();
                 if (body != null)
                 {
-                    body.material = new Material(Shader.Find("Standard"));
-                    body.material.color = new Color(0.24f, 0.29f, 0.22f);
+                    if (reserveGuardMaterial == null)
+                    {
+                        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                        if (shader == null) shader = Shader.Find("Standard");
+                        if (shader == null) shader = Shader.Find("Unlit/Color");
+                        if (shader != null)
+                        {
+                            reserveGuardMaterial = new Material(shader);
+                            reserveGuardMaterial.color = new Color(0.24f, 0.29f, 0.22f);
+                        }
+                    }
+                    if (reserveGuardMaterial != null)
+                        body.sharedMaterial = reserveGuardMaterial;
                 }
                 HealthComponent reserveHealth = reserve.AddComponent<HealthComponent>();
                 reserveHealth.SetMaxHealth(90f);
