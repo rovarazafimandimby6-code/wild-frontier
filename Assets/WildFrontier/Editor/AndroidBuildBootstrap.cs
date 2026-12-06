@@ -17,7 +17,15 @@ namespace WildFrontier.EditorTools
             if (report == null || report.summary.platform != BuildTarget.Android)
                 return;
 
-            Debug.Log("Wild Frontier: generating the first playable scene before Android build.");
+            Debug.Log("Wild Frontier: applying Android player settings and generating the playable scene.");
+            PlayerSettings.productName = "WILD FRONTIER";
+            PlayerSettings.companyName = "Wild Frontier";
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.wildfrontier.survival");
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
+            PlayerSettings.runInBackground = false;
+
             PrototypeSceneBuilder.Build();
             if (!PrototypeSceneValidator.ValidateScene())
                 throw new BuildFailedException("Wild Frontier: scene validation reported structural errors.");
