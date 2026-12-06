@@ -21,10 +21,10 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 
 ## Ennemis et tactiques de siège
 
-13. Groupes d'assaut séparés entre front, flanc ouest et flanc est.
-14. Rôle de briseur qui cible les structures les plus fragiles.
-15. Tireurs qui gardent une distance et changent de position si leur ligne de tir est bloquée.
-16. Chefs de raid avec aura limitée et temps de récupération.
+13. **Groupes d'assaut séparés entre front, flanc ouest et flanc est. CODE AJOUTÉ** : chaque vague répartit ses ennemis sur trois couloirs d'approche avec une légère dispersion ; les raiders conservent leur préférence de flanc.
+14. **Rôle de briseur qui cible les structures les plus fragiles. CODE AJOUTÉ** : spécialiste lourd introduit à partir de la vague 5, priorité aux fortifications et dégâts majorés contre les structures.
+15. **Tireurs mobiles. CODE AJOUTÉ** : maintien d'une distance de tir, vérification de ligne de vue et déplacement latéral limité si un obstacle bloque le tir ; déplacement direct sans NavMesh.
+16. **Chefs de raid avec aura limitée et temps de récupération. CODE AJOUTÉ** : aura de ralliement de 3,5 s, rayon réduit et délai de relance de 5 s.
 17. Éclaireurs qui tentent de détourner les gardes.
 18. Ennemis qui abandonnent une cible inaccessible après un délai.
 19. Détection de congestion pour réduire les ennemis empilés au même endroit.
@@ -75,4 +75,6 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 - Le nouveau système de tours a été ajouté dans `FortressWatchtowerTurret.cs` et intégré au constructeur de scène.
 - Les balises d'état, réservistes de siège, replis des gardes blessés, états visuels des barricades, deux refuges et récompenses pondérées selon les pertes sont codés ; ils restent à compiler et tester dans Unity/Android.
 - La sélection de cible des tours utilise une vérification de visibilité afin d'éviter de tirer à travers les murs.
+- Les lots 13 à 16 sont codés : trois couloirs d'assaut, briseur spécialisé, repositionnement latéral des tireurs et aura de chef temporisée.
+- Une déclaration dupliquée et mal formée dans le directeur de vagues a été corrigée pendant cette passe ; les fichiers concernés ont été relus sur `dev`.
 - **Aucun de ces ajouts n'est déclaré validé en jeu** tant qu'Unity n'a pas compilé la scène et qu'un test Android n'a pas été effectué.
