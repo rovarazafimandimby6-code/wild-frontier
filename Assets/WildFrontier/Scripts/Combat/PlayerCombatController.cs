@@ -29,6 +29,7 @@ namespace WildFrontier.Combat
             if (!CanAttack) return false;
 
             nextAttackTime = Time.time + cooldown;
+            BasicEnemyAI.ReportNoise(transform.position, 24f, transform, 6f);
             Vector3 origin = transform.position + Vector3.up * attackHeight;
             Vector3 center = origin + transform.forward * range;
             Collider[] hits = Physics.OverlapSphere(center, radius, ~0, QueryTriggerInteraction.Ignore);
