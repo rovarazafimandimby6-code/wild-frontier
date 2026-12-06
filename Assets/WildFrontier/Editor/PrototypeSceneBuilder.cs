@@ -107,7 +107,8 @@ namespace WildFrontier.EditorTools
             {
                 if (existing[i].path == ScenePath)
                 {
-                    existing[i].enabled = true;
+                    // Recreate the entry so Unity refreshes its GUID after scene generation.
+                    existing[i] = new EditorBuildSettingsScene(ScenePath, true);
                     EditorBuildSettings.scenes = existing;
                     return;
                 }
