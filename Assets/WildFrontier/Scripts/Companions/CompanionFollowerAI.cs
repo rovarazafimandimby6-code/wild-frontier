@@ -26,6 +26,8 @@ namespace WildFrontier.Companions
         private float nextAttackTime;
         private float nextTargetScanTime;
         private BasicEnemyAI enemyTarget;
+        private float guardianReviveProgress;
+        private float nextRecallNoticeTime;
 
         private void Awake()
         {
@@ -78,6 +80,21 @@ namespace WildFrontier.Companions
                 if (player == null) return;
             }
 
+            HealthComponent playerHealth = player.GetComponent<HealthComponent>();
+            if (role == CompanionRole.Guardian && playerHealth != null && !playerHealth.IsAlive)
+            {
+                RescueDownedPlayer();
+                return;
+            }
+
+            float playerDistance = Vector3.Distance(transform.position, player.position);
+            if (playerDistance > 20f)
+            {
+                enemyTarget = null;
+                RecallToPlayer();
+                return;
+            }
+
             if (Time.time >= nextTargetScanTime)
             {
                 FindEnemyTarget();
@@ -109,14 +126,20 @@ namespace WildFrontier.Companions
                 return;
             }
 
-            if (command == SquadCommandController.SquadCommand.Defend)
+            if (command == SquadCommandController.SquadCommand.Hold)
             {
-                enemyTarget = BasicEnemyAI.FindNearestThreat(player.position, 5.5f);
+                enemyTarget = BasicEnemyAI.FindNearestAlive(SquadCommandController.RallyPosition, 4.5f);
                 return;
             }
 
-            // Attack order: all companions focus on enemies around the player's position.
-            enemyTarget = BasicEnemyAI.FindNearestAlive(player.position, assistRange + 3f);
+            if (command == SquadCommandController.SquadCommand.Defend)
+            {
+                enemyTarget = BasicEnemyAI.FindNearestThreat(SquadCommandController.RallyPosition, 6.5f);
+                return;
+            }
+
+            // Attack order focuses the nearest threat around the current rally point.
+            enemyTarget = BasicEnemyAI.FindNearestAlive(SquadCommandController.RallyPosition, assistRange + 5f);
         }
 
         private void FollowPlayer()
@@ -129,7 +152,10 @@ namespace WildFrontier.Companions
             else
                 slotOffset = new Vector3(1.7f, 0f, -1.5f);
 
-            Vector3 destination = player.position + player.right * slotOffset.x +
+            bool anchoredOrder = SquadCommandController.CurrentCommand == SquadCommandController.SquadCommand.Hold ||
+                SquadCommandController.CurrentCommand == SquadCommandController.SquadCommand.Defend;
+            Vector3 anchor = anchoredOrder ? SquadCommandController.RallyPosition : player.position;
+            Vector3 destination = anchor + player.right * slotOffset.x +
                                   player.forward * slotOffset.z;
             Vector3 direction = Vector3.ProjectOnPlane(destination - transform.position, Vector3.up);
             if (direction.magnitude > followDistance)
@@ -138,6 +164,46 @@ namespace WildFrontier.Companions
                 ApplyGravityOnly();
 
             Face(direction.sqrMagnitude > 0.04f ? direction : player.forward);
+        }
+
+        private void RescueDownedPlayer()
+        {
+            enemyTarget = null;
+            PlayerRespawnController respawn = player.GetComponent<PlayerRespawnController>();
+            if (respawn == null) return;
+            Vector3 toPlayer = Vector3.ProjectOnPlane(player.position - transform.position, Vector3.up);
+            float distance = toPlayer.magnitude;
+            Face(toPlayer);
+            if (distance > 2.4f)
+            {
+                guardianReviveProgress = 0f;
+                Move(toPlayer.normalized, followSpeed * 1.35f);
+                return;
+            }
+
+            ApplyGravityOnly();
+            guardianReviveProgress += Time.deltaTime;
+            if (guardianReviveProgress >= 2.4f)
+            {
+                if (respawn.TryCompanionRevive(0.35f))
+                {
+                    guardianReviveProgress = 0f;
+                    nextAttackTime = Time.time + 1f;
+                }
+            }
+        }
+
+        private void RecallToPlayer()
+        {
+            Vector3 toPlayer = Vector3.ProjectOnPlane(player.position - transform.position, Vector3.up);
+            if (toPlayer.sqrMagnitude <= 0.01f) return;
+            Face(toPlayer);
+            Move(toPlayer.normalized, Mathf.Max(followSpeed, 5f));
+            if (Time.time >= nextRecallNoticeTime)
+            {
+                nextRecallNoticeTime = Time.time + 8f;
+                Debug.Log(name + " rejoint le joueur après éloignement.");
+            }
         }
 
         private void FightEnemy()
