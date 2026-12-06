@@ -193,3 +193,11 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Le brouillard est réduit pour conserver davantage de détails dans les zones lointaines.
 - Cette passe améliore la netteté et la présentation du rendu existant ; elle ne remplace pas encore les modèles 3D détaillés, textures haute définition et animations capturées qui restent nécessaires pour un rendu réellement moderne.
 - Modifications enregistrées sur dev. Aucun lancement Unity, compilation ou test sur téléphone effectué.
+
+
+## Détails 3D et surface naturelle — 6 décembre 2026
+
+- Le terrain reçoit une texture de sol procédurale 512×512, douce et multiscalaire, avec filtrage trilinéaire et anisotropie ; elle évite l'aspect monochrome sans ajouter de bruit numérique ni de grain de film.
+- Les personnages ont des proportions de tête légèrement affinées, des oreilles, une bouche, un col, une boucle de harnais et des semelles distinctes pour enrichir leur silhouette à la caméra troisième personne.
+- Ces éléments restent générés dans Unity avec des primitives : c'est une amélioration de la maquette 3D, pas encore un remplacement par des modèles humains scannés ou sculptés, ni par des textures PBR photographiques.
+- Modification enregistrée sur dev. Contrôle statique seulement ; génération de la scène, compilation et rendu Android non testés.
