@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace WildFrontier.Companions
@@ -8,6 +9,7 @@ namespace WildFrontier.Companions
         public static SquadCommand CurrentCommand { get; private set; } = SquadCommand.Follow;
         public static Vector3 RallyPosition { get; private set; }
         public static Transform RallyOwner { get; private set; }
+        public static event Action<SquadCommand> CommandChanged;
 
         private void Awake()
         {
@@ -30,6 +32,7 @@ namespace WildFrontier.Companions
         private static void SetCommand(SquadCommand command)
         {
             CurrentCommand = command;
+            CommandChanged?.Invoke(command);
             Debug.Log("Squad order: " + command);
         }
 
