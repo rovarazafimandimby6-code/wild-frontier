@@ -1054,10 +1054,16 @@ namespace WildFrontier.EditorTools
                 float x = side * 1.55f;
                 CreateBodyPart("Window Glass", PrimitiveType.Cube, house.transform,
                     new Vector3(x, 1.8f, -2.055f), new Vector3(0.54f, 0.54f, 0.035f), glass);
-                CreateBodyPart("Window Frame", PrimitiveType.Cube, house.transform,
-                    new Vector3(x, 1.8f, -2.09f), new Vector3(0.76f, 0.76f, 0.08f), timber);
+                CreateBodyPart("Window Frame Top", PrimitiveType.Cube, house.transform,
+                    new Vector3(x, 2.16f, -2.10f), new Vector3(0.78f, 0.09f, 0.10f), timber);
+                CreateBodyPart("Window Frame Bottom", PrimitiveType.Cube, house.transform,
+                    new Vector3(x, 1.44f, -2.10f), new Vector3(0.78f, 0.09f, 0.10f), timber);
+                CreateBodyPart("Window Frame Left", PrimitiveType.Cube, house.transform,
+                    new Vector3(x - 0.345f, 1.8f, -2.10f), new Vector3(0.09f, 0.72f, 0.10f), timber);
+                CreateBodyPart("Window Frame Right", PrimitiveType.Cube, house.transform,
+                    new Vector3(x + 0.345f, 1.8f, -2.10f), new Vector3(0.09f, 0.72f, 0.10f), timber);
                 CreateBodyPart("Window Crossbar", PrimitiveType.Cube, house.transform,
-                    new Vector3(x, 1.8f, -2.15f), new Vector3(0.62f, 0.075f, 0.055f), timber);
+                    new Vector3(x, 1.8f, -2.12f), new Vector3(0.62f, 0.07f, 0.06f), timber);
                 CreateBodyPart("Window Shutter", PrimitiveType.Cube, house.transform,
                     new Vector3(x + side * 0.48f, 1.8f, -2.04f), new Vector3(0.18f, 0.78f, 0.12f), roof);
             }
@@ -3062,7 +3068,8 @@ namespace WildFrontier.EditorTools
         {
             CreateBlock(name + " Base", position + new Vector3(0f, 1.5f, 0f), new Vector3(4f, 3f, 4f), stone);
             CreateBlock(name + " Platform", position + new Vector3(0f, 4f, 0f), new Vector3(5f, 0.5f, 5f), wood);
-            CreateBlock(name + " Roof", position + new Vector3(0f, 6.5f, 0f), new Vector3(5.5f, 0.6f, 5.5f), roof);
+            CreatePitchedRoof(name + " Roof", transformForWorld(),
+                position + new Vector3(0f, 7.05f, 0f), 5.8f, 5.8f, 30f, roof, wood);
             CreateBlock(name + " Post A", position + new Vector3(-2f, 5.2f, -2f), new Vector3(0.25f, 2f, 0.25f));
             CreateBlock(name + " Post B", position + new Vector3(2f, 5.2f, -2f), new Vector3(0.25f, 2f, 0.25f));
             CreateBlock(name + " Post C", position + new Vector3(-2f, 5.2f, 2f), new Vector3(0.25f, 2f, 0.25f));
