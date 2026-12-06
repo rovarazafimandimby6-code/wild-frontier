@@ -36,6 +36,7 @@ namespace WildFrontier.EditorTools
             GameObject player = null;
             int enemies = 0;
             int guards = 0;
+            int companions = 0;
             int artifacts = 0;
             int caches = 0;
             int waveDirectors = 0;
@@ -49,6 +50,7 @@ namespace WildFrontier.EditorTools
                 if (root.name == "Player") player = root;
                 enemies += root.GetComponentsInChildren<WildFrontier.Enemies.BasicEnemyAI>(true).Length;
                 guards += root.GetComponentsInChildren<WildFrontier.World.FortressGuardPatrol>(true).Length;
+                companions += root.GetComponentsInChildren<WildFrontier.Companions.CompanionFollowerAI>(true).Length;
                 artifacts += root.GetComponentsInChildren<WildFrontier.World.MysteryArtifact>(true).Length;
                 caches += root.GetComponentsInChildren<WildFrontier.World.FortressSupplyCache>(true).Length
                     + root.GetComponentsInChildren<WildFrontier.Survival.SurvivalPickup>(true).Length;
@@ -81,6 +83,11 @@ namespace WildFrontier.EditorTools
 
             if (enemies < 5) { Debug.LogWarning("Wild Frontier validation: fewer than five enemy actors found."); warnings++; }
             if (guards < 4) { Debug.LogWarning("Wild Frontier validation: fewer than four guard actors found."); warnings++; }
+            if (companions != 3)
+            {
+                Debug.LogError("Wild Frontier validation: expected exactly three squad companions, found " + companions + ".");
+                errors++;
+            }
             if (artifacts < 3) { Debug.LogWarning("Wild Frontier validation: fewer than three mystery artifacts found."); warnings++; }
             if (caches < 8) { Debug.LogWarning("Wild Frontier validation: fewer than eight supply/pickup caches found."); warnings++; }
             if (waveDirectors < 1)
@@ -98,10 +105,64 @@ namespace WildFrontier.EditorTools
             Camera camera = FindInScene<Camera>(roots);
             EventSystem eventSystem = FindInScene<EventSystem>(roots);
             Canvas canvas = FindInScene<Canvas>(roots);
-            if (camera == null) { Debug.LogError("Wild Frontier validation: camera missing."); errors++; }
-            if (eventSystem == null) { Debug.LogError("Wild Frontier validation: EventSystem missing."); errors++; }
-            if (canvas == null || canvas.GetComponent<GraphicRaycaster>() == null)
-            { Debug.LogError("Wild Frontier validation: Canvas or GraphicRaycaster missing."); errors++; }
+            if (camera == null)
+            {
+                Debug.LogError("Wild Frontier validation: camera missing.");
+                errors++;
+            }
+            else
+            {
+                if (!camera.CompareTag("MainCamera"))
+                {
+                    Debug.LogError("Wild Frontier validation: gameplay camera is not tagged MainCamera.");
+                    errors++;
+                }
+
+                WildFrontier.CameraSystem.ThirdPersonCameraRig cameraRig =
+                    camera.GetComponent<WildFrontier.CameraSystem.ThirdPersonCameraRig>();
+                if (cameraRig == null)
+                {
+                    Debug.LogError("Wild Frontier validation: third-person camera rig missing.");
+                    errors++;
+                }
+                else
+                {
+                    SerializedObject serializedRig = new SerializedObject(cameraRig);
+                    SerializedProperty target = serializedRig.FindProperty("target");
+                    if (target == null || target.objectReferenceValue != (player != null ? player.transform : null))
+                    {
+                        Debug.LogError("Wild Frontier validation: camera rig is not linked to Player.");
+                        errors++;
+                    }
+                }
+            }
+
+            if (eventSystem == null)
+            {
+                Debug.LogError("Wild Frontier validation: EventSystem missing.");
+                errors++;
+            }
+            else
+                RequireComponent<StandaloneInputModule>(eventSystem.gameObject, ref errors);
+
+            if (canvas == null)
+            {
+                Debug.LogError("Wild Frontier validation: Canvas missing.");
+                errors++;
+            }
+            else
+            {
+                RequireComponent<GraphicRaycaster>(canvas.gameObject, ref errors);
+                RequireComponent<WildFrontier.InputSystem.PlayerMobileInputAdapter>(canvas.gameObject, ref errors);
+                RequireComponent<WildFrontier.Survival.SurvivalInventoryHUD>(canvas.gameObject, ref errors);
+                RequireComponent<WildFrontier.Options.GameOptionsHUD>(canvas.gameObject, ref errors);
+                RequireComponent<WildFrontier.UI.PlayerHealthBar>(canvas.gameObject, ref errors);
+            }
+
+            RequireSceneComponent<WildFrontier.InputSystem.FloatingJoystick>(roots, "movement joystick", ref errors);
+            RequireSceneComponent<WildFrontier.InputSystem.MobileLookArea>(roots, "camera look area", ref errors);
+            RequireSceneComponent<WildFrontier.InputSystem.PlayerAttackButton>(roots, "attack button", ref errors);
+            RequireSceneComponent<WildFrontier.InputSystem.SprintHoldButton>(roots, "sprint button", ref errors);
 
             bool inBuildSettings = false;
             EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
@@ -122,6 +183,16 @@ namespace WildFrontier.EditorTools
             if (target.GetComponent<T>() == null)
             {
                 Debug.LogError("Wild Frontier validation: Player missing component " + typeof(T).Name);
+                errors++;
+            }
+        }
+
+        private static void RequireSceneComponent<T>(GameObject[] roots, string description,
+            ref int errors) where T : Component
+        {
+            if (FindInScene<T>(roots) == null)
+            {
+                Debug.LogError("Wild Frontier validation: " + description + " missing.");
                 errors++;
             }
         }
