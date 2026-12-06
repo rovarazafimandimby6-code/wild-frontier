@@ -25,11 +25,11 @@ namespace WildFrontier.World
         private bool configured;
         private bool reserveReinforcementsDeployed;
 
-        public static Vector3 ShelterPosition { get; private set; } = new Vector3(-1f, 0f, 37f);
+        public static Vector3 ShelterPosition { get; private set; } = new Vector3(-1f, 0f, 37f);\n        public static Vector3 SecondaryShelterPosition { get; private set; } = new Vector3(9f, 0f, 42f);
 
-        public void Configure(Light beacon, Vector3 center, float radius, Vector3 shelterPosition)
+        public void Configure(Light beacon, Vector3 center, float radius, Vector3 shelterPosition, Vector3 secondaryShelterPosition = default(Vector3))
         {
-            ShelterPosition = shelterPosition;
+            ShelterPosition = shelterPosition;\n            SecondaryShelterPosition = secondaryShelterPosition == default(Vector3)\n                ? shelterPosition + new Vector3(10f, 0f, 4f) : secondaryShelterPosition;
             alarmLight = beacon;
             fortressCenter = center;
             perimeterRadius = Mathf.Max(1f, radius);
