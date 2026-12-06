@@ -15,11 +15,14 @@ namespace WildFrontier.World
         private const string YKey = Prefix + "PositionY";
         private const string ZKey = Prefix + "PositionZ";
         private const string YawKey = Prefix + "RotationY";
+        private const string SaveVersionKey = Prefix + "SaveVersion";
+        private const int CurrentSaveVersion = 2;
 
         [SerializeField, Min(2f)] private float saveInterval = 8f;
         [SerializeField, Min(0.1f)] private float minimumMovement = 0.5f;
 
         private CharacterController characterController;
+        private PlayerRespawnController respawnController;
         private Vector3 lastSavedPosition;
         private float saveTimer;
         private bool hasSavedPosition;
@@ -27,6 +30,7 @@ namespace WildFrontier.World
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();
+            respawnController = GetComponent<PlayerRespawnController>();
             RestorePosition();
         }
 
@@ -59,6 +63,13 @@ namespace WildFrontier.World
         private void RestorePosition()
         {
             if (PlayerPrefs.GetInt(HasPositionKey, 0) != 1) return;
+            int savedVersion = PlayerPrefs.GetInt(SaveVersionKey, 0);
+            if (savedVersion > CurrentSaveVersion)
+            {
+                PlayerPrefs.DeleteKey(HasPositionKey);
+                PlayerPrefs.Save();
+                return;
+            }
 
             Vector3 savedPosition = new Vector3(
                 PlayerPrefs.GetFloat(XKey, 0f),
@@ -79,13 +90,20 @@ namespace WildFrontier.World
 
             lastSavedPosition = savedPosition;
             hasSavedPosition = true;
+            if (savedVersion < CurrentSaveVersion)
+            {
+                PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
+                PlayerPrefs.Save();
+            }
         }
 
         private void SavePosition()
         {
+            if (respawnController != null && respawnController.IsRespawning) return;
             Vector3 position = transform.position;
             if (!IsSafePosition(position)) return;
 
+            PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
             PlayerPrefs.SetFloat(XKey, position.x);
             PlayerPrefs.SetFloat(YKey, position.y);
             PlayerPrefs.SetFloat(ZKey, position.z);
