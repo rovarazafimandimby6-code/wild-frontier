@@ -18,6 +18,8 @@ namespace WildFrontier.CameraSystem
         private float pitch = 12f;
         private Vector2 lookInput;
 
+        public void SetSensitivity(float value) => sensitivity = Mathf.Clamp(value, 0.06f, 0.22f);
+
         // Receives the pointer displacement accumulated during the current frame.
         public void SetLookInput(Vector2 value) => lookInput = value;
 
