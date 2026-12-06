@@ -361,7 +361,8 @@ namespace WildFrontier.EditorTools
                 ridge.transform.position = new Vector3(Mathf.Cos(angle) * radius,
                     0f, Mathf.Sin(angle) * radius);
                 ridge.transform.rotation = Quaternion.Euler(0f, -angle * Mathf.Rad2Deg, 0f);
-                Mesh mesh = GetOrCreateGeneratedMesh("MountainRidge_" + i,\n                    BuildJaggedRidgeMesh(width, height, depth, 710 + i));
+                Mesh mesh = GetOrCreateGeneratedMesh("MountainRidge_" + i,
+                    BuildJaggedRidgeMesh(width, height, depth, 710 + i));
                 ridge.AddComponent<MeshFilter>().sharedMesh = mesh;
                 ridge.AddComponent<MeshRenderer>().sharedMaterial =
                     i % 4 == 0 ? mountainFar : mountainNear;
@@ -497,10 +498,10 @@ namespace WildFrontier.EditorTools
             rock.transform.position = position;
             rock.transform.localScale = scale;
             rock.transform.rotation = Quaternion.Euler(seed % 13, seed * 17 % 360, seed % 9);
-            Mesh rockMesh = GetOrCreateGeneratedMesh("WeatheredRock_" + seed,\n                BuildWeatheredRockMesh(seed));\n            rock.AddComponent<MeshFilter>().sharedMesh = rockMesh;
+            Mesh rockMesh = GetOrCreateGeneratedMesh("WeatheredRock_" + seed,
+                BuildWeatheredRockMesh(seed));\n            rock.AddComponent<MeshFilter>().sharedMesh = rockMesh;
             rock.AddComponent<MeshRenderer>().sharedMaterial = material;
-            rock.AddComponent<MeshCollider>().sharedMesh =
-                rock.GetComponent<MeshFilter>().sharedMesh;
+            rock.AddComponent<MeshCollider>().sharedMesh = rockMesh;
             rock.isStatic = true;
             return rock;
         }
