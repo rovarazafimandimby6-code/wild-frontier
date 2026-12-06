@@ -26,7 +26,11 @@ namespace WildFrontier.EditorTools
                 return false;
             }
 
-            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            Scene scene = SceneManager.GetSceneByPath(ScenePath);
+            bool openedForValidation = !scene.IsValid() || !scene.isLoaded;
+            if (openedForValidation)
+                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+
             int errors = 0;
             int warnings = 0;
             GameObject player = null;
@@ -89,7 +93,7 @@ namespace WildFrontier.EditorTools
                 if (buildScenes[i].path == ScenePath && buildScenes[i].enabled) inBuildSettings = true;
             if (!inBuildSettings) { Debug.LogError("Wild Frontier validation: prototype scene is not enabled in Build Settings."); errors++; }
 
-            EditorSceneManager.CloseScene(scene, true);
+            if (openedForValidation) EditorSceneManager.CloseScene(scene, true);
             Debug.Log("Wild Frontier validation complete | errors: " + errors +
                 " | warnings: " + warnings + " | enemies: " + enemies +
                 " | guards: " + guards + " | artifacts: " + artifacts + " | pickups: " + caches);
