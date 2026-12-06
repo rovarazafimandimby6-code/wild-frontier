@@ -41,7 +41,13 @@ namespace WildFrontier.UI
         private void Refresh(float current, float maximum)
         {
             if (fillImage == null) return;
-            fillImage.fillAmount = maximum > 0f ? Mathf.Clamp01(current / maximum) : 0f;
+            float fraction = maximum > 0f ? Mathf.Clamp01(current / maximum) : 0f;
+            fillImage.fillAmount = fraction;
+            fillImage.color = fraction <= 0.25f
+                ? new Color(0.82f, 0.20f, 0.15f, 1f)
+                : fraction <= 0.55f
+                    ? new Color(0.88f, 0.58f, 0.16f, 1f)
+                    : new Color(0.20f, 0.72f, 0.32f, 1f);
         }
     }
 }
