@@ -52,8 +52,15 @@ namespace WildFrontier.World
         {
             if (FortressSiegeManager.IsUnderAttack)
             {
+                if (!evacuating)
+                {
+                    Vector3 primary = FortressSiegeManager.ShelterPosition;
+                    Vector3 secondary = FortressSiegeManager.SecondaryShelterPosition;
+                    assignedShelter = (transform.position - secondary).sqrMagnitude <
+                        (transform.position - primary).sqrMagnitude ? secondary : primary;
+                }
                 evacuating = true;
-                destination = FortressSiegeManager.ShelterPosition;
+                destination = assignedShelter;
                 Vector3 shelterPoint = new Vector3(destination.x, transform.position.y, destination.z);
                 Vector3 shelterDirection = shelterPoint - transform.position;
                 if (shelterDirection.sqrMagnitude <= 0.64f)
