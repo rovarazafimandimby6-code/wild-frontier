@@ -448,6 +448,7 @@ namespace WildFrontier.EditorTools
 
             player.AddComponent<ThirdPersonPlayerMotor>();
             player.AddComponent<WildFrontier.Combat.HealthComponent>();
+            player.AddComponent<WildFrontier.Survival.PlayerInjuryController>();
             player.AddComponent<WildFrontier.Survival.SurvivalInventory>();
             player.AddComponent<WildFrontier.Options.GameOptionsController>();
             player.AddComponent<WildFrontier.Performance.AndroidPerformanceGuard>();
