@@ -74,6 +74,7 @@ namespace WildFrontier.EditorTools
                 RequireComponent<WildFrontier.Combat.PlayerCombatController>(player, ref errors);
                 RequireComponent<WildFrontier.Combat.PlayerRespawnController>(player, ref errors);
                 RequireComponent<WildFrontier.Player.ThirdPersonPlayerMotor>(player, ref errors);
+                RequireComponent<WildFrontier.Survival.PlayerInjuryController>(player, ref errors);
                 RequireComponent<WildFrontier.Companions.SquadCommandController>(player, ref errors);
                 RequireComponent<WildFrontier.Survival.SurvivalInventory>(player, ref errors);
                 RequireComponent<WildFrontier.Options.GameOptionsController>(player, ref errors);
@@ -156,7 +157,8 @@ namespace WildFrontier.EditorTools
                 RequireComponent<WildFrontier.UI.PlayerHealthBar>(canvas.gameObject, ref errors);
                 RequireComponent<WildFrontier.UI.PlayerStaminaBar>(canvas.gameObject, ref errors);
                 RequireComponent<WildFrontier.UI.HomeScreenController>(canvas.gameObject, ref errors);
-                GameObject gameplayHud = GameObject.Find("Gameplay HUD");
+                Transform gameplayHudTransform = canvas.transform.Find("Gameplay HUD");
+                GameObject gameplayHud = gameplayHudTransform != null ? gameplayHudTransform.gameObject : null;
                 if (gameplayHud == null)
                 {
                     Debug.LogError("Wild Frontier validation: Gameplay HUD root missing.");
