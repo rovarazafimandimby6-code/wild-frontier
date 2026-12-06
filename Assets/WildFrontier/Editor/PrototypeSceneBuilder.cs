@@ -29,6 +29,7 @@ namespace WildFrontier.EditorTools
             CreateOuterWilds();
             CreateMysteryArtifacts();
             CreateDefenseSupplyCaches();
+            CreateSurvivalPickups();
             CreateFortressLife();
             CreateEmergencyShelterMarkers();
             CreateFortressApproachBarricades();
@@ -172,6 +173,7 @@ namespace WildFrontier.EditorTools
 
             player.AddComponent<ThirdPersonPlayerMotor>();
             player.AddComponent<WildFrontier.Combat.HealthComponent>();
+            player.AddComponent<WildFrontier.Survival.SurvivalInventory>();
             player.AddComponent<WildFrontier.Combat.PlayerCombatController>();
             player.AddComponent<WildFrontier.Combat.PlayerRespawnController>();
             player.AddComponent<WildFrontier.Companions.SquadCommandController>();
@@ -2205,6 +2207,45 @@ namespace WildFrontier.EditorTools
             supply.Configure(id, title, type, amount);
         }
 
+        private static void CreateSurvivalPickups()
+        {
+            Material ration = CreateEnemyMaterial(new Color(0.58f, 0.38f, 0.18f));
+            Material water = CreateEnemyMaterial(new Color(0.12f, 0.42f, 0.62f));
+            Material cloth = CreateEnemyMaterial(new Color(0.62f, 0.60f, 0.48f));
+            Material herb = CreateEnemyMaterial(new Color(0.22f, 0.48f, 0.20f));
+
+            CreateSurvivalPickup("ration_forest_01", "Rations de patrouille", new Vector3(-89f, 0f, 69f),
+                WildFrontier.Survival.SurvivalInventory.Item.Ration, 3, ration);
+            CreateSurvivalPickup("water_lake_01", "Gourdes près du lac", new Vector3(35f, 0f, -39f),
+                WildFrontier.Survival.SurvivalInventory.Item.Water, 3, water);
+            CreateSurvivalPickup("cloth_depot_01", "Tissu de l'ancien dépôt", new Vector3(130f, 0f, 72f),
+                WildFrontier.Survival.SurvivalInventory.Item.Cloth, 3, cloth);
+            CreateSurvivalPickup("herb_airport_01", "Herbes médicinales", new Vector3(108f, 0f, -82f),
+                WildFrontier.Survival.SurvivalInventory.Item.MedicalHerb, 4, herb);
+            CreateSurvivalPickup("water_desert_01", "Réserve d'eau du désert", new Vector3(82f, 0f, 107f),
+                WildFrontier.Survival.SurvivalInventory.Item.Water, 3, water);
+            CreateSurvivalPickup("cloth_ruins_01", "Tissus récupérables des ruines", new Vector3(-48f, 0f, -9f),
+                WildFrontier.Survival.SurvivalInventory.Item.Cloth, 2, cloth);
+            CreateSurvivalPickup("herb_forest_01", "Plantes médicinales de la forêt", new Vector3(-112f, 0f, 86f),
+                WildFrontier.Survival.SurvivalInventory.Item.MedicalHerb, 3, herb);
+        }
+
+        private static void CreateSurvivalPickup(string id, string title, Vector3 position,
+            WildFrontier.Survival.SurvivalInventory.Item item, int amount, Material material)
+        {
+            GameObject pickup = new GameObject("SURVIVAL - " + title);
+            pickup.transform.position = position;
+            SphereCollider trigger = pickup.AddComponent<SphereCollider>();
+            trigger.isTrigger = true;
+            trigger.radius = 1.35f;
+            CreateBodyPart("Pickup Visual", item == WildFrontier.Survival.SurvivalInventory.Item.Water
+                ? PrimitiveType.Sphere : PrimitiveType.Cube, pickup.transform,
+                new Vector3(0f, 0.45f, 0f), new Vector3(0.62f, 0.62f, 0.62f), material);
+            WildFrontier.Survival.SurvivalPickup supply =
+                pickup.AddComponent<WildFrontier.Survival.SurvivalPickup>();
+            supply.Configure(id, title, item, amount);
+        }
+
         private static void CreateFortressWatchtowers()
         {
             Material towerStone = CreateEnemyMaterial(new Color(0.25f, 0.27f, 0.26f));
@@ -2907,6 +2948,10 @@ namespace WildFrontier.EditorTools
             CreateSquadCommandButton("Order Hold", "TENIR", canvasObject.transform,
                 new Vector2(0.72f, 0.92f), squadCommands, squadCommands.OrderHold,
                 new Color(0.34f, 0.36f, 0.16f, 0.88f));
+            WildFrontier.Survival.SurvivalInventoryHUD survivalHud =
+                canvasObject.AddComponent<WildFrontier.Survival.SurvivalInventoryHUD>();
+            survivalHud.Initialize(player.GetComponent<WildFrontier.Survival.SurvivalInventory>(),
+                player.GetComponent<WildFrontier.Combat.HealthComponent>());
 
             GameObject attack = CreateImage("Attack Button", canvasObject.transform,
                 new Vector2(0.72f, 0.18f), new Vector2(0.72f, 0.18f), Vector2.zero,
