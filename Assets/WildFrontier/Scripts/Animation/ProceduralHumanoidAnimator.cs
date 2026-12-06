@@ -20,6 +20,10 @@ namespace WildFrontier.Animation
         private Quaternion rightLegRest;
         private Vector3 lastPosition;
         private float phase;
+        private Vector3 leftLegRestPosition;
+        private Vector3 rightLegRestPosition;
+        private float movementBlend;
+        private float movementBlendVelocity;
 
         public void Initialize(Transform leftArmPivot, Transform rightArmPivot,
             Transform leftLegPivot, Transform rightLegPivot)
@@ -48,8 +52,8 @@ namespace WildFrontier.Animation
         {
             if (leftArm != null) leftArmRest = leftArm.localRotation;
             if (rightArm != null) rightArmRest = rightArm.localRotation;
-            if (leftLeg != null) leftLegRest = leftLeg.localRotation;
-            if (rightLeg != null) rightLegRest = rightLeg.localRotation;
+            if (leftLeg != null) { leftLegRest = leftLeg.localRotation; leftLegRestPosition = leftLeg.localPosition; }
+            if (rightLeg != null) { rightLegRest = rightLeg.localRotation; rightLegRestPosition = rightLeg.localPosition; }
         }
 
         private void LateUpdate()
@@ -57,35 +61,38 @@ namespace WildFrontier.Animation
             if (leftArm == null || rightArm == null || leftLeg == null || rightLeg == null)
                 return;
 
-            Vector3 velocity;
-            if (controller != null)
-            {
-                velocity = controller.velocity;
-            }
-            else
-            {
-                float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
-                velocity = (transform.position - lastPosition) / deltaTime;
-            }
+            Vector3 velocity = controller != null
+                ? controller.velocity
+                : (transform.position - lastPosition) / Mathf.Max(Time.deltaTime, 0.0001f);
             lastPosition = transform.position;
-
             velocity.y = 0f;
-            float speed = velocity.magnitude;
-            float movement = Mathf.Clamp01(speed / 4.8f);
 
-            if (movement > 0.025f)
+            float speed = velocity.magnitude;
+            float targetMovement = Mathf.Clamp01(speed / 4.8f);
+            if (controller != null && !controller.isGrounded)
+                targetMovement *= 0.35f;
+            movementBlend = Mathf.SmoothDamp(movementBlend, targetMovement,
+                ref movementBlendVelocity, 0.11f);
+
+            if (movementBlend > 0.025f)
             {
-                float frequency = Mathf.Lerp(walkFrequency, runFrequency, movement);
+                float frequency = Mathf.Lerp(walkFrequency, runFrequency, movementBlend);
                 phase += Time.deltaTime * frequency;
             }
 
-            float amplitude = Mathf.Lerp(walkSwingAngle, runSwingAngle, movement) * movement;
-            float legSwing = Mathf.Sin(phase) * amplitude;
-            float oppositeLegSwing = Mathf.Sin(phase + Mathf.PI) * amplitude;
-            float armSwing = legSwing * 0.72f;
+            float amplitude = Mathf.Lerp(walkSwingAngle, runSwingAngle, movementBlend) * movementBlend;
+            float leftSwing = Mathf.Sin(phase) * amplitude;
+            float rightSwing = -leftSwing;
+            float liftAmount = 0.045f * movementBlend;
+            float leftLift = Mathf.Max(0f, Mathf.Cos(phase)) * liftAmount;
+            float rightLift = Mathf.Max(0f, Mathf.Cos(phase + Mathf.PI)) * liftAmount;
 
-            leftLeg.localRotation = leftLegRest * Quaternion.Euler(legSwing, 0f, 0f);
-            rightLeg.localRotation = rightLegRest * Quaternion.Euler(oppositeLegSwing, 0f, 0f);
+            leftLeg.localRotation = leftLegRest * Quaternion.Euler(leftSwing, 0f, 0f);
+            rightLeg.localRotation = rightLegRest * Quaternion.Euler(rightSwing, 0f, 0f);
+            leftLeg.localPosition = leftLegRestPosition + Vector3.up * leftLift;
+            rightLeg.localPosition = rightLegRestPosition + Vector3.up * rightLift;
+
+            float armSwing = leftSwing * 0.68f;
             leftArm.localRotation = leftArmRest * Quaternion.Euler(-armSwing, 0f, 0f);
             rightArm.localRotation = rightArmRest * Quaternion.Euler(armSwing, 0f, 0f);
         }
@@ -94,8 +101,8 @@ namespace WildFrontier.Animation
         {
             if (leftArm != null) leftArm.localRotation = leftArmRest;
             if (rightArm != null) rightArm.localRotation = rightArmRest;
-            if (leftLeg != null) leftLeg.localRotation = leftLegRest;
-            if (rightLeg != null) rightLeg.localRotation = rightLegRest;
+            if (leftLeg != null) { leftLeg.localRotation = leftLegRest; leftLeg.localPosition = leftLegRestPosition; }
+            if (rightLeg != null) { rightLeg.localRotation = rightLegRest; rightLeg.localPosition = rightLegRestPosition; }
         }
     }
 }
