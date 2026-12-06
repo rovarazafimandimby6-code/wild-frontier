@@ -147,7 +147,8 @@ namespace WildFrontier.Survival
 
         private static bool IsValidItem(Item item)
         {
-            return item >= Item.Ration && item <= Item.Bandage;
+            return item == Item.Ration || item == Item.Water || item == Item.Cloth ||
+                item == Item.MedicalHerb || item == Item.Bandage;
         }
 
         private static string ItemLabel(Item item)
