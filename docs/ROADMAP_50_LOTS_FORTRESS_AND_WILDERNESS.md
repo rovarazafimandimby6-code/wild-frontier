@@ -183,3 +183,13 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - L'indicateur suit directement l'événement de changement d'ordre ; aucun polling permanent ni recherche d'objet à chaque frame.
 - Le validateur de scène exige le composant d'état d'escouade sur la racine du HUD.
 - Contrôle statique et intégration au générateur uniquement ; compilation Unity et test tactile Android encore requis.
+
+
+## Netteté et rendu mobile — 6 décembre 2026
+
+- Ajout d'un profil de rendu mobile : anticrénelage MSAA 4x, filtrage anisotrope, textures en pleine résolution, LOD légèrement renforcé et ombres stables à distance maîtrisée.
+- La caméra désactive le HDR coûteux sur les appareils modestes et active le MSAA / l'occlusion culling.
+- Les matériaux générés utilisent une finition de surface moins mate, sans filtre de grain ni effet pixelisé ajouté.
+- Le brouillard est réduit pour conserver davantage de détails dans les zones lointaines.
+- Cette passe améliore la netteté et la présentation du rendu existant ; elle ne remplace pas encore les modèles 3D détaillés, textures haute définition et animations capturées qui restent nécessaires pour un rendu réellement moderne.
+- Modifications enregistrées sur dev. Aucun lancement Unity, compilation ou test sur téléphone effectué.
