@@ -111,3 +111,10 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Tours de garde : les balises d'état sont actualisées périodiquement et les tirs appliquent les réactions d'impact des ennemis.
 - Vérification : modifications enregistrées sur `dev`, sans compilation Unity ni test matériel dans cette passe.
 - Commits : `e801197`, `afcbef1`, `df5dd06`.
+
+
+## Prévalidation de la scène Android — 6 décembre 2026
+
+- Le bootstrap Android existant génère la scène jouable avant compilation et l'inscrit dans les Build Settings ; la scène générée n'a donc pas besoin d'être commise manuellement dans Git.
+- Le validateur vérifie désormais aussi la présence des trois compagnons, la caméra principale et son lien vers le joueur, l'EventSystem avec son module tactile, le joystick, la zone de regard, les boutons d'attaque et de sprint, ainsi que les HUD de santé, inventaire et options.
+- Les contrôles statiques des délimiteurs C# du générateur et du validateur passent. Cela ne remplace pas une compilation Unity, l'exécution de la scène ni un essai sur Android ; ces validations restent à faire avant de déclarer la version finalisée.
