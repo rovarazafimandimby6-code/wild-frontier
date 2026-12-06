@@ -25,11 +25,14 @@ namespace WildFrontier.World
         private bool configured;
         private bool reserveReinforcementsDeployed;
 
-        public static Vector3 ShelterPosition { get; private set; } = new Vector3(-1f, 0f, 37f);\n        public static Vector3 SecondaryShelterPosition { get; private set; } = new Vector3(9f, 0f, 42f);
+        public static Vector3 ShelterPosition { get; private set; } = new Vector3(-1f, 0f, 37f);
+        public static Vector3 SecondaryShelterPosition { get; private set; } = new Vector3(9f, 0f, 42f);
 
         public void Configure(Light beacon, Vector3 center, float radius, Vector3 shelterPosition, Vector3 secondaryShelterPosition = default(Vector3))
         {
-            ShelterPosition = shelterPosition;\n            SecondaryShelterPosition = secondaryShelterPosition == default(Vector3)\n                ? shelterPosition + new Vector3(10f, 0f, 4f) : secondaryShelterPosition;
+            ShelterPosition = shelterPosition;
+            SecondaryShelterPosition = secondaryShelterPosition == default(Vector3)
+                ? shelterPosition + new Vector3(10f, 0f, 4f) : secondaryShelterPosition;
             alarmLight = beacon;
             fortressCenter = center;
             perimeterRadius = Mathf.Max(1f, radius);
@@ -52,7 +55,11 @@ namespace WildFrontier.World
                 {
                     CurrentThreat = threat.transform;
                     alarmRemaining = alarmHoldDuration;
-                    if (!IsUnderAttack) DeployReserveReinforcements();
+                    if (!IsUnderAttack)
+                    {
+                        BasicEnemyAI.AlertNearbyEnemies(fortressCenter, perimeterRadius * 1.5f);
+                        DeployReserveReinforcements();
+                    }
                     IsUnderAttack = true;
                 }
                 else
