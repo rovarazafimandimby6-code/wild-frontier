@@ -11,6 +11,13 @@ namespace WildFrontier.Player
         [SerializeField, Min(0f)] private float rotationSpeed = 12f;
         [SerializeField, Min(0f)] private float gravity = 22f;
 
+        [Header("Stamina")]
+        [SerializeField, Min(10f)] private float maximumStamina = 100f;
+        [SerializeField, Min(1f)] private float sprintStaminaDrain = 24f;
+        [SerializeField, Min(1f)] private float staminaRecovery = 18f;
+        [SerializeField, Min(0f)] private float recoveryDelay = 1.1f;
+        [SerializeField, Range(0.05f, 0.8f)] private float exhaustionRecoveryThreshold = 0.28f;
+
         [Header("References")]
         [SerializeField] private Transform cameraTransform;
         [SerializeField] private Animator animator;
@@ -18,15 +25,24 @@ namespace WildFrontier.Player
         private CharacterController controller;
         private Vector2 moveInput;
         private bool sprintRequested;
+        private bool exhausted;
+        private float currentStamina;
+        private float lastSprintTime = -100f;
         private float verticalVelocity;
         private float nextSprintNoiseTime;
 
         public Vector2 MoveInput => moveInput;
         public bool IsMoving => moveInput.sqrMagnitude > 0.01f;
+        public float StaminaFraction => maximumStamina > 0f ? Mathf.Clamp01(currentStamina / maximumStamina) : 0f;
+        public float CurrentStamina => currentStamina;
+        public float MaximumStamina => maximumStamina;
+        public bool IsExhausted => exhausted;
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            maximumStamina = Mathf.Max(10f, maximumStamina);
+            currentStamina = maximumStamina;
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
         }
@@ -37,8 +53,23 @@ namespace WildFrontier.Player
 
         private void Update()
         {
+            bool movingWithIntent = moveInput.sqrMagnitude > 0.2f;
+            bool sprinting = sprintRequested && movingWithIntent && !exhausted && currentStamina > 0.01f;
+            if (sprinting)
+            {
+                currentStamina = Mathf.Max(0f, currentStamina - sprintStaminaDrain * Time.deltaTime);
+                lastSprintTime = Time.time;
+                if (currentStamina <= 0.01f) exhausted = true;
+            }
+            else if (Time.time >= lastSprintTime + recoveryDelay)
+            {
+                currentStamina = Mathf.Min(maximumStamina, currentStamina + staminaRecovery * Time.deltaTime);
+                if (exhausted && currentStamina >= maximumStamina * exhaustionRecoveryThreshold)
+                    exhausted = false;
+            }
+
             Vector3 direction = GetCameraRelativeDirection();
-            float speed = sprintRequested ? sprintSpeed : walkSpeed;
+            float speed = sprinting ? sprintSpeed : walkSpeed;
 
             if (controller.isGrounded && verticalVelocity < 0f)
                 verticalVelocity = -2f;
@@ -48,7 +79,7 @@ namespace WildFrontier.Player
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
 
-            if (sprintRequested && moveInput.sqrMagnitude > 0.2f && Time.time >= nextSprintNoiseTime)
+            if (sprinting && Time.time >= nextSprintNoiseTime)
             {
                 nextSprintNoiseTime = Time.time + 2.2f;
                 WildFrontier.Enemies.BasicEnemyAI.ReportNoise(transform.position, 17f, transform, 3.5f);
@@ -63,7 +94,7 @@ namespace WildFrontier.Player
 
             if (animator != null)
             {
-                animator.SetFloat("MoveSpeed", moveInput.magnitude * (sprintRequested ? 1f : 0.6f));
+                animator.SetFloat("MoveSpeed", moveInput.magnitude * (sprinting ? 1f : 0.6f));
                 animator.SetBool("IsGrounded", controller.isGrounded);
             }
         }
