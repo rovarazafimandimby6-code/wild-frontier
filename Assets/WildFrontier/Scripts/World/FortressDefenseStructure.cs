@@ -268,6 +268,7 @@ namespace WildFrontier.World
 
         private void PersistHealth(bool force)
         {
+            if (string.IsNullOrEmpty(structureId)) return;
             if (!healthDirty && !force) return;
             if (!force && Time.unscaledTime < nextHealthSaveTime) return;
             PlayerPrefs.SetFloat(HealthKey, currentHealth);
