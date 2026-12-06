@@ -36,14 +36,14 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 
 ## Joueur, escouade et PNJ
 
-25. Ordres d'escouade plus précis : suivre, tenir une position, défendre, attaquer.
-26. Rappel automatique des compagnons trop éloignés.
-27. Protection du joueur à terre par le compagnon gardien.
-28. Réanimation ou récupération du joueur avec coût et délai équilibrés.
-29. Réactions des PNJ civils pendant les alertes.
-30. Affectation des gardes aux tours, à la porte et aux réserves.
-31. Dialogue contextuel des officiers après chaque vague.
-32. Marchand et ingénieur avec interactions adaptées aux ressources disponibles.
+25. **Ordres d'escouade : suivre, tenir, défendre, attaquer. CODE AJOUTÉ** : commande de maintien sur un point de ralliement, défense locale et attaque autour de ce point ; bouton tactile TENIR ajouté.
+26. **Rappel automatique des compagnons éloignés. CODE AJOUTÉ** : au-delà de 20 m, le compagnon abandonne sa cible et rejoint le joueur à vitesse renforcée.
+27. **Protection du joueur à terre par le gardien. CODE AJOUTÉ** : le compagnon Guardian interrompt son combat, rejoint le joueur inconscient et tente une assistance.
+28. **Réanimation avec délai et récupération limitée. CODE AJOUTÉ** : après 2,4 s au contact, le gardien relève le joueur à 35 % de santé avec protection temporaire ; le respawn temporisé reste le secours si le gardien est absent.
+29. **Réactions des civils pendant les alertes. CODE AJOUTÉ** : habitants, marchand et animaux rejoignent le refuge le plus proche et reprennent leurs activités après l'alerte.
+30. **Affectation des gardes aux postes. CODE AJOUTÉ** : gardes de la porte principale et des tours affectés à des secteurs fixes ; gardes de cour et du génie conservent leur patrouille.
+31. **Dialogue des officiers après les vagues. CODE AJOUTÉ** : dernier numéro de vague repoussé et bilan des pertes affichés dans les dialogues de garnison.
+32. **Marchand et ingénieur liés aux ressources. CODE AJOUTÉ** : le marchand affiche le stock actuel ; le chef du génie présente les matériaux disponibles et les consignes de réparation.
 
 ## Exploration et monde
 
@@ -78,6 +78,7 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 - Les lots 13 à 16 sont codés : trois couloirs d'assaut, briseur spécialisé, repositionnement latéral des tireurs et aura de chef temporisée.
 - Les lots 17 à 20 sont codés : éclaireurs attirant les gardes, abandon temporaire des cibles bloquées, espacement anti-empilement et repli des ennemis blessés.
 - Les lots 21 à 24 sont codés : réaction à l'alarme, trois zones d'arrivée, plafonds de population et progression de difficulté bornée.
+- Les lots 25 à 32 sont codés : commandes d'escouade, rappel des compagnons, réanimation par le gardien, évacuation civile, postes fixes, rapports d'officier et dialogues du marchand/ingénieur.
 - Une seconde anomalie de déclaration littérale `\\n` dans `FortressNPCWander.cs` a été corrigée ; les sources de siège et d'évacuation concernées ont été relues.
 - Une déclaration dupliquée et mal formée dans le directeur de vagues a été corrigée pendant cette passe ; les fichiers concernés ont été relus sur `dev`.
 - **Aucun de ces ajouts n'est déclaré validé en jeu** tant qu'Unity n'a pas compilé la scène et qu'un test Android n'a pas été effectué.
