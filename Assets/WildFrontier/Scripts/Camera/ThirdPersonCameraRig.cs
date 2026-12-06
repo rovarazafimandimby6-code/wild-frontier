@@ -18,6 +18,13 @@ namespace WildFrontier.CameraSystem
         private float pitch = 12f;
         private Vector2 lookInput;
 
+        private void Awake()
+        {
+            // LocalGameSaveManager restores the player's saved rotation at an earlier
+            // execution order, so initialize the camera from that restored heading.
+            yaw = target != null ? target.eulerAngles.y : transform.eulerAngles.y;
+        }
+
         public void SetSensitivity(float value) => sensitivity = Mathf.Clamp(value, 0.06f, 0.22f);
 
         // Receives the pointer displacement accumulated during the current frame.
@@ -36,15 +43,22 @@ namespace WildFrontier.CameraSystem
             Vector3 desiredPosition = pivot - rotation * Vector3.forward * distance;
             Vector3 toCamera = desiredPosition - pivot;
 
-            if (Physics.SphereCast(pivot, collisionRadius, toCamera.normalized,
-                out RaycastHit hit, distance, collisionMask, QueryTriggerInteraction.Ignore))
+            bool obstructed = Physics.SphereCast(pivot, collisionRadius, toCamera.normalized,
+                out RaycastHit hit, distance, collisionMask, QueryTriggerInteraction.Ignore);
+            if (obstructed)
             {
                 float allowedDistance = Mathf.Max(0.35f, hit.distance - collisionRadius);
                 desiredPosition = pivot + toCamera.normalized * allowedDistance;
+                // Move inward immediately so smoothing never leaves the camera inside a wall.
+                transform.position = desiredPosition;
+            }
+            else
+            {
+                // Smooth only the return to the normal follow distance.
+                transform.position = Vector3.Lerp(transform.position, desiredPosition,
+                    1f - Mathf.Exp(-followSharpness * Time.deltaTime));
             }
 
-            transform.position = Vector3.Lerp(transform.position, desiredPosition,
-                1f - Mathf.Exp(-followSharpness * Time.deltaTime));
             transform.rotation = rotation;
         }
     }
