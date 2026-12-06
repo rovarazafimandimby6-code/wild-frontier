@@ -1,0 +1,112 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace WildFrontier.EditorTools
+{
+    /// <summary>Editor-only structural validation for the generated first playable scene.</summary>
+    public static class PrototypeSceneValidator
+    {
+        private const string ScenePath = "Assets/WildFrontier/Scenes/Prototype_Area.unity";
+
+        [MenuItem("Wild Frontier/Validate First Playable Scene")]
+        public static void Validate()
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
+            {
+                Debug.LogError("Wild Frontier validation failed: scene asset is missing at " + ScenePath);
+                return;
+            }
+
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            int errors = 0;
+            int warnings = 0;
+            GameObject player = null;
+            int enemies = 0;
+            int guards = 0;
+            int artifacts = 0;
+            int caches = 0;
+            int missingScripts = 0;
+
+            GameObject[] roots = scene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                GameObject root = roots[i];
+                if (root.name == "Player") player = root;
+                enemies += root.GetComponentsInChildren<WildFrontier.Enemies.BasicEnemyAI>(true).Length;
+                guards += root.GetComponentsInChildren<WildFrontier.World.FortressGuardPatrol>(true).Length;
+                artifacts += root.GetComponentsInChildren<WildFrontier.World.MysteryArtifact>(true).Length;
+                caches += root.GetComponentsInChildren<WildFrontier.World.FortressSupplyCache>(true).Length
+                    + root.GetComponentsInChildren<WildFrontier.Survival.SurvivalPickup>(true).Length;
+
+                Transform[] children = root.GetComponentsInChildren<Transform>(true);
+                for (int child = 0; child < children.Length; child++)
+                    missingScripts += GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(children[child].gameObject);
+            }
+
+            if (player == null)
+            {
+                Debug.LogError("Wild Frontier validation: Player root is missing.");
+                errors++;
+            }
+            else
+            {
+                RequireComponent< CharacterController >(player, ref errors);
+                RequireComponent<WildFrontier.Combat.HealthComponent>(player, ref errors);
+                RequireComponent<WildFrontier.Combat.PlayerRespawnController>(player, ref errors);
+                RequireComponent<WildFrontier.Companions.SquadCommandController>(player, ref errors);
+                RequireComponent<WildFrontier.Survival.SurvivalInventory>(player, ref errors);
+                RequireComponent<WildFrontier.Options.GameOptionsController>(player, ref errors);
+                RequireComponent<WildFrontier.Performance.AndroidPerformanceGuard>(player, ref errors);
+                RequireComponent<WildFrontier.World.LocalGameSaveManager>(player, ref errors);
+            }
+
+            if (enemies < 5) { Debug.LogWarning("Wild Frontier validation: fewer than five enemy actors found."); warnings++; }
+            if (guards < 4) { Debug.LogWarning("Wild Frontier validation: fewer than four guard actors found."); warnings++; }
+            if (artifacts < 3) { Debug.LogWarning("Wild Frontier validation: fewer than three mystery artifacts found."); warnings++; }
+            if (caches < 8) { Debug.LogWarning("Wild Frontier validation: fewer than eight supply/pickup caches found."); warnings++; }
+            if (missingScripts > 0) { Debug.LogError("Wild Frontier validation: missing script components = " + missingScripts); errors++; }
+
+            Camera camera = FindInScene<Camera>(roots);
+            EventSystem eventSystem = FindInScene<EventSystem>(roots);
+            Canvas canvas = FindInScene<Canvas>(roots);
+            if (camera == null) { Debug.LogError("Wild Frontier validation: camera missing."); errors++; }
+            if (eventSystem == null) { Debug.LogError("Wild Frontier validation: EventSystem missing."); errors++; }
+            if (canvas == null || canvas.GetComponent<GraphicRaycaster>() == null)
+            { Debug.LogError("Wild Frontier validation: Canvas or GraphicRaycaster missing."); errors++; }
+
+            bool inBuildSettings = false;
+            EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
+            for (int i = 0; i < buildScenes.Length; i++)
+                if (buildScenes[i].path == ScenePath && buildScenes[i].enabled) inBuildSettings = true;
+            if (!inBuildSettings) { Debug.LogError("Wild Frontier validation: prototype scene is not enabled in Build Settings."); errors++; }
+
+            EditorSceneManager.CloseScene(scene, true);
+            Debug.Log("Wild Frontier validation complete | errors: " + errors +
+                " | warnings: " + warnings + " | enemies: " + enemies +
+                " | guards: " + guards + " | artifacts: " + artifacts + " | pickups: " + caches);
+        }
+
+        private static void RequireComponent<T>(GameObject target, ref int errors) where T : Component
+        {
+            if (target.GetComponent<T>() == null)
+            {
+                Debug.LogError("Wild Frontier validation: Player missing component " + typeof(T).Name);
+                errors++;
+            }
+        }
+
+        private static T FindInScene<T>(GameObject[] roots) where T : Component
+        {
+            for (int i = 0; i < roots.Length; i++)
+            {
+                T found = roots[i].GetComponentInChildren<T>(true);
+                if (found != null) return found;
+            }
+            return null;
+        }
+    }
+}
