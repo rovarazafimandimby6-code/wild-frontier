@@ -262,14 +262,27 @@ namespace WildFrontier.Companions
 
         private void Move(Vector3 direction, float speed)
         {
+            if (controller == null || !controller.enabled) return;
+
             if (controller.isGrounded && verticalVelocity < 0f)
                 verticalVelocity = -2.2f;
             verticalVelocity -= gravity * Time.deltaTime;
 
-            Vector3 desiredVelocity = Vector3.ProjectOnPlane(direction, Vector3.up).normalized *
-                Mathf.Max(0f, speed);
-            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, desiredVelocity,
-                15f * Time.deltaTime);
+            Vector3 planarDirection = Vector3.ProjectOnPlane(direction, Vector3.up);
+            Vector3 desiredVelocity = planarDirection.sqrMagnitude > 0.0001f
+                ? planarDirection.normalized * Mathf.Max(0f, speed)
+                : Vector3.zero;
+
+            // Separate acceleration and braking: companions should not snap to speed
+            // or keep drifting after reaching their formation slot.
+            float response = desiredVelocity.sqrMagnitude > 0.01f ? 10f : 18f;
+            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity,
+                desiredVelocity, response * Time.deltaTime);
+
+            if (desiredVelocity.sqrMagnitude < 0.01f &&
+                horizontalVelocity.sqrMagnitude < 0.0025f)
+                horizontalVelocity = Vector3.zero;
+
             Vector3 velocity = horizontalVelocity;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
