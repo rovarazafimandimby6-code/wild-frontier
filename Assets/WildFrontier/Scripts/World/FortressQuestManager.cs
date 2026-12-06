@@ -156,11 +156,13 @@ namespace WildFrontier.World
                     completedDeliveries++;
                     experiencePoints += 50;
                     SaveProgress();
-                    return "Livraison reussie ! Le fort a recu ses provisions.\n"
-                        + "Recompense : 50 XP. Vous pouvez reprendre une mission au village.";
+                    return "Livraison réussie ! Le fort a reçu ses provisions.\n"
+                        + "Récompense : 50 XP. Vous pouvez reprendre une mission au village.\n"
+                        + "Stock du fort : " + FortressDefenseManager.GetStockSummary();
                 }
 
-                return "Je n'attends pas de livraison pour le moment. Voyez le villageois au village.";
+                return "Je n'attends pas de livraison pour le moment. Voyez le villageois au village.\n"
+                    + "Stock du fort : " + FortressDefenseManager.GetStockSummary();
             }
 
             return npc.GetDialogue();
