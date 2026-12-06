@@ -47,6 +47,7 @@ namespace WildFrontier.UI
             if (sensitivityButton != null) sensitivityButton.onClick.AddListener(CycleSensitivity);
             if (backButton != null) backButton.onClick.AddListener(CloseSettings);
             if (pauseButton != null) pauseButton.onClick.AddListener(OpenMenu);
+            RefreshSettings();
         }
 
         private void OnDestroy()
