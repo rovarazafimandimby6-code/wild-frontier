@@ -70,6 +70,24 @@ namespace WildFrontier.EditorTools
                 1.04f, 1.02f, new Color(0.48f, 0.17f, 0.13f),
                 112f, 34f, 1.6f, 3.2f, 15f, 1.35f, 1.85f, 5f, 125f,
                 BasicEnemyAI.CombatStyle.Balanced, 0.2f);
+
+            // Remote points of interest carry their own small patrol risks near valuable caches.
+            CreateEnemy(player.transform, "Sentinelle de la forêt", new Vector3(-98f, 0f, 61f),
+                0.92f, 0.9f, new Color(0.25f, 0.34f, 0.20f),
+                72f, 28f, 1.7f, 3.0f, 9f, 1.2f, 1.7f, 5f, 110f,
+                BasicEnemyAI.CombatStyle.Agile, 0.12f);
+            CreateEnemy(player.transform, "Garde du dépôt militaire", new Vector3(123f, 0f, 63f),
+                1.02f, 1f, new Color(0.30f, 0.31f, 0.25f),
+                105f, 30f, 1.4f, 2.8f, 13f, 1.5f, 1.8f, 4f, 120f,
+                BasicEnemyAI.CombatStyle.Balanced, 0.2f);
+            CreateEnemy(player.transform, "Pillard de l'aéroport", new Vector3(116f, 0f, -81f),
+                1.08f, 1.02f, new Color(0.42f, 0.19f, 0.13f),
+                118f, 32f, 1.5f, 3.0f, 15f, 1.6f, 1.9f, 5f, 125f,
+                BasicEnemyAI.CombatStyle.Balanced, 0.22f);
+            CreateEnemy(player.transform, "Guetteur du désert", new Vector3(91f, 0f, 98f),
+                0.88f, 0.84f, new Color(0.48f, 0.36f, 0.20f),
+                64f, 34f, 2.0f, 3.6f, 8f, 1.0f, 1.5f, 6f, 105f,
+                BasicEnemyAI.CombatStyle.Agile, 0.1f);
             Camera camera = CreateCamera(player.transform);
             CreateTouchUI(player, camera);
 
