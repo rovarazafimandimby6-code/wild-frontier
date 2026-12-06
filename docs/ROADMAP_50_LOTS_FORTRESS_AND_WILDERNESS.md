@@ -15,9 +15,9 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 7. Postes de garde avec secteurs de surveillance distincts. **CODE AJOUTÉ** : postes nommés et arcs de balayage configurables, orientation propre à chaque garde ; validation Unity/Android en attente.
 8. Renforts de gardes déclenchés par l'alarme et les vagues. **CODE AJOUTÉ** : deux réservistes générés au premier déclenchement de l'alarme ; validation Unity/Android en attente.
 9. Système de relève des gardes blessés ou perdus. **CODE AJOUTÉ** : garde sous 30 % de santé se replie au refuge et récupère jusqu'à 75 % ; validation Unity/Android en attente.
-10. Barricades réparables avec états visuels progressifs.
-11. Portes de secours et points de repli pour les résidents.
-12. Récompenses de défense équilibrées selon les pertes et les dégâts subis.
+10. Barricades réparables avec états visuels progressifs. **CODE AJOUTÉ** : renforts métalliques qui changent d'aspect à 75 %, 50 % et 25 % de résistance ; validation Unity/Android en attente.
+11. Portes de secours et points de repli pour les résidents. **CODE AJOUTÉ** : deux zones de refuge matérialisées ; résidents et animaux choisissent le refuge le plus proche ; validation Unity/Android en attente.
+12. Récompenses de défense équilibrées selon les pertes et les dégâts subis. **CODE AJOUTÉ** : pertes de gardes et structures réduisent le butin ; bonus de composants réservé aux défenses sans perte ; validation Unity/Android en attente.
 
 ## Ennemis et tactiques de siège
 
@@ -73,6 +73,6 @@ Règle : un lot n'est marqué terminé qu'après modification du code et vérifi
 
 - Les lots précédents de siège et de coordination restent sur la branche `dev`.
 - Le nouveau système de tours a été ajouté dans `FortressWatchtowerTurret.cs` et intégré au constructeur de scène.
-- Les balises d'état, réservistes de siège et replis des gardes blessés sont codés ; ils restent à compiler et tester dans Unity/Android.
+- Les balises d'état, réservistes de siège, replis des gardes blessés, états visuels des barricades, deux refuges et récompenses pondérées selon les pertes sont codés ; ils restent à compiler et tester dans Unity/Android.
 - La sélection de cible des tours utilise une vérification de visibilité afin d'éviter de tirer à travers les murs.
 - **Aucun de ces ajouts n'est déclaré validé en jeu** tant qu'Unity n'a pas compilé la scène et qu'un test Android n'a pas été effectué.
