@@ -128,3 +128,12 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Les attaques de mêlée du joueur vérifient désormais la ligne de vue avant d'infliger des dégâts, comme le font déjà les compagnons.
 - Le composant de santé rejette les valeurs non finies pour les dégâts, les soins et la santé maximale, afin d'éviter les états NaN / Infinity.
 - Les six scripts C# modifiés ont passé un contrôle statique d'équilibrage des délimiteurs. Aucune compilation Unity ni validation sur appareil n'a encore été effectuée.
+
+
+## Endurance et sprint tactique — 6 décembre 2026
+
+- Le sprint consomme désormais une réserve d'endurance ; à zéro, le joueur revient à la marche jusqu'à récupération partielle.
+- L'endurance remonte après un court délai sans sprint, ce qui évite le sprint permanent et donne une vraie valeur au déplacement prudent.
+- Le HUD mobile affiche une jauge compacte sous la barre de santé, avec une couleur qui évolue selon la réserve.
+- Les bruits de course ne sont émis que lorsque le sprint est réellement actif : une demande de sprint sans endurance ne déclenche pas de bruit de sprint.
+- Modifications enregistrées sur `dev`. Vérification statique uniquement ; compilation Unity et essai sur appareil non effectués.
