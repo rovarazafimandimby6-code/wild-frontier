@@ -348,6 +348,16 @@ namespace WildFrontier.Enemies
             }
             UpdateLeaderBoost();
             if (siegeRole == SiegeRole.Leader) UpdateLeaderAura();
+            if (hasRetreatedAtLowHealth && state == EnemyState.Return)
+            {
+                MoveTowards(homePosition, patrolSpeed);
+                if (FlatDistance(transform.position, homePosition) < 0.8f)
+                {
+                    state = EnemyState.Patrol;
+                    ChoosePatrolPoint();
+                }
+                return;
+            }
 
             if (Time.time >= nextTargetSelectionTime || target == null || !IsTargetAlive(target))
             {
