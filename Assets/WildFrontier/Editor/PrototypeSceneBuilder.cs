@@ -3331,7 +3331,7 @@ namespace WildFrontier.EditorTools
             lookArea.GetComponent<Image>().raycastTarget = true;
             lookArea.AddComponent<MobileLookArea>();
 
-            PlayerMobileInputAdapter adapter = canvasObject.AddComponent<PlayerMobileInputAdapter>();
+            PlayerMobileInputAdapter adapter = gameplayRoot.AddComponent<PlayerMobileInputAdapter>();
             SetObjectReference(adapter, "movementJoystick", floatingJoystick);
             SetObjectReference(adapter, "lookArea", lookArea.GetComponent<MobileLookArea>());
             SetObjectReference(adapter, "playerMotor", player.GetComponent<ThirdPersonPlayerMotor>());
@@ -3352,11 +3352,11 @@ namespace WildFrontier.EditorTools
                 new Vector2(0.72f, 0.92f), squadCommands, squadCommands.OrderHold,
                 new Color(0.34f, 0.36f, 0.16f, 0.88f));
             WildFrontier.Survival.SurvivalInventoryHUD survivalHud =
-                canvasObject.AddComponent<WildFrontier.Survival.SurvivalInventoryHUD>();
+                gameplayRoot.AddComponent<WildFrontier.Survival.SurvivalInventoryHUD>();
             survivalHud.Initialize(player.GetComponent<WildFrontier.Survival.SurvivalInventory>(),
                 player.GetComponent<WildFrontier.Combat.HealthComponent>());
             WildFrontier.Options.GameOptionsHUD optionsHud =
-                canvasObject.AddComponent<WildFrontier.Options.GameOptionsHUD>();
+                gameplayRoot.AddComponent<WildFrontier.Options.GameOptionsHUD>();
             optionsHud.Initialize(player.GetComponent<WildFrontier.Options.GameOptionsController>());
 
             GameObject attack = CreateImage("Attack Button", hudRoot,
