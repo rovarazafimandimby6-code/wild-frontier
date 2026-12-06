@@ -367,14 +367,10 @@ namespace WildFrontier.Enemies
             }
             UpdateLeaderBoost();
             if (siegeRole == SiegeRole.Leader) UpdateLeaderAura();
-            if (hasRetreatedAtLowHealth && state == EnemyState.Return)
+            if (hasRetreatedAtLowHealth)
             {
+                // A wounded scout/raider stays withdrawn at its original rally point.
                 MoveTowards(homePosition, patrolSpeed);
-                if (FlatDistance(transform.position, homePosition) < 0.8f)
-                {
-                    state = EnemyState.Patrol;
-                    ChoosePatrolPoint();
-                }
                 return;
             }
 
