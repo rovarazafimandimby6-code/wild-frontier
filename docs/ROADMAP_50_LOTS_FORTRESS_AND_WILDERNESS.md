@@ -201,3 +201,13 @@ Commits de cette passe : `addeb10`, `b3a7df5`, `a16cb3d`, `2e271bb`, `3d4b7f3`, 
 - Les personnages ont des proportions de tête légèrement affinées, des oreilles, une bouche, un col, une boucle de harnais et des semelles distinctes pour enrichir leur silhouette à la caméra troisième personne.
 - Ces éléments restent générés dans Unity avec des primitives : c'est une amélioration de la maquette 3D, pas encore un remplacement par des modèles humains scannés ou sculptés, ni par des textures PBR photographiques.
 - Modification enregistrée sur dev. Contrôle statique seulement ; génération de la scène, compilation et rendu Android non testés.
+
+## Silhouettes de végétation et robustesse des matériaux — 6 décembre 2026
+
+- Les arbres utilisent désormais une couronne composée de plusieurs volumes de feuillage, avec deux branches inclinées au lieu d'une seule sphère posée sur un tronc.
+- Les buissons ont des orientations légèrement variées et plusieurs teintes végétales pour casser la répétition visuelle.
+- Les colliders décoratifs du feuillage, des branches et des buissons sont supprimés : ils ne bloquent plus les déplacements ni les interactions.
+- Les troncs et rochers gardent leur collision physique.
+- Le générateur de matériaux signale explicitement l'absence de shader compatible au lieu de tenter de créer un matériau invalide.
+- Les objets restent des meshes/primitives procéduraux Unity ; cette passe améliore les silhouettes et la lisibilité, mais ne constitue pas encore une végétation photoréaliste.
+- Contrôle statique du code uniquement ; pas de compilation Unity, génération de scène ni test de performances sur le ZTE.
