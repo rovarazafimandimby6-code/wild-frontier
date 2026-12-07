@@ -34,6 +34,10 @@ namespace WildFrontier.World
         private Text rideButtonText;
         private readonly List<Transform> rotatingWheels = new List<Transform>();
         private readonly List<Transform> animatedLegs = new List<Transform>();
+        private readonly List<GameObject> furrowSegments = new List<GameObject>();
+        private static Material furrowMaterial;
+        private Vector3 lastFurrowPosition;
+        private bool hasFurrowPoint;
         private Vector3 playerSeatOffset;
         private float animationClock;
 
@@ -119,6 +123,8 @@ namespace WildFrontier.World
             float response = Mathf.Abs(forward) > 0.05f ? acceleration : braking;
             speed = Mathf.MoveTowards(speed, targetSpeed, response * Time.fixedDeltaTime);
             if (Mathf.Abs(speed) < 0.04f) speed = 0f;
+            if (transportType == TransportType.Plough && Mathf.Abs(speed) > 1.2f)
+                CreatePloughFurrow();
 
             float steerFactor = Mathf.Clamp01(Mathf.Abs(speed) / Mathf.Max(1f, maxSpeed * 0.18f));
             float directionSign = speed < -0.1f ? -1f : 1f;
@@ -360,6 +366,44 @@ namespace WildFrontier.World
                 new Vector3(1.9f,0.15f,0.12f),wood);
             AddShape(PrimitiveType.Cube,"Cart Driver Bench",new Vector3(0f,1.28f,-1.05f),
                 new Vector3(1.2f,0.2f,0.45f),wood);
+        }
+
+        private void CreatePloughFurrow()
+        {
+            Vector3 rear = transform.position - transform.forward * 2.55f;
+            if (hasFurrowPoint && Vector3.Distance(rear, lastFurrowPosition) < 0.9f) return;
+            lastFurrowPosition = rear;
+            hasFurrowPoint = true;
+            if (furrowMaterial == null)
+            {
+                Shader shader = Shader.Find("Standard");
+                if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) return;
+                furrowMaterial = new Material(shader);
+                furrowMaterial.color = new Color(0.19f, 0.13f, 0.075f);
+            }
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 mark = rear + transform.right * (side * 0.34f);
+                if (Physics.Raycast(mark + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 6f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    mark.y = hit.point.y + 0.025f;
+                GameObject furrow = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                furrow.name = "Fresh Ploughed Furrow";
+                furrow.transform.position = mark;
+                furrow.transform.rotation = Quaternion.LookRotation(transform.forward, Vector3.up);
+                furrow.transform.localScale = new Vector3(0.12f, 0.025f, 0.92f);
+                furrow.GetComponent<Renderer>().sharedMaterial = furrowMaterial;
+                Collider markCollider = furrow.GetComponent<Collider>();
+                if (markCollider != null) Destroy(markCollider);
+                furrowSegments.Add(furrow);
+            }
+            while (furrowSegments.Count > 120)
+            {
+                GameObject oldest = furrowSegments[0];
+                furrowSegments.RemoveAt(0);
+                if (oldest != null) Destroy(oldest);
+            }
         }
 
         private void BuildPlough()
