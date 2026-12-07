@@ -1,4 +1,5 @@
 using UnityEngine;
+using Unity.Netcode;
 using WildFrontier.Enemies;
 
 namespace WildFrontier.Combat
@@ -110,6 +111,15 @@ namespace WildFrontier.Combat
 
             if (selectedWeakPoint != null)
             {
+                if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+                {
+                    NetworkColossalCreatureCombat networkCreature =
+                        selectedWeakPoint.GetComponentInParent<NetworkColossalCreatureCombat>();
+                    if (networkCreature != null && networkCreature.IsSpawned)
+                        networkCreature.RequestWeakPointHit(selectedWeakPoint.WeakPoint, finalDamage, false);
+                    // Never let a client mutate a network creature's local health directly.
+                    return true;
+                }
                 selectedWeakPoint.ApplyHit(finalDamage, false);
                 return true;
             }
