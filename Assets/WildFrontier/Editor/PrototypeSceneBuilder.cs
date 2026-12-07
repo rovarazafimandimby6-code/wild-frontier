@@ -3328,9 +3328,13 @@ namespace WildFrontier.EditorTools
             WildFrontier.World.FortressNPCInteraction interaction =
                 npc.AddComponent<WildFrontier.World.FortressNPCInteraction>();
             WildFrontier.World.NPCDialogueType dialogueType =
-                (name.Contains("Merchant") || name.Contains("Seller"))
-                    ? WildFrontier.World.NPCDialogueType.Merchant
-                    : WildFrontier.World.NPCDialogueType.Resident;
+                name == "Remote Hamlet Ranger"
+                    ? WildFrontier.World.NPCDialogueType.RadioOperator
+                    : name.StartsWith("Remote Hamlet Resident")
+                        ? WildFrontier.World.NPCDialogueType.Witness
+                        : (name.Contains("Merchant") || name.Contains("Seller"))
+                            ? WildFrontier.World.NPCDialogueType.Merchant
+                            : WildFrontier.World.NPCDialogueType.Resident;
             WildFrontier.World.NPCQuestRole questRole = WildFrontier.World.NPCQuestRole.None;
             if (name == "Village Resident A") questRole = WildFrontier.World.NPCQuestRole.SupplyGiver;
             if (name == "Fortress Merchant") questRole = WildFrontier.World.NPCQuestRole.SupplyReceiver;
