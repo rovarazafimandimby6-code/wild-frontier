@@ -34,6 +34,7 @@ namespace WildFrontier.Player
         private Vector3 horizontalVelocity;
         private float nextSprintNoiseTime;
         private float injurySpeedMultiplier = 1f;
+        private float survivalSpeedMultiplier = 1f;
 
         public Vector2 MoveInput => moveInput;
         public bool IsMoving => moveInput.sqrMagnitude > 0.01f;
@@ -41,6 +42,12 @@ namespace WildFrontier.Player
         public float CurrentStamina => currentStamina;
         public float MaximumStamina => maximumStamina;
         public bool IsExhausted => exhausted;
+
+        public void SetSurvivalSpeedMultiplier(float multiplier)
+        {
+            if (float.IsNaN(multiplier) || float.IsInfinity(multiplier)) multiplier = 1f;
+            survivalSpeedMultiplier = Mathf.Clamp(multiplier, 0.65f, 1f);
+        }
 
         public void SetInjurySpeedMultiplier(float multiplier)
         {
@@ -100,7 +107,7 @@ namespace WildFrontier.Player
             }
 
             Vector3 direction = GetCameraRelativeDirection();
-            float speed = (sprinting ? sprintSpeed : walkSpeed) * injurySpeedMultiplier;
+            float speed = (sprinting ? sprintSpeed : walkSpeed) * injurySpeedMultiplier * survivalSpeedMultiplier;
             Vector3 desiredHorizontalVelocity = direction * (speed * moveInput.magnitude);
             float response = desiredHorizontalVelocity.sqrMagnitude > 0.0025f
                 ? acceleration : deceleration;
