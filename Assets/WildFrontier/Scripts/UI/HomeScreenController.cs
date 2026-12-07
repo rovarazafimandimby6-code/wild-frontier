@@ -27,6 +27,15 @@ namespace WildFrontier.UI
         [SerializeField] private Button sensitivityButton;
         [SerializeField] private Button backButton;
         [SerializeField] private Button pauseButton;
+        [SerializeField] private GameObject onlinePanel;
+        [SerializeField] private InputField joinCodeInput;
+        [SerializeField] private Text onlineStatusText;
+        [SerializeField] private Button onlineButton;
+        [SerializeField] private Button hostOnlineButton;
+        [SerializeField] private Button joinOnlineButton;
+        [SerializeField] private Button leaveOnlineButton;
+        [SerializeField] private Button onlineBackButton;
+        private WildFrontier.Networking.NetworkSessionController networkSession;
         private bool hasStarted;
 
         public void Initialize(Canvas targetCanvas, CanvasGroup hudGroup, GameOptionsController gameOptions)
@@ -34,6 +43,7 @@ namespace WildFrontier.UI
             canvas = targetCanvas;
             gameplayHud = hudGroup;
             options = gameOptions;
+            networkSession = FindObjectOfType<WildFrontier.Networking.NetworkSessionController>();
             BuildInterface();
         }
 
@@ -53,6 +63,14 @@ namespace WildFrontier.UI
             if (sensitivityButton != null) sensitivityButton.onClick.AddListener(CycleSensitivity);
             if (backButton != null) backButton.onClick.AddListener(CloseSettings);
             if (pauseButton != null) pauseButton.onClick.AddListener(OpenMenu);
+            if (onlineButton != null) onlineButton.onClick.AddListener(OpenOnlinePanel);
+            if (hostOnlineButton != null) hostOnlineButton.onClick.AddListener(HostOnline);
+            if (joinOnlineButton != null) joinOnlineButton.onClick.AddListener(JoinOnline);
+            if (leaveOnlineButton != null) leaveOnlineButton.onClick.AddListener(LeaveOnline);
+            if (onlineBackButton != null) onlineBackButton.onClick.AddListener(CloseOnlinePanel);
+            if (networkSession == null)
+                networkSession = FindObjectOfType<WildFrontier.Networking.NetworkSessionController>();
+            if (networkSession != null) networkSession.StatusChanged += OnNetworkStatusChanged;
             RefreshSettings();
         }
 
@@ -92,6 +110,7 @@ namespace WildFrontier.UI
 
         private void OnDestroy()
         {
+            if (networkSession != null) networkSession.StatusChanged -= OnNetworkStatusChanged;
             Time.timeScale = 1f;
         }
 
@@ -136,11 +155,14 @@ namespace WildFrontier.UI
                 new Color(0.40f, 0.48f, 0.27f, 1f), StartOrResume);
             playButtonLabel = playButton.GetComponentInChildren<Text>();
             settingsButton = CreateButton(mainPanel.transform, "OPTIONS",
-                new Vector2(0.5f, 0.16f), new Vector2(560f, 68f),
+                new Vector2(0.5f, 0.19f), new Vector2(560f, 62f),
                 new Color(0.17f, 0.23f, 0.20f, 1f), OpenSettings);
-            CreateText(mainPanel.transform, "MODE SOLO  •  HORS LIGNE",
-                16, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.055f),
-                new Vector2(0.84f, 0.05f), new Color(0.65f, 0.72f, 0.64f, 1f));
+            onlineButton = CreateButton(mainPanel.transform, "MULTIJOUEUR EN LIGNE",
+                new Vector2(0.5f, 0.075f), new Vector2(560f, 62f),
+                new Color(0.24f, 0.34f, 0.29f, 1f), OpenOnlinePanel);
+            CreateText(mainPanel.transform, "MODE SOLO DISPONIBLE HORS LIGNE",
+                14, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.018f),
+                new Vector2(0.84f, 0.04f), new Color(0.65f, 0.72f, 0.64f, 1f));
 
             briefingPanel = CreatePanel("Field Briefing", overlay.transform,
                 new Vector2(0.75f, 0.5f), new Vector2(650f, 500f),
@@ -159,6 +181,34 @@ namespace WildFrontier.UI
             settingsPanel = CreatePanel("Settings Panel", overlay.transform,
                 new Vector2(0.5f, 0.5f), new Vector2(900f, 650f),
                 new Color(0.055f, 0.075f, 0.065f, 0.98f));
+            onlinePanel = CreatePanel("Online Session Panel", overlay.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(900f, 690f),
+                new Color(0.055f, 0.075f, 0.065f, 0.98f));
+            onlinePanel.SetActive(false);
+            CreateText(onlinePanel.transform, "PARTIE EN LIGNE", 42, TextAnchor.MiddleLeft,
+                new Vector2(0.09f, 0.87f), new Vector2(0.82f, 0.10f),
+                new Color(0.91f, 0.84f, 0.62f, 1f));
+            CreateText(onlinePanel.transform, "Créez une partie et partagez le code avec vos amis.",
+                21, TextAnchor.MiddleLeft, new Vector2(0.1f, 0.77f),
+                new Vector2(0.8f, 0.07f), Color.white);
+            joinCodeInput = CreateInputField(onlinePanel.transform, "CODE D'INVITATION",
+                new Vector2(0.5f, 0.64f), new Vector2(620f, 66f));
+            hostOnlineButton = CreateButton(onlinePanel.transform, "CRÉER UNE PARTIE",
+                new Vector2(0.5f, 0.49f), new Vector2(620f, 66f),
+                new Color(0.32f, 0.43f, 0.28f, 1f), HostOnline);
+            joinOnlineButton = CreateButton(onlinePanel.transform, "REJOINDRE",
+                new Vector2(0.5f, 0.36f), new Vector2(620f, 66f),
+                new Color(0.17f, 0.27f, 0.22f, 1f), JoinOnline);
+            onlineStatusText = CreateText(onlinePanel.transform, "En attente d'une action.",
+                18, TextAnchor.MiddleCenter, new Vector2(0.1f, 0.22f),
+                new Vector2(0.8f, 0.10f), new Color(0.82f, 0.86f, 0.78f, 1f));
+            leaveOnlineButton = CreateButton(onlinePanel.transform, "QUITTER LA PARTIE",
+                new Vector2(0.32f, 0.09f), new Vector2(300f, 58f),
+                new Color(0.38f, 0.20f, 0.17f, 1f), LeaveOnline);
+            onlineBackButton = CreateButton(onlinePanel.transform, "RETOUR",
+                new Vector2(0.70f, 0.09f), new Vector2(300f, 58f),
+                new Color(0.17f, 0.23f, 0.20f, 1f), CloseOnlinePanel);
+
             settingsPanel.SetActive(false);
             CreateText(settingsPanel.transform, "OPTIONS DE JEU", 42, TextAnchor.MiddleLeft,
                 new Vector2(0.09f, 0.82f), new Vector2(0.82f, 0.12f),
@@ -282,6 +332,45 @@ namespace WildFrontier.UI
             text.verticalOverflow = VerticalWrapMode.Overflow;
             text.raycastTarget = false;
             return text;
+        }
+
+        private static InputField CreateInputField(Transform parent, string placeholder,
+            Vector2 anchor, Vector2 size)
+        {
+            GameObject go = new GameObject("Join Code Input", typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(Image), typeof(InputField));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.sizeDelta = size;
+            Image background = go.GetComponent<Image>();
+            background.color = new Color(0.12f, 0.16f, 0.14f, 1f);
+
+            Text valueText = CreateText(go.transform, "", 26, TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), Vector2.zero, Color.white);
+            RectTransform valueRect = valueText.GetComponent<RectTransform>();
+            valueRect.anchorMin = Vector2.zero;
+            valueRect.anchorMax = Vector2.one;
+            valueRect.offsetMin = new Vector2(18f, 4f);
+            valueRect.offsetMax = new Vector2(-18f, -4f);
+
+            Text placeholderText = CreateText(go.transform, placeholder, 22,
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Color(0.68f, 0.72f, 0.68f, 0.8f));
+            RectTransform placeholderRect = placeholderText.GetComponent<RectTransform>();
+            placeholderRect.anchorMin = Vector2.zero;
+            placeholderRect.anchorMax = Vector2.one;
+            placeholderRect.offsetMin = new Vector2(18f, 4f);
+            placeholderRect.offsetMax = new Vector2(-18f, -4f);
+
+            InputField input = go.GetComponent<InputField>();
+            input.textComponent = valueText;
+            input.placeholder = placeholderText;
+            input.characterLimit = 16;
+            input.contentType = InputField.ContentType.Alphanumeric;
+            input.lineType = InputField.LineType.SingleLine;
+            return input;
         }
 
         private static Button CreateButton(Transform parent, string label, Vector2 anchor,
