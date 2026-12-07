@@ -20,6 +20,8 @@ namespace WildFrontier.Survival
         private const string Prefix = "WildFrontier.V1.Needs.";
         private HealthComponent health;
         private float criticalTimer;
+        private float saveTimer;
+        private float notifyTimer;
 
         public float Hunger => hunger;
         public float Thirst => thirst;
@@ -60,10 +62,18 @@ namespace WildFrontier.Survival
                 criticalTimer = 0f;
             }
 
-            if (Mathf.Abs(oldHunger - hunger) > 0.02f || Mathf.Abs(oldThirst - thirst) > 0.02f)
+            saveTimer += delta;
+            notifyTimer += delta;
+            if (notifyTimer >= 1f &&
+                (Mathf.Abs(oldHunger - hunger) > 0.001f || Mathf.Abs(oldThirst - thirst) > 0.001f))
             {
-                Save();
+                notifyTimer = 0f;
                 NeedsChanged?.Invoke();
+            }
+            if (saveTimer >= 10f)
+            {
+                saveTimer = 0f;
+                Save();
             }
         }
 
@@ -149,6 +159,11 @@ namespace WildFrontier.Survival
             if (!IsCritical) criticalTimer = 0f;
             Save();
             NeedsChanged?.Invoke();
+        }
+
+        private void OnDisable()
+        {
+            Save();
         }
 
         private void Save()
