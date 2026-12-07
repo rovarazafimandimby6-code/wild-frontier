@@ -24,11 +24,12 @@ La branche contient un prototype Unity local avec notamment :
 ## Priorités de développement
 
 1. Stabiliser le prototype Unity et les contrôles Android.
-2. Mettre en place l'identité joueur, les sessions et la connexion réseau.
-3. Construire la synchronisation autoritaire des joueurs et des interactions.
-4. Ajouter la persistance serveur des personnages et du monde.
-5. Adapter les activités, PNJ, économie, factions et événements au fonctionnement partagé.
-6. Valider les performances et la stabilité sur Android.
+2. Faire de la survie une boucle jouable complète : faim, soif, fatigue, blessures, soins, ressources et gestion du poids.
+3. Ajouter abris, feu, cuisine, eau potable, repos et météo/exposition.
+4. Améliorer les menaces, leur perception, leur recherche, la poursuite et les possibilités de fuite.
+5. Équilibrer la tension avec de vrais moments de calme et de récupération.
+6. Valider la boucle survival sur Android.
+7. Ensuite seulement, mettre en place le réseau, les sessions, la synchronisation autoritaire et la persistance serveur.
 
 ## Ouvrir le projet
 
