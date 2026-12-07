@@ -108,6 +108,7 @@ namespace WildFrontier.Survival
                 return false;
             PlayerPrefs.SetInt(BootsKey, 0);
             PlayerPrefs.Save();
+            ApplyProtection();
             message = "Bottes rangées dans le sac.";
             return true;
         }
@@ -121,6 +122,8 @@ namespace WildFrontier.Survival
             if (outerwear == (int)SurvivalInventory.Item.WarmJacket) protection = 0.25f;
             if (outerwear == (int)SurvivalInventory.Item.RainCoat) protection = 0.78f;
             exposure.SetRainProtection(protection);
+            SurvivalConditionController condition = GetComponent<SurvivalConditionController>();
+            if (condition != null) condition.SetTrailBootsEquipped(HasTrailBoots);
         }
     }
 }
