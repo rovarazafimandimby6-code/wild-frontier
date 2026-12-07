@@ -47,6 +47,14 @@ namespace WildFrontier.EditorTools
             CreateFortressWatchtowers();
             Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
+            WildFrontier.World.FrontierAtmosphereController atmosphere =
+                player.AddComponent<WildFrontier.World.FrontierAtmosphereController>();
+            GameObject worldSunObject = GameObject.Find("Sun Light");
+            GameObject worldWindObject = GameObject.Find("Wilderness Wind - Ambient");
+            atmosphere.Configure(
+                worldSunObject != null ? worldSunObject.GetComponent<Light>() : null,
+                worldWindObject != null ? worldWindObject.GetComponent<WindZone>() : null,
+                player.transform);
             WildFrontier.World.FortressGateController gateController =
                 player.AddComponent<WildFrontier.World.FortressGateController>();
             GameObject leftGatePivot = GameObject.Find("Fortress Gate Left Leaf Pivot");
