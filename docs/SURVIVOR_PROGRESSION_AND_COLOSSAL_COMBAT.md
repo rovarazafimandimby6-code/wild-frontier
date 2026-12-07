@@ -24,3 +24,10 @@
 
 ## Integration status and limitations
 These are reusable gameplay components, not a finished encounter. Existing weapon hit detection, creature AI/animation, attack telegraphs, weak-point colliders, HUD, loot rewards and multiplayer replication still need wiring. Do not place client-side damage calls directly into a networked encounter: route hit requests through the host and validate weapon, range, line of sight and cooldown on the server. Local progression is currently PlayerPrefs-based and must be moved to a server/profile save before competitive multiplayer.
+
+# Colossal encounter wiring — follow-up
+
+- `ColossalWeakPointHitbox` maps a collider on the creature rig to a weak-point category and forwards weapon damage to the creature combat component. Attach separate colliders to eyes, head, joints, limbs and core.
+- `ColossalCreatureProgressionReward` listens for the defeat event and awards a configurable XP reward once to nearby survivors (or only the nearest survivor). The default participation radius is 120 world units; tune it to the scene scale.
+- XP reward currently uses local `SurvivorProgression` components and local scene discovery. In online play, payout must be moved to the server and deduplicated by creature network ID before enabling rewards.
+- The existing weapon hit-detection system must explicitly call `ApplyHit` on the hitbox. This patch does not invent weapon input, animation, creature AI or hit validation.
