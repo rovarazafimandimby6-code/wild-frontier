@@ -181,7 +181,10 @@ namespace WildFrontier.World
                     continue;
 
                 Vector2 cluePosition = new Vector2(clue.position.x, clue.position.z);
-                if ((playerPosition - cluePosition).sqrMagnitude > clue.radius * clue.radius)
+                FrontierCharacterProgression progression = player.GetComponent<FrontierCharacterProgression>();
+                float radiusBonus = progression != null ? progression.ExplorationRadiusBonus : 0f;
+                float effectiveRadius = clue.radius + radiusBonus;
+                if ((playerPosition - cluePosition).sqrMagnitude > effectiveRadius * effectiveRadius)
                     continue;
 
                 PlayerPrefs.SetInt(key, 1);
