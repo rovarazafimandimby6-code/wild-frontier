@@ -807,24 +807,34 @@ namespace WildFrontier.EditorTools
             // Prefab materials must be persistent assets; transient editor materials
             // would otherwise be lost when the scene builder clears its material cache.
             Renderer[] renderers = avatar.GetComponentsInChildren<Renderer>(true);
-            System.Collections.Generic.HashSet<Material> savedMaterials =
-                new System.Collections.Generic.HashSet<Material>();
+            System.Collections.Generic.Dictionary<Material, Material> savedMaterials =
+                new System.Collections.Generic.Dictionary<Material, Material>();
             int materialIndex = 0;
             for (int i = 0; i < renderers.Length; i++)
             {
                 Material material = renderers[i].sharedMaterial;
-                if (material == null || savedMaterials.Contains(material)) continue;
-                savedMaterials.Add(material);
+                if (material == null) continue;
+                if (savedMaterials.TryGetValue(material, out Material persistentMaterial))
+                {
+                    renderers[i].sharedMaterial = persistentMaterial;
+                    continue;
+                }
+
                 string materialPath = resourcesFolder + "/WF_NetworkAvatar_Material_" +
                     materialIndex.ToString("00") + ".mat";
                 Material existing = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
                 if (existing == null)
+                {
                     AssetDatabase.CreateAsset(material, materialPath);
+                    persistentMaterial = material;
+                }
                 else
                 {
-                    renderers[i].sharedMaterial = existing;
+                    persistentMaterial = existing;
                     Object.DestroyImmediate(material);
                 }
+                savedMaterials.Add(material, persistentMaterial);
+                renderers[i].sharedMaterial = persistentMaterial;
                 materialIndex++;
             }
             SharedMaterials.Clear();
