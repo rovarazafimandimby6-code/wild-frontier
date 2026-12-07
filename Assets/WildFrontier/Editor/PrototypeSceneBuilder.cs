@@ -794,25 +794,15 @@ namespace WildFrontier.EditorTools
             if (!AssetDatabase.IsValidFolder(resourcesFolder))
                 AssetDatabase.CreateFolder("Assets", "Resources");
 
-            GameObject avatar = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            avatar.name = "Wild Frontier Network Player";
-            avatar.transform.localScale = new Vector3(0.72f, 1f, 0.72f);
-            Collider capsuleCollider = avatar.GetComponent<Collider>();
-            if (capsuleCollider != null) Object.DestroyImmediate(capsuleCollider);
+            GameObject avatar = new GameObject("Wild Frontier Network Player");
+            Transform visual = CreateHumanoidVisual(avatar.transform, 1.8f, 1f,
+                new Color(0.16f, 0.39f, 0.34f), new Color(0.67f, 0.48f, 0.35f),
+                new Color(0.35f, 0.34f, 0.25f), "Remote Survivor");
+            AttachProceduralMotion(avatar, visual);
 
-            Renderer bodyRenderer = avatar.GetComponent<Renderer>();
-            Material bodyMaterial = CreateEnemyMaterial(new Color(0.16f, 0.42f, 0.36f));
-            bodyRenderer.sharedMaterial = bodyMaterial;
-
-            GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            head.name = "Remote Survivor Head";
-            head.transform.SetParent(avatar.transform, false);
-            head.transform.localPosition = new Vector3(0f, 0.78f, 0f);
-            head.transform.localScale = new Vector3(0.48f, 0.48f, 0.48f);
-            Renderer headRenderer = head.GetComponent<Renderer>();
-            headRenderer.sharedMaterial = CreateEnemyMaterial(new Color(0.67f, 0.48f, 0.35f));
-            Collider headCollider = head.GetComponent<Collider>();
-            if (headCollider != null) Object.DestroyImmediate(headCollider);
+            Collider[] colliders = avatar.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < colliders.Length; i++)
+                Object.DestroyImmediate(colliders[i]);
 
             avatar.AddComponent<Unity.Netcode.NetworkObject>();
             avatar.AddComponent<WildFrontier.Networking.ClientNetworkTransform>();
