@@ -41,6 +41,7 @@ namespace WildFrontier.EditorTools
             CreateMysteryArtifacts();
             CreateDefenseSupplyCaches();
             CreateExpeditionLootCaches();
+            CreateExpeditionStockpile();
             CreateSurvivalPickups();
             CreateFortressLife();
             CreateEmergencyShelterMarkers();
@@ -2908,6 +2909,28 @@ namespace WildFrontier.EditorTools
             WildFrontier.Exploration.ExpeditionSupplyCache searchable =
                 cache.AddComponent<WildFrontier.Exploration.ExpeditionSupplyCache>();
             searchable.Configure(id, label, loot);
+        }
+
+        private static void CreateExpeditionStockpile()
+        {
+            Material timber = CreateEnemyMaterial(new Color(0.34f, 0.23f, 0.13f));
+            Material canvas = CreateEnemyMaterial(new Color(0.42f, 0.38f, 0.27f));
+            GameObject depot = new GameObject("FORTRESS - Expedition Return Stockpile");
+            depot.transform.position = new Vector3(0f, 0f, 31f);
+            BoxCollider zone = depot.AddComponent<BoxCollider>();
+            zone.isTrigger = true;
+            zone.size = new Vector3(9f, 3f, 8f);
+            zone.center = new Vector3(0f, 1.5f, 0f);
+            depot.AddComponent<WildFrontier.Exploration.ExpeditionFortressStockpile>();
+
+            CreateBodyPart("Expedition Stockpile Crate A", PrimitiveType.Cube, depot.transform,
+                new Vector3(-2.1f, 0.55f, 0f), new Vector3(1.5f, 1.1f, 1.2f), timber);
+            CreateBodyPart("Expedition Stockpile Crate B", PrimitiveType.Cube, depot.transform,
+                new Vector3(0f, 0.55f, 0f), new Vector3(1.5f, 1.1f, 1.2f), timber);
+            CreateBodyPart("Expedition Stockpile Crate C", PrimitiveType.Cube, depot.transform,
+                new Vector3(2.1f, 0.55f, 0f), new Vector3(1.5f, 1.1f, 1.2f), timber);
+            CreateBodyPart("Expedition Stockpile Awning", PrimitiveType.Cube, depot.transform,
+                new Vector3(0f, 2.1f, 0f), new Vector3(7f, 0.18f, 2.8f), canvas);
         }
 
         private static void CreateDefenseSupplyCaches()
