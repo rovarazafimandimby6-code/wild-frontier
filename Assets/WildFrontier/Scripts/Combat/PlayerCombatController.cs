@@ -50,39 +50,74 @@ namespace WildFrontier.Combat
 
             Vector3 origin = transform.position + Vector3.up * attackHeight;
             Vector3 center = origin + transform.forward * range;
-            Collider[] hits = Physics.OverlapSphere(center, radius, ~0, QueryTriggerInteraction.Ignore);
+            Collider[] hits = Physics.OverlapSphere(center, radius, ~0, QueryTriggerInteraction.Collide);
 
             BasicEnemyAI selectedEnemy = null;
+            WildFrontier.Creatures.ColossalWeakPointHitbox selectedWeakPoint = null;
             float closestDistance = float.MaxValue;
 
             foreach (Collider hit in hits)
             {
                 BasicEnemyAI enemy = hit.GetComponentInParent<BasicEnemyAI>();
-                if (enemy == null || enemy == this) continue;
+                if (enemy != null && enemy != this)
+                {
+                    HealthComponent enemyHealth = enemy.GetComponent<HealthComponent>();
+                    if (enemyHealth != null && enemyHealth.IsAlive)
+                    {
+                        Vector3 toEnemy = Vector3.ProjectOnPlane(
+                            enemy.transform.position - transform.position, Vector3.up);
+                        float distance = toEnemy.magnitude;
+                        if (distance <= range + radius && distance >= 0.01f &&
+                            Vector3.Dot(transform.forward, toEnemy / distance) >= minimumForwardDot &&
+                            distance < closestDistance && HasLineOfSightToEnemy(origin, enemy))
+                        {
+                            closestDistance = distance;
+                            selectedEnemy = enemy;
+                            selectedWeakPoint = null;
+                        }
+                    }
+                }
 
-                HealthComponent enemyHealth = enemy.GetComponent<HealthComponent>();
-                if (enemyHealth == null || !enemyHealth.IsAlive) continue;
+                // Colossal weak-point colliders are triggers; include them in the same melee sweep.
+                WildFrontier.Creatures.ColossalWeakPointHitbox weakPoint =
+                    hit.GetComponentInParent<WildFrontier.Creatures.ColossalWeakPointHitbox>();
+                if (weakPoint != null)
+                {
+                    Vector3 toPoint = Vector3.ProjectOnPlane(
+                        weakPoint.transform.position - transform.position, Vector3.up);
+                    float distance = toPoint.magnitude;
+                    if (distance <= range + radius && distance >= 0.01f &&
+                        Vector3.Dot(transform.forward, toPoint / distance) >= minimumForwardDot &&
+                        distance < closestDistance && HasLineOfSightToPoint(origin, hit))
+                    {
+                        closestDistance = distance;
+                        selectedEnemy = null;
+                        selectedWeakPoint = weakPoint;
+                    }
+                }
+            }
 
-                Vector3 toEnemy = Vector3.ProjectOnPlane(
-                    enemy.transform.position - transform.position, Vector3.up);
-                float distance = toEnemy.magnitude;
-                if (distance > range + radius || distance < 0.01f) continue;
-                if (Vector3.Dot(transform.forward, toEnemy / distance) < minimumForwardDot) continue;
-                if (distance >= closestDistance || !HasLineOfSightToEnemy(origin, enemy)) continue;
+            float finalDamage = damage;
+            WildFrontier.Progression.SurvivorProgression survivorProgression =
+                GetComponent<WildFrontier.Progression.SurvivorProgression>();
+            if (survivorProgression != null)
+                finalDamage *= survivorProgression.DamageMultiplier;
 
-                closestDistance = distance;
-                selectedEnemy = enemy;
+            WildFrontier.World.FrontierCharacterProgression progression =
+                GetComponent<WildFrontier.World.FrontierCharacterProgression>();
+            if (progression != null)
+                finalDamage *= progression.MeleeDamageMultiplier;
+
+            if (selectedWeakPoint != null)
+            {
+                selectedWeakPoint.ApplyHit(finalDamage, false);
+                return true;
             }
 
             if (selectedEnemy == null) return true;
-
             HealthComponent targetHealth = selectedEnemy.GetComponent<HealthComponent>();
             if (targetHealth != null && targetHealth.IsAlive)
             {
-                WildFrontier.World.FrontierCharacterProgression progression =
-                    GetComponent<WildFrontier.World.FrontierCharacterProgression>();
-                float finalDamage = damage * (progression != null
-                    ? progression.MeleeDamageMultiplier : 1f);
                 targetHealth.ApplyDamage(finalDamage);
                 selectedEnemy.ReactToHit(transform.position, finalDamage);
             }
@@ -104,6 +139,20 @@ namespace WildFrontier.Combat
                 return true;
 
             return hit.collider.GetComponentInParent<BasicEnemyAI>() == enemy;
+        }
+
+        private bool HasLineOfSightToPoint(Vector3 origin, Collider target)
+        {
+            if (target == null) return false;
+            Vector3 destination = target.bounds.center;
+            Vector3 ray = destination - origin;
+            float distance = ray.magnitude;
+            if (distance <= 0.01f) return true;
+            if (!Physics.Raycast(origin, ray / distance, out RaycastHit hit,
+                distance, ~0, QueryTriggerInteraction.Collide))
+                return true;
+            return hit == target || hit.transform == target.transform ||
+                hit.transform.IsChildOf(target.transform);
         }
 
         private static bool IsFinite(float value)
