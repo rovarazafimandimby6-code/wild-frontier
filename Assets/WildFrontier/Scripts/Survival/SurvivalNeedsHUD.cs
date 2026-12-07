@@ -53,6 +53,8 @@ namespace WildFrontier.Survival
         private void OnDestroy()
         {
             UnbindEvents();
+            if (uiRoot != null) Destroy(uiRoot);
+            uiRoot = null;
         }
 
         private void BindEvents()
