@@ -34,6 +34,7 @@ namespace WildFrontier.UI
         [SerializeField] private Button hostOnlineButton;
         [SerializeField] private Button joinOnlineButton;
         [SerializeField] private Button leaveOnlineButton;
+        [SerializeField] private Button copyJoinCodeButton;
         [SerializeField] private Button onlineBackButton;
         private WildFrontier.Networking.NetworkSessionController networkSession;
         private bool hasStarted;
@@ -67,6 +68,7 @@ namespace WildFrontier.UI
             if (hostOnlineButton != null) hostOnlineButton.onClick.AddListener(HostOnline);
             if (joinOnlineButton != null) joinOnlineButton.onClick.AddListener(JoinOnline);
             if (leaveOnlineButton != null) leaveOnlineButton.onClick.AddListener(LeaveOnline);
+            if (copyJoinCodeButton != null) copyJoinCodeButton.onClick.AddListener(CopyJoinCode);
             if (onlineBackButton != null) onlineBackButton.onClick.AddListener(CloseOnlinePanel);
             if (networkSession == null)
                 networkSession = FindObjectOfType<WildFrontier.Networking.NetworkSessionController>();
@@ -202,11 +204,14 @@ namespace WildFrontier.UI
             onlineStatusText = CreateText(onlinePanel.transform, "En attente d'une action.",
                 18, TextAnchor.MiddleCenter, new Vector2(0.1f, 0.22f),
                 new Vector2(0.8f, 0.10f), new Color(0.82f, 0.86f, 0.78f, 1f));
+            copyJoinCodeButton = CreateButton(onlinePanel.transform, "COPIER LE CODE",
+                new Vector2(0.5f, 0.12f), new Vector2(620f, 46f),
+                new Color(0.22f, 0.31f, 0.27f, 1f), CopyJoinCode);
             leaveOnlineButton = CreateButton(onlinePanel.transform, "QUITTER LA PARTIE",
-                new Vector2(0.32f, 0.09f), new Vector2(300f, 58f),
+                new Vector2(0.32f, 0.045f), new Vector2(300f, 48f),
                 new Color(0.38f, 0.20f, 0.17f, 1f), LeaveOnline);
             onlineBackButton = CreateButton(onlinePanel.transform, "RETOUR",
-                new Vector2(0.70f, 0.09f), new Vector2(300f, 58f),
+                new Vector2(0.70f, 0.045f), new Vector2(300f, 48f),
                 new Color(0.17f, 0.23f, 0.20f, 1f), CloseOnlinePanel);
 
             settingsPanel.SetActive(false);
@@ -231,6 +236,75 @@ namespace WildFrontier.UI
             pauseButton.gameObject.name = "Pause Menu Button";
             overlay.SetActive(true);
             RefreshSettings();
+        }
+
+        private void OpenOnlinePanel()
+        {
+            mainPanel.SetActive(false);
+            briefingPanel.SetActive(false);
+            settingsPanel.SetActive(false);
+            onlinePanel.SetActive(true);
+            if (networkSession == null)
+                networkSession = FindObjectOfType<WildFrontier.Networking.NetworkSessionController>();
+            if (onlineStatusText != null)
+                onlineStatusText.text = networkSession != null
+                    ? "Créez une partie ou saisissez le code reçu."
+                    : "Module réseau indisponible dans cette scène.";
+        }
+
+        private void CloseOnlinePanel()
+        {
+            onlinePanel.SetActive(false);
+            mainPanel.SetActive(true);
+            briefingPanel.SetActive(true);
+        }
+
+        private void HostOnline()
+        {
+            if (networkSession == null)
+                networkSession = FindObjectOfType<WildFrontier.Networking.NetworkSessionController>();
+            if (networkSession == null)
+            {
+                OnNetworkStatusChanged("Module réseau absent.");
+                return;
+            }
+            networkSession.StartHostSession();
+            OnNetworkStatusChanged("Préparation de la partie…");
+        }
+
+        private void JoinOnline()
+        {
+            if (networkSession == null)
+                networkSession = FindObjectOfType<WildFrontier.Networking.NetworkSessionController>();
+            if (networkSession == null)
+            {
+                OnNetworkStatusChanged("Module réseau absent.");
+                return;
+            }
+            networkSession.JoinSession(joinCodeInput != null ? joinCodeInput.text : string.Empty);
+            OnNetworkStatusChanged("Connexion en cours…");
+        }
+
+        private void LeaveOnline()
+        {
+            if (networkSession != null) networkSession.LeaveSession();
+        }
+
+        private void CopyJoinCode()
+        {
+            if (networkSession == null || string.IsNullOrEmpty(networkSession.JoinCode))
+            {
+                OnNetworkStatusChanged("Aucun code de partie à copier.");
+                return;
+            }
+
+            GUIUtility.systemCopyBuffer = networkSession.JoinCode;
+            OnNetworkStatusChanged("Code d'invitation copié : " + networkSession.JoinCode);
+        }
+
+        private void OnNetworkStatusChanged(string value)
+        {
+            if (onlineStatusText != null) onlineStatusText.text = value;
         }
 
         private void StartOrResume()
