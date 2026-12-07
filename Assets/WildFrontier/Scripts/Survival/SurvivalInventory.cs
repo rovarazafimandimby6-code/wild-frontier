@@ -7,7 +7,7 @@ namespace WildFrontier.Survival
     /// <summary>Small offline survival inventory with a strict carried-weight limit.</summary>
     public sealed class SurvivalInventory : MonoBehaviour
     {
-        public enum Item { Ration, Water, Cloth, MedicalHerb, Bandage, CannedFood, DriedMeat, Fruit, CookedMeal, Leather, Tent, Firewood, RawMeat, RawFish, DirtyWater, WarmJacket, RainCoat, TrailBoots }
+        public enum Item { Ration, Water, Cloth, MedicalHerb, Bandage, CannedFood, DriedMeat, Fruit, CookedMeal, Leather, Tent, Firewood, RawMeat, RawFish, DirtyWater, WarmJacket, RainCoat, TrailBoots, AncientRelic, ResearchData, MechanicalParts, Seeds, Medicine }
 
         [SerializeField, Min(4f)] private float maximumWeight = 24f;
         private const string Prefix = "WildFrontier.V1.Survival.";
@@ -53,6 +53,11 @@ namespace WildFrontier.Survival
                 case Item.WarmJacket: return 1.4f;
                 case Item.RainCoat: return 1.1f;
                 case Item.TrailBoots: return 1.6f;
+                case Item.AncientRelic: return 0.8f;
+                case Item.ResearchData: return 0.1f;
+                case Item.MechanicalParts: return 1.3f;
+                case Item.Seeds: return 0.2f;
+                case Item.Medicine: return 0.3f;
                 default: return 1f;
             }
         }
@@ -254,13 +259,18 @@ namespace WildFrontier.Survival
                 + " | Eau non potable " + Count(Item.DirtyWater)
                 + " | Vestes " + Count(Item.WarmJacket)
                 + " | Imperméables " + Count(Item.RainCoat)
-                + " | Bottes " + Count(Item.TrailBoots);
+                + " | Bottes " + Count(Item.TrailBoots)
+                + " | Artefacts " + Count(Item.AncientRelic)
+                + " | Données " + Count(Item.ResearchData)
+                + " | Pièces mécaniques " + Count(Item.MechanicalParts)
+                + " | Semences " + Count(Item.Seeds)
+                + " | Médicaments " + Count(Item.Medicine);
         }
 
         private void RecalculateWeight()
         {
             CurrentWeight = 0f;
-            for (int i = 0; i <= (int)Item.TrailBoots; i++)
+            for (int i = 0; i <= (int)Item.Medicine; i++)
             {
                 Item item = (Item)i;
                 CurrentWeight += Count(item) * WeightOf(item);
@@ -274,7 +284,9 @@ namespace WildFrontier.Survival
                 item == Item.DriedMeat || item == Item.Fruit || item == Item.CookedMeal ||
                 item == Item.Leather || item == Item.Tent || item == Item.Firewood ||
                 item == Item.RawMeat || item == Item.RawFish || item == Item.DirtyWater ||
-                item == Item.WarmJacket || item == Item.RainCoat || item == Item.TrailBoots;
+                item == Item.WarmJacket || item == Item.RainCoat || item == Item.TrailBoots ||
+                item == Item.AncientRelic || item == Item.ResearchData || item == Item.MechanicalParts ||
+                item == Item.Seeds || item == Item.Medicine;
         }
 
         private static string ItemLabel(Item item)
