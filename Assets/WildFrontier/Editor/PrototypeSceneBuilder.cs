@@ -1750,7 +1750,7 @@ namespace WildFrontier.EditorTools
             Material deadGrass = CreateEnemyMaterial(new Color(0.27f, 0.29f, 0.16f));
 
             // The original fortress district remains the central safe pocket.
-            // The outer wilderness expands the terrain to a 300m x 300m region.
+            // The outer wilderness now spans a 600m x 600m continuous terrain with four remote regions.
             // Four long tracks connect the old map edge to distant points of interest.
             CreateRoadSegment("Outer Track - West Expedition", new Vector3(-56f, 0.045f, 22f),
                 new Vector3(-125f, 0.045f, 45f), 3.4f, dirt);
