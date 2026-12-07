@@ -83,7 +83,7 @@ namespace WildFrontier.World
             if (amount <= 0 || level >= 99)
                 return;
 
-            experience = (int)Mathf.Min(1000000000L, (long)experience + amount);
+            experience = amount > 1000000000 - experience ? 1000000000 : experience + amount;
             while (level < 99 && experience >= ExperienceRequired(level))
             {
                 experience -= ExperienceRequired(level);
