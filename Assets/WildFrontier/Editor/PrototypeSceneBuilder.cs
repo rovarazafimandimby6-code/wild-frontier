@@ -36,6 +36,7 @@ namespace WildFrontier.EditorTools
             CreateMalagasyRoadsAndTerraces();
             CreateTransportVehicles();
             CreateOuterWilds();
+            CreateFarFrontierRegions();
             CreateMysteryArtifacts();
             CreateDefenseSupplyCaches();
             CreateSurvivalPickups();
@@ -165,17 +166,17 @@ namespace WildFrontier.EditorTools
                 AssetDatabase.DeleteAsset(terrainMeshPath);
             AssetDatabase.CreateAsset(terrainMesh, terrainMeshPath);
 
-            GameObject ground = new GameObject("Expanded Wilderness Terrain - 300m");
+            GameObject ground = new GameObject("Open World Terrain - 600m x 600m");
             ground.transform.position = Vector3.zero;
             ground.AddComponent<MeshFilter>().sharedMesh = terrainMesh;
             ground.AddComponent<MeshRenderer>().sharedMaterial = CreateTerrainSurfaceMaterial();
             ground.AddComponent<MeshCollider>().sharedMesh = terrainMesh;
             ground.isStatic = true;
 
-            CreateBlock("North Boundary", new Vector3(0f, 2f, 151f), new Vector3(304f, 4f, 2f));
-            CreateBlock("South Boundary", new Vector3(0f, 2f, -151f), new Vector3(304f, 4f, 2f));
-            CreateBlock("East Boundary", new Vector3(151f, 2f, 0f), new Vector3(2f, 4f, 304f));
-            CreateBlock("West Boundary", new Vector3(-151f, 2f, 0f), new Vector3(2f, 4f, 304f));
+            CreateBlock("North Boundary", new Vector3(0f, 2f, 301f), new Vector3(604f, 4f, 2f));
+            CreateBlock("South Boundary", new Vector3(0f, 2f, -301f), new Vector3(604f, 4f, 2f));
+            CreateBlock("East Boundary", new Vector3(301f, 2f, 0f), new Vector3(2f, 4f, 604f));
+            CreateBlock("West Boundary", new Vector3(-301f, 2f, 0f), new Vector3(2f, 4f, 604f));
 
             CreateBlock("Obstacle A", new Vector3(5f, 1f, 8f), new Vector3(3f, 2f, 3f));
             CreateBlock("Obstacle B", new Vector3(-7f, 1.5f, 15f), new Vector3(5f, 3f, 2f));
@@ -380,7 +381,7 @@ namespace WildFrontier.EditorTools
             for (int i = 0; i < 16; i++)
             {
                 float angle = (float)i / 16f * Mathf.PI * 2f;
-                float radius = 183f + (i % 3) * 5f;
+                float radius = 344f + (i % 3) * 7f;
                 float height = 20f + (i % 5) * 4.5f;
                 float width = 22f + (i % 4) * 7f;
                 float depth = 17f + (i % 3) * 5f;
@@ -620,8 +621,8 @@ namespace WildFrontier.EditorTools
 
         private static Mesh BuildWildernessTerrainMesh()
         {
-            const int segments = 60;
-            const float worldSize = 300f;
+            const int segments = 120;
+            const float worldSize = 600f;
             const float halfSize = worldSize * 0.5f;
             int side = segments + 1;
 
@@ -673,7 +674,7 @@ namespace WildFrontier.EditorTools
             }
 
             Mesh mesh = new Mesh();
-            mesh.name = "WILD FRONTIER - Procedural 300m Terrain";
+            mesh.name = "WILD FRONTIER - Procedural 600m Open World Terrain";
             mesh.vertices = vertices;
             mesh.uv = uv;
             mesh.triangles = triangles;
@@ -3572,7 +3573,7 @@ namespace WildFrontier.EditorTools
             camera.useOcclusionCulling = true;
             camera.fieldOfView = 65f;
             camera.nearClipPlane = 0.1f;
-            camera.farClipPlane = 350f;
+            camera.farClipPlane = 720f;
             cameraObject.AddComponent<AudioListener>();
             cameraObject.AddComponent<WildFrontier.Rendering.MobileVisualQualityController>();
 
@@ -3827,5 +3828,108 @@ namespace WildFrontier.EditorTools
             serialized.FindProperty(propertyName).intValue = value.value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
+        private static void CreateFarFrontierRegions()
+        {
+            Material road = CreateEnemyMaterial(new Color(0.34f, 0.24f, 0.15f));
+            Material concrete = CreateEnemyMaterial(new Color(0.31f, 0.31f, 0.28f));
+            Material rust = CreateEnemyMaterial(new Color(0.29f, 0.17f, 0.12f));
+            Material forest = CreateEnemyMaterial(new Color(0.10f, 0.24f, 0.11f));
+            Material dryGrass = CreateEnemyMaterial(new Color(0.48f, 0.40f, 0.24f));
+            Material water = CreateEnemyMaterial(new Color(0.06f, 0.28f, 0.38f));
+
+            // Remote airfield in the north-east: runway, hangar and abandoned aircraft.
+            CreateRoadSegment("Far Frontier - Airport Access Road", new Vector3(116f, 0.05f, 112f),
+                new Vector3(218f, 0.05f, 206f), 4.2f, road);
+            CreateBlock("Remote Airport Runway", new Vector3(220f, 0.10f, 228f),
+                new Vector3(24f, 0.20f, 112f), concrete);
+            for (int i = 0; i < 11; i++)
+                CreateBlock("Runway Centre Marking " + i, new Vector3(220f, 0.215f, 181f + i * 9f),
+                    new Vector3(0.45f, 0.025f, 4.2f), CreateEnemyMaterial(Color.white));
+            CreateBlock("Remote Airport Hangar Rear", new Vector3(244f, 4f, 222f),
+                new Vector3(0.45f, 8f, 30f), rust);
+            CreateBlock("Remote Airport Hangar Side", new Vector3(230f, 3f, 222f),
+                new Vector3(28f, 6f, 0.45f), rust);
+            CreateBlock("Remote Airport Hangar Roof", new Vector3(237f, 7.1f, 222f),
+                new Vector3(15f, 0.35f, 30f), concrete);
+            CreateBodyPart("Remote Airport Wrecked Aircraft Fuselage", PrimitiveType.Capsule,
+                transformForWorld(), new Vector3(205f, 1.2f, 242f),
+                new Vector3(1.15f, 1.1f, 8.5f), rust);
+            CreateBodyPart("Remote Airport Aircraft Wing", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(205f, 1.4f, 242f), new Vector3(13f, 0.22f, 2.1f), concrete);
+            CreateBodyPart("Remote Airport Control Tower", PrimitiveType.Cylinder,
+                transformForWorld(), new Vector3(249f, 4.5f, 197f),
+                new Vector3(2.2f, 4.5f, 2.2f), concrete);
+            CreateBlock("Remote Airport Control Room", new Vector3(249f, 9.4f, 197f),
+                new Vector3(5.5f, 2.3f, 5.5f), rust);
+
+            // North-west research station deep in the forest.
+            CreateRoadSegment("Far Frontier - Forest Research Track", new Vector3(-110f, 0.05f, 112f),
+                new Vector3(-218f, 0.05f, 205f), 3.4f, road);
+            CreateBlock("Forest Research Station Foundation", new Vector3(-224f, 0.14f, 214f),
+                new Vector3(22f, 0.28f, 17f), concrete);
+            CreateBlock("Forest Research Station Rear Wall", new Vector3(-224f, 2.1f, 222f),
+                new Vector3(21f, 4.2f, 0.35f), rust);
+            CreateBlock("Forest Research Station Left Wall", new Vector3(-234.5f, 1.8f, 214f),
+                new Vector3(0.35f, 3.6f, 16f), rust);
+            CreateBlock("Forest Research Station Roof", new Vector3(-224f, 4.35f, 214f),
+                new Vector3(22f, 0.25f, 17f), concrete);
+            for (int i = 0; i < 13; i++)
+            {
+                float x = -258f + (i % 5) * 15f;
+                float z = 174f + (i / 5) * 24f;
+                CreateOvergrowthTree("Remote Northern Forest Tree " + i,
+                    new Vector3(x, 0f, z), 1.1f + (i % 4) * 0.15f,
+                    i % 2 == 0 ? forest : dryGrass, rust);
+            }
+            CreateBodyPart("Research Station Satellite Dish", PrimitiveType.Cylinder,
+                transformForWorld(), new Vector3(-211f, 8f, 218f),
+                new Vector3(0.18f, 8f, 0.18f), rust);
+
+            // Southern canyon outpost and dry river bed.
+            CreateRoadSegment("Far Frontier - Southern Canyon Road", new Vector3(62f, 0.05f, -124f),
+                new Vector3(205f, 0.05f, -218f), 3.8f, road);
+            CreateBodyPart("Southern Canyon Dry Riverbed", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(218f, 0.025f, -228f), new Vector3(76f, 0.05f, 13f), dryGrass);
+            for (int i = 0; i < 12; i++)
+            {
+                float x = 180f + i * 7.1f;
+                CreateBodyPart("Southern Canyon Rock " + i, PrimitiveType.Sphere, transformForWorld(),
+                    new Vector3(x, 0.7f, -218f + (i % 3) * 9f),
+                    new Vector3(3.2f, 1.3f + (i % 2), 2.8f), rust);
+            }
+            CreateBlock("Southern Canyon Ranger Shelter", new Vector3(246f, 1.6f, -226f),
+                new Vector3(12f, 3.2f, 8f), concrete);
+            CreateBlock("Southern Canyon Shelter Roof", new Vector3(246f, 3.3f, -226f),
+                new Vector3(13f, 0.25f, 9f), rust);
+
+            // South-west flooded valley and a broken crossing.
+            CreateRoadSegment("Far Frontier - Valley Track", new Vector3(-16f, 0.05f, -124f),
+                new Vector3(-207f, 0.05f, -211f), 3.5f, road);
+            CreateBodyPart("South-West Valley Lake", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(-220f, 0.06f, -225f), new Vector3(72f, 0.12f, 42f), water);
+            CreateBlock("Valley Broken Bridge Deck", new Vector3(-220f, 0.65f, -201f),
+                new Vector3(9f, 0.35f, 14f), concrete);
+            for (int i = 0; i < 6; i++)
+                CreateBodyPart("Valley Shore Tree " + i, PrimitiveType.Cylinder,
+                    transformForWorld(), new Vector3(-255f + i * 12f, 2.4f, -196f),
+                    new Vector3(0.35f, 2.4f, 0.35f), forest);
+
+            // Sparse landmark beacons make distant destinations readable from ridgelines.
+            Vector3[] beaconPositions =
+            {
+                new Vector3(220f, 0f, 170f), new Vector3(-224f, 0f, 190f),
+                new Vector3(246f, 0f, -210f), new Vector3(-220f, 0f, -190f)
+            };
+            string[] beaconNames = { "AEROPORT", "STATION FORESTIÈRE", "CANYON", "VALLÉE INONDÉE" };
+            for (int i = 0; i < beaconPositions.Length; i++)
+            {
+                CreateBodyPart("Far Frontier Landmark Beacon " + i, PrimitiveType.Cylinder,
+                    transformForWorld(), beaconPositions[i] + Vector3.up * 2.4f,
+                    new Vector3(0.18f, 2.4f, 0.18f), rust);
+                CreateRoadSign("Far Frontier Sign " + i, beaconPositions[i] + Vector3.up * 0.1f,
+                    i * 90f, beaconNames[i]);
+            }
+        }
+
     }
 }
