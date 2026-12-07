@@ -1,30 +1,45 @@
-# WILD FRONTIER — V1 scope
+# WILD FRONTIER — périmètre multijoueur cible
 
-## Product target
-A solo, third-person, 3D stylized survival/action game set in a fictional alternate Madagascar. V1 is offline-first and deliberately compact. The architecture should leave room for future online play, but no multiplayer or online dependency is part of this milestone.
+## Cible produit
 
-## First playable slice
-- One player character, controlled directly.
-- Three allied NPC companions.
-- One large fortress-city hub near Tana and two small nearby outposts.
-- One connected zone containing red-earth hills, a forest edge, rocky terrain, a river crossing, ruins and a few fictionalized landmarks.
-- Ten enemies in the first zone.
-- Fortress spaces: gate/checkpoint, central square, market, homes, barracks, training yard, armory, workshop, stables, medical room and command building.
-- Repeatable solo missions: prepare at the fortress, travel into the zone, complete an objective, survive/extract, return and receive supplies/rewards.
+Jeu 3D multijoueur open world RPG / RP dans un univers fictif inspiré de Madagascar. Le monde partagé, les interactions entre joueurs et la persistance serveur sont le cœur de l'expérience. Il n'y a pas de campagne solo obligatoire, pas de progression par chapitres et pas de scénario linéaire imposé.
 
-## Non-goals for V1
-No multiplayer, giant open island, complex political simulation, deep economy, railway network, large vehicle roster or final explanation of the creatures' origin. Transport is optional; keep it to a simple horse or one basic vehicle only if it does not delay the core loop.
+## Boucle de jeu
 
-## Technical priorities
-1. Reliable third-person movement and camera.
-2. Small-device performance and scalable quality settings.
-3. Combat and readable enemy behaviours.
-4. Companion follow/support behaviour.
-5. A compact, reusable environment kit.
-6. Save/load for solo progression and repeatable missions.
+Les joueurs rejoignent un monde partagé, explorent, développent leur personnage, choisissent librement leurs activités, rencontrent d'autres joueurs, coopèrent ou entrent en compétition, puis retrouvent leur progression lors de leur prochaine connexion.
 
-## Performance target
-Android-first, including low-end devices. Prefer stylized meshes, controlled polygon counts, baked lighting where practical, limited real-time shadows, object pooling and conservative effects. Profile on target hardware before increasing scene complexity.
+## Systèmes prioritaires
 
-## Definition of a first playable build
-The player can move around a small test area, control the camera, sprint, collide with the world, and complete a simple repeatable objective. A polished fortress and full content set come after this foundation is stable.
+- Identité joueur, authentification, création de session et reconnexion.
+- Serveur autoritaire pour les positions, états critiques, interactions et résultats.
+- Synchronisation fluide des joueurs, animations, montures, véhicules et objets.
+- Persistance serveur : personnage, inventaire, monnaie, propriétés, réputation et état des activités.
+- Monde partagé : zones, météo, cycle jour/nuit, ressources, créatures, PNJ et événements.
+- Activités libres : métiers, collecte, artisanat, commerce, exploration, défense, courses et activités coopératives.
+- Groupes, invitations, chat, échanges sécurisés et gestion des conflits.
+- Outils de modération, validation des actions côté serveur et protection contre la triche.
+- Optimisation Android, reconnexion après coupure et gestion des joueurs absents.
+
+## Éléments retirés du périmètre
+
+- Chapitres narratifs numérotés et campagne solo obligatoire.
+- Objectifs principaux qui imposent le même parcours à tous.
+- Décisions narratives locales qui déterminent l'histoire globale du monde.
+- Sauvegarde locale comme source de vérité pour les données multijoueurs.
+- Longues cinématiques qui immobilisent ou interrompent les autres joueurs.
+
+Les quêtes facultatives, mystères, histoires de factions, événements d'horreur et missions coopératives restent possibles uniquement comme contenus libres, rejouables ou dynamiques, gérés par le serveur et sans bloquer la progression des autres joueurs.
+
+## Ordre de réalisation
+
+1. Stabiliser le prototype de déplacement, caméra, collisions et animations.
+2. Définir le modèle réseau et le serveur autoritaire.
+3. Implémenter connexion, sessions, apparition des joueurs et réplication.
+4. Ajouter sauvegarde et restauration persistantes côté serveur.
+5. Synchroniser interactions, inventaire, objets, combat et activités.
+6. Ajouter groupes, chat, économie et événements partagés.
+7. Tester charge réseau, reconnexion, sécurité et performances sur Android.
+
+## État réel actuel
+
+La branche `dev` contient un prototype Unity essentiellement local/hors ligne. Le multijoueur, le serveur persistant et la synchronisation décrits ci-dessus sont des objectifs de développement, pas des fonctionnalités déjà validées. Aucun APK multijoueur fonctionnel n'est confirmé à ce stade.
