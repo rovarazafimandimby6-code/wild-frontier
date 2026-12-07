@@ -34,6 +34,7 @@ namespace WildFrontier.EditorTools
             CreateMalagasyLandmarks();
             CreateMalagasyMarketAndLivestock();
             CreateMalagasyRoadsAndTerraces();
+            CreateTransportVehicles();
             CreateOuterWilds();
             CreateMysteryArtifacts();
             CreateDefenseSupplyCaches();
@@ -127,6 +128,33 @@ namespace WildFrontier.EditorTools
                 updated[i] = existing[i];
             updated[existing.Length] = new EditorBuildSettingsScene(ScenePath, true);
             EditorBuildSettings.scenes = updated;
+        }
+
+        private static void CreateTransportVehicles()
+        {
+            CreateTransport("Horse - Chestnut", WildFrontier.World.TransportType.Horse,
+                new Vector3(-13f, 0.15f, -11f), 28f);
+            CreateTransport("Horse Cart - Village Supply", WildFrontier.World.TransportType.HorseCart,
+                new Vector3(20f, 0.15f, -16f), -18f);
+            CreateTransport("Horse Plough - Rice Terrace", WildFrontier.World.TransportType.Plough,
+                new Vector3(-31f, 0.15f, 24f), 135f);
+            CreateTransport("Abandoned Utility Car", WildFrontier.World.TransportType.Car,
+                new Vector3(31f, 0.15f, 19f), -35f);
+            CreateTransport("Trail Motorcycle", WildFrontier.World.TransportType.Motorcycle,
+                new Vector3(-23f, 0.15f, 18f), 72f);
+        }
+
+        private static void CreateTransport(string objectName, WildFrontier.World.TransportType type,
+            Vector3 position, float yaw)
+        {
+            GameObject transport = new GameObject(objectName);
+            transport.transform.position = position;
+            transport.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            WildFrontier.World.RideableTransportController controller =
+                transport.AddComponent<WildFrontier.World.RideableTransportController>();
+            controller.Configure(type);
+            transport.AddComponent<Rigidbody>();
+            transport.AddComponent<BoxCollider>();
         }
 
         private static void CreateWorld()
