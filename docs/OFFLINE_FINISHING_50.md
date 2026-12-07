@@ -121,3 +121,17 @@ Ces 50 retouches ont été écrites dans le dépôt et réparties en 10 commits 
 49. Abaissement de la qualité lorsque Android signale une mémoire faible.
 50. Désabonnement propre de l'événement mémoire faible à la désactivation.
 
+
+
+## Progression technique suivante (branche `dev`)
+
+Modifications additionnelles enregistrées après la série des 50 retouches :
+- Assainissement des besoins faim/soif avant chaque simulation et sauvegarde ; rejet des restaurations contenant des valeurs non finies.
+- Protection de l'exposition à la pluie contre des valeurs invalides et notification lors de l'entrée/sortie d'un abri.
+- Persistance locale de la position, de l'orientation et du combustible restant du feu de camp ; sauvegarde périodique et à la pause/fermeture.
+- Déduction du combustible après cuisson ou purification, puis sauvegarde immédiate de la réserve restante.
+- Libération des matériaux runtime de la tente et du feu de camp au rangement/destruction ; orientation de placement horizontale même si la caméra regarde vers le haut.
+- Initialisation répétée des HUD faim/soif et fieldcraft sans recréer des contrôles en doublon.
+- Récupération de fatigue sous tente/abri uniquement lorsque le personnage reste immobile.
+
+Contrôles statiques réalisés sur les fichiers récupérés depuis `dev`. Ces changements ne sont pas encore validés par compilation Unity, test Play Mode ou APK. La persistance des objets reste locale à l'appareil et n'est pas synchronisée entre plusieurs joueurs.
