@@ -32,8 +32,37 @@ namespace WildFrontier.Survival
         private void Awake()
         {
             motor = GetComponent<ThirdPersonPlayerMotor>();
-            fatigue = Mathf.Clamp(PlayerPrefs.GetFloat(SaveKey, fatigue), 0f, 100f);
+            float savedFatigue = PlayerPrefs.GetFloat(SaveKey, fatigue);
+            fatigue = IsFinite(savedFatigue) ? Mathf.Clamp(savedFatigue, 0f, 100f) : 0f;
+            SanitizeSettings();
             RefreshMovement();
+        }
+
+        private void OnValidate()
+        {
+            SanitizeSettings();
+        }
+
+        private void SanitizeSettings()
+        {
+            movementFatiguePerMinute = SafeRange(movementFatiguePerMinute, 0f, 30f, 2.4f);
+            idleRecoveryPerMinute = SafeRange(idleRecoveryPerMinute, 0f, 20f, 0.45f);
+            shelterRecoveryPerMinute = SafeRange(shelterRecoveryPerMinute, 0f, 60f, 8f);
+            tiredSpeedPenalty = SafeRange(tiredSpeedPenalty, 0f, 0.75f, 0.12f);
+            exhaustedSpeedPenalty = SafeRange(exhaustedSpeedPenalty, 0f, 0.85f, 0.28f);
+            trailBootsFatigueMultiplier = SafeRange(trailBootsFatigueMultiplier, 0.5f, 1f, 0.88f);
+            sprintFatigueMultiplier = SafeRange(sprintFatigueMultiplier, 1f, 4f, 2.1f);
+            fatigue = SafeRange(fatigue, 0f, 100f, 0f);
+        }
+
+        private static float SafeRange(float value, float min, float max, float fallback)
+        {
+            return IsFinite(value) ? Mathf.Clamp(value, min, max) : fallback;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
         private void Update()
@@ -87,7 +116,7 @@ namespace WildFrontier.Survival
 
         private void Save()
         {
-            PlayerPrefs.SetFloat(SaveKey, fatigue);
+            PlayerPrefs.SetFloat(SaveKey, SafeRange(fatigue, 0f, 100f, 0f));
             PlayerPrefs.Save();
         }
 
@@ -95,6 +124,21 @@ namespace WildFrontier.Survival
         {
             Save();
             if (motor != null) motor.SetSurvivalSpeedMultiplier(1f);
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) Save();
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) Save();
+        }
+
+        private void OnApplicationQuit()
+        {
+            Save();
         }
     }
 }
