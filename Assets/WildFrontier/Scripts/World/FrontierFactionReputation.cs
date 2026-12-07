@@ -2,7 +2,9 @@ using UnityEngine;
 
 namespace WildFrontier.World
 {
-    /// <summary>Persistent reputation with the refuge, survivor settlements and field explorers.</summary>
+    /// <summary>
+    /// Prototype faction reputation values. Online persistence and validation must be owned by the game server.
+    /// </summary>
     public sealed class FrontierFactionReputation : MonoBehaviour
     {
         public static FrontierFactionReputation Instance { get; private set; }
@@ -11,7 +13,6 @@ namespace WildFrontier.World
         public int Refuge { get; private set; }
         public int Survivors { get; private set; }
         public int Explorers { get; private set; }
-        public string LastDecision { get; private set; }
 
         private void Awake()
         {
@@ -20,11 +21,11 @@ namespace WildFrontier.World
                 Destroy(this);
                 return;
             }
+
             Instance = this;
             Refuge = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Refuge", 0), -100, 100);
             Survivors = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Survivors", 0), -100, 100);
             Explorers = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Explorers", 0), -100, 100);
-            LastDecision = PlayerPrefs.GetString(Prefix + "Decision", string.Empty);
         }
 
         private void OnDestroy()
@@ -33,29 +34,24 @@ namespace WildFrontier.World
                 Instance = null;
         }
 
-        public bool HasChosenChapterOne => !string.IsNullOrEmpty(LastDecision);
-
-        public bool ApplyChapterOneDecision(bool protectRefuge)
+        public void AddReputation(string factionId, int amount)
         {
-            if (HasChosenChapterOne)
-                return false;
-
-            if (protectRefuge)
+            switch (factionId)
             {
-                Refuge = Mathf.Clamp(Refuge + 15, -100, 100);
-                Survivors = Mathf.Clamp(Survivors - 5, -100, 100);
-                LastDecision = "secret";
-            }
-            else
-            {
-                Survivors = Mathf.Clamp(Survivors + 15, -100, 100);
-                Refuge = Mathf.Clamp(Refuge - 5, -100, 100);
-                Explorers = Mathf.Clamp(Explorers + 5, -100, 100);
-                LastDecision = "truth";
+                case "refuge":
+                    Refuge = Mathf.Clamp(Refuge + amount, -100, 100);
+                    break;
+                case "survivors":
+                    Survivors = Mathf.Clamp(Survivors + amount, -100, 100);
+                    break;
+                case "explorers":
+                    Explorers = Mathf.Clamp(Explorers + amount, -100, 100);
+                    break;
+                default:
+                    return;
             }
 
             Save();
-            return true;
         }
 
         public string GetSummary()
@@ -65,10 +61,9 @@ namespace WildFrontier.World
                 + "    EXPLORATEURS : " + Format(Explorers);
         }
 
-        private string Format(int value)
+        private static string Format(int value)
         {
-            if (value > 0) return "+" + value;
-            return value.ToString();
+            return value > 0 ? "+" + value : value.ToString();
         }
 
         private void Save()
@@ -76,7 +71,6 @@ namespace WildFrontier.World
             PlayerPrefs.SetInt(Prefix + "Refuge", Refuge);
             PlayerPrefs.SetInt(Prefix + "Survivors", Survivors);
             PlayerPrefs.SetInt(Prefix + "Explorers", Explorers);
-            PlayerPrefs.SetString(Prefix + "Decision", LastDecision);
             PlayerPrefs.Save();
         }
     }
