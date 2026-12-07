@@ -115,8 +115,7 @@ namespace WildFrontier.World
         private void OnHealthChanged(float current, float maximum)
         {
             // Keep the last living value. A death event must not overwrite the recoverable save.
-            if (current > 0f)
-                healthDirty = true;
+            healthDirty = current > 0f;
         }
 
         private void RestoreHealth()
