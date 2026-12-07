@@ -2,9 +2,11 @@
 
 ## Implemented in the development branch
 
+Package pins target the existing Unity 2022.3.20f1 editor: NGO 1.8.1, Unity Transport 1.4.1, Authentication 2.7.4, Core 1.12.5 and Relay 1.0.5.
+
 - Unity Netcode for GameObjects and Unity Transport dependencies are added to the Unity 2022.3 project.
 - Unity Authentication anonymous sign-in and Unity Relay allocation/join-code flow are implemented.
-- The home menu exposes an online panel with **Create a game** and **Join** actions.
+- The home menu exposes an online panel with **Create a game**, **Join**, invitation-code display and one-tap code copying.
 - The session controller creates the NetworkManager only after the player chooses online play; solo mode does not initialize Unity Services.
 - The scene builder generates a Resources network-player prefab with the existing survival-character visual, NetworkObject and owner-authoritative ClientNetworkTransform.
 - Each local offline-compatible player controller is bridged to its own network player object. Other participants receive the moving remote avatar.
