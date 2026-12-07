@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WildFrontier.World
 {
-    public enum NPCDialogueType { Guard, Merchant, Resident }
+    public enum NPCDialogueType { Guard, Merchant, Resident, Witness, RadioOperator }
     public enum NPCQuestRole { None, SupplyGiver, SupplyReceiver }
     public enum MilitaryBranch { None, GuardBattalion, ExploitationBattalion, PoliceService, FieldEngineers }
 
@@ -73,6 +73,16 @@ namespace WildFrontier.World
                         + "Je m’occupe du ravitaillement du fort.\nStock actuel : "
                         + FortressDefenseManager.GetStockSummary()
                         + "\nLes matériaux récupérés servent à réparer et renforcer les défenses.";
+                case NPCDialogueType.Witness:
+                    if (displayName.Contains("Resident A"))
+                        return "Je n'ai pas quitté le village cette nuit-là. J'ai vu une lumière bouger dans les maisons fermées. "
+                            + "Le lendemain, les portes étaient verrouillées de l'intérieur. Ne suivez pas les lumières dans la forêt.";
+                    return "On entend parfois une cloche près de la cascade. Pourtant, notre cloche a disparu depuis des années. "
+                        + "Le vieux registre est caché près de la maison effondrée. Si vous le trouvez, ne le lisez pas à voix haute.";
+                case NPCDialogueType.RadioOperator:
+                    return "J'étais chargé des communications du secteur. La fréquence 17.04 n'appartient à aucune unité connue. "
+                        + "J'ai entendu une réponse venant du refuge avant même d'envoyer le premier message. "
+                        + "Je peux vous montrer le dernier relevé, mais pas ici. Revenez quand le brouillard sera tombé.";
                 default:
                     return "Salama ! Le fort et les villages voisins vivent grâce aux voyageurs.\n"
                         + "Prenez le temps de découvrir les chemins, les maisons et les environs.";
