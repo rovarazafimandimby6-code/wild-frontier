@@ -107,25 +107,27 @@ namespace WildFrontier.Survival
             }
 
             float restoration;
+            float hydration;
             switch (food)
             {
-                case SurvivalInventory.Item.CannedFood: restoration = 30f; break;
-                case SurvivalInventory.Item.DriedMeat: restoration = 24f; break;
-                case SurvivalInventory.Item.Fruit: restoration = 16f; break;
-                case SurvivalInventory.Item.CookedMeal: restoration = 48f; break;
-                case SurvivalInventory.Item.Ration: restoration = 38f; break;
+                case SurvivalInventory.Item.CannedFood: restoration = 30f; hydration = 2f; break;
+                case SurvivalInventory.Item.DriedMeat: restoration = 24f; hydration = 0f; break;
+                case SurvivalInventory.Item.Fruit: restoration = 16f; hydration = 12f; break;
+                case SurvivalInventory.Item.CookedMeal: restoration = 48f; hydration = 3f; break;
+                case SurvivalInventory.Item.Ration: restoration = 38f; hydration = 0f; break;
                 default:
                     message = "Cet objet ne peut pas être mangé.";
                     return false;
             }
 
-            if (hunger >= 99f)
+            if (hunger >= 99f && (hydration <= 0f || thirst >= 99f))
             {
-                message = "Vous n'avez pas faim.";
+                message = "Vous n'avez pas besoin de manger maintenant.";
                 return false;
             }
             if (!inventory.TryConsume(food, 1, out message)) return false;
             hunger = Mathf.Min(100f, hunger + restoration);
+            thirst = Mathf.Min(100f, thirst + hydration);
             if (!IsCritical) criticalTimer = 0f;
             Save();
             NeedsChanged?.Invoke();
