@@ -51,7 +51,8 @@ La branche contient maintenant les briques locales suivantes :
 - Tente transportable et zone de repos ; foyer portable avec combustible, cuisson et purification de l'eau.
 - Exposition à la pluie, séchage sous abri et dégâts lorsque l'exposition devient dangereuse avec du vent.
 - Recettes de vêtements et logique d'équipement pour veste, imperméable et bottes ; les bottes réduisent la fatigue de déplacement.
-- Actions tactiles de terrain pour poser/plier la tente, poser/allumer/récupérer le foyer et purifier l'eau lorsque les conditions sont réunies.
+- Actions tactiles de terrain pour poser/plier la tente, poser/allumer/récupérer le foyer, cuisiner la viande ou le poisson cru et purifier l'eau lorsque les conditions sont réunies.
+- Actions tactiles de vêtements : fabriquer une veste, un imperméable ou des bottes avec les matériaux requis, les équiper et les retirer. L'effet de protection contre la pluie et de fatigue des bottes est appliqué par les contrôleurs locaux.
 
 **Limites actuelles :** ces systèmes utilisent encore PlayerPrefs localement et ne sont pas autoritaires côté serveur. Les vêtements n'ont pas encore de modèles visuels équipés sur le personnage. Les actions de fabrication/équipement ne disposent pas encore d'une interface complète. Les visuels générés du foyer, de la tente et de l'abri restent des primitives de prototype. Les valeurs d'équilibrage, collisions, déclencheurs et interactions doivent être testés dans Unity et sur Android.
 
