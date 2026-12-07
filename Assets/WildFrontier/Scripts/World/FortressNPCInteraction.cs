@@ -74,15 +74,30 @@ namespace WildFrontier.World
                         + FortressDefenseManager.GetStockSummary()
                         + "\nLes matériaux récupérés servent à réparer et renforcer les défenses.";
                 case NPCDialogueType.Witness:
+                {
+                    FrontierFactionReputation reputation = FrontierFactionReputation.Instance;
+                    if (reputation != null && reputation.Survivors >= 10)
+                        return "Tu as choisi de révéler l'enregistrement. Les survivants commencent à te faire confiance. "
+                            + "Nous avons retrouvé d'autres notes près des maisons. Cette fois, elles parlent d'une porte sous le refuge.";
                     if (displayName.Contains("Resident A"))
                         return "Je n'ai pas quitté le village cette nuit-là. J'ai vu une lumière bouger dans les maisons fermées. "
                             + "Le lendemain, les portes étaient verrouillées de l'intérieur. Ne suivez pas les lumières dans la forêt.";
                     return "On entend parfois une cloche près de la cascade. Pourtant, notre cloche a disparu depuis des années. "
                         + "Le vieux registre est caché près de la maison effondrée. Si vous le trouvez, ne le lisez pas à voix haute.";
+                }
                 case NPCDialogueType.RadioOperator:
+                {
+                    FrontierFactionReputation reputation = FrontierFactionReputation.Instance;
+                    if (reputation != null && reputation.LastDecision == "secret")
+                        return "Tu as gardé l'enregistrement pour le refuge. Le commandement approuve ton silence, mais je ne suis pas certain "
+                            + "que ce soit la bonne décision. Une deuxième fréquence vient d'apparaître sous le vieux bunker.";
+                    if (reputation != null && reputation.LastDecision == "truth")
+                        return "La vérité circule déjà parmi les survivants. La garnison a fermé les archives, mais j'ai conservé une copie "
+                            + "du signal. Elle indique une transmission depuis le sous-sol du refuge.";
                     return "J'étais chargé des communications du secteur. La fréquence 17.04 n'appartient à aucune unité connue. "
                         + "J'ai entendu une réponse venant du refuge avant même d'envoyer le premier message. "
                         + "Je peux vous montrer le dernier relevé, mais pas ici. Revenez quand le brouillard sera tombé.";
+                }
                 default:
                     return "Salama ! Le fort et les villages voisins vivent grâce aux voyageurs.\n"
                         + "Prenez le temps de découvrir les chemins, les maisons et les environs.";
