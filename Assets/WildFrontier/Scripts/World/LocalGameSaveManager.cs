@@ -34,6 +34,11 @@ namespace WildFrontier.World
         private float lastSavedYaw;
         private float saveTimer;
         private bool hasSavedPosition;
+        private bool onlineSessionActive;
+        private Vector3 preOnlinePosition;
+        private Quaternion preOnlineRotation;
+        private float preOnlineHealth;
+        private bool hadPreOnlineHealth;
 
         private void Awake()
         {
@@ -59,6 +64,40 @@ namespace WildFrontier.World
             if (health != null) health.HealthChanged -= OnHealthChanged;
             SavePosition();
             SaveHealth();
+        }
+
+        /// <summary>
+        /// Keeps the solo save isolated while online. On leaving the session, restore
+        /// the exact in-memory solo state that existed before connecting.
+        /// </summary>
+        public void SetOnlineSessionActive(bool active)
+        {
+            if (active)
+            {
+                if (onlineSessionActive) return;
+                preOnlinePosition = transform.position;
+                preOnlineRotation = transform.rotation;
+                hadPreOnlineHealth = health != null && health.IsAlive;
+                preOnlineHealth = hadPreOnlineHealth ? health.CurrentHealth : 0f;
+                onlineSessionActive = true;
+                return;
+            }
+
+            if (!onlineSessionActive) return;
+            onlineSessionActive = false;
+
+            if (IsSafePosition(preOnlinePosition))
+            {
+                bool wasEnabled = characterController != null && characterController.enabled;
+                if (characterController != null) characterController.enabled = false;
+                transform.SetPositionAndRotation(preOnlinePosition, preOnlineRotation);
+                if (characterController != null) characterController.enabled = wasEnabled;
+            }
+
+            if (hadPreOnlineHealth && health != null)
+                health.SetHealthFromSave(preOnlineHealth);
+
+            hadPreOnlineHealth = false;
         }
 
         private void OnValidate() { SanitizeSettings(); }
@@ -137,7 +176,7 @@ namespace WildFrontier.World
 
         private void SaveHealth()
         {
-            if (IsOnlineSessionActive() || health == null || !health.IsAlive) return;
+            if (onlineSessionActive || IsOnlineSessionActive() || health == null || !health.IsAlive) return;
             PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
             PlayerPrefs.SetFloat(HealthKey, Mathf.Clamp(health.CurrentHealth, 1f, health.MaxHealth));
             PlayerPrefs.Save();
@@ -185,7 +224,7 @@ namespace WildFrontier.World
 
         private void SavePosition()
         {
-            if (IsOnlineSessionActive()) return;
+            if (onlineSessionActive || IsOnlineSessionActive()) return;
             if (respawnController != null && respawnController.IsRespawning) return;
             if (characterController != null && characterController.enabled && !characterController.isGrounded) return;
             Vector3 position = transform.position;
