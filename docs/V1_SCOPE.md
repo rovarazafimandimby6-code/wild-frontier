@@ -16,6 +16,7 @@ Les joueurs rejoignent un monde partagé, explorent, développent leur personnag
 - Persistance serveur : personnage, inventaire, monnaie, propriétés, réputation et état des activités.
 - Monde partagé : zones, météo, cycle jour/nuit, ressources, créatures, PNJ et événements.
 - Activités libres : métiers, collecte, artisanat, commerce, exploration, défense, courses et activités coopératives.
+- Expéditions des bataillons d'exploitation : fouille de dépôts et de lieux éloignés, récupération de vivres, eau, médicaments, matériaux, pièces mécaniques, données de recherche, semences et artefacts, avec transport du butin vers les réserves des bases.
 - Groupes, invitations, chat, échanges sécurisés et gestion des conflits.
 - Outils de modération, validation des actions côté serveur et protection contre la triche.
 - Optimisation Android, reconnexion après coupure et gestion des joueurs absents.
@@ -55,6 +56,16 @@ La branche contient maintenant les briques locales suivantes :
 - Actions tactiles de vêtements : fabriquer une veste, un imperméable ou des bottes avec les matériaux requis, les équiper et les retirer. L'effet de protection contre la pluie et de fatigue des bottes est appliqué par les contrôleurs locaux.
 
 **Limites actuelles :** ces systèmes utilisent encore PlayerPrefs localement et ne sont pas autoritaires côté serveur. Les vêtements n'ont pas encore de modèles visuels équipés sur le personnage. Les actions de fabrication/équipement ne disposent pas encore d'une interface complète. Les visuels générés du foyer, de la tente et de l'abri restent des primitives de prototype. Les valeurs d'équilibrage, collisions, déclencheurs et interactions doivent être testés dans Unity et sur Android.
+
+## Expéditions — prototype local ajouté
+
+- Quatre caches de fouille sont placés dans des lieux éloignés : station de recherche forestière, hangar de l'aéroport, chambre profonde de la grotte et réserve du hameau.
+- Chaque cache possède une table de butin dédiée : ressources de survie, nourriture, médicaments, matériaux, pièces mécaniques, semences, données et artefacts.
+- Le contenu est généré lors de la première fouille puis conservé localement par identifiant de site. Un joueur peut revenir après avoir libéré de la place dans son sac pour récupérer le butin restant.
+- La fouille prototype se déclenche avec la touche E à proximité. Les quantités sont soumises au poids et à la capacité de l'inventaire.
+- De nouveaux types d'objets ont été ajoutés à l'inventaire : artefact ancien, données de recherche, pièces mécaniques, semences et médicaments.
+
+**Limites :** ce système est encore local à un appareil et ne représente pas encore une expédition de bataillon synchronisée entre joueurs. Il n'y a pas encore de gestion d'équipe, de trajet planifié, de dépôt collectif ni d'interface tactile de fouille. Ces éléments devront être reliés au serveur autoritaire avant le multijoueur. La génération de scène, les collisions et l'interaction doivent être testées dans Unity et sur Android.
 
 ## État réel actuel
 
