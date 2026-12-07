@@ -31,9 +31,18 @@ namespace WildFrontier.World
 
         private void Awake()
         {
+            SanitizeSettings();
             characterController = GetComponent<CharacterController>();
             respawnController = GetComponent<PlayerRespawnController>();
             RestorePosition();
+        }
+
+        private void OnValidate() { SanitizeSettings(); }
+
+        private void SanitizeSettings()
+        {
+            saveInterval = Mathf.Clamp(saveInterval, 2f, 120f);
+            minimumMovement = Mathf.Clamp(minimumMovement, 0.1f, 10f);
         }
 
         private void Update()
@@ -105,7 +114,7 @@ namespace WildFrontier.World
         private void SavePosition()
         {
             if (respawnController != null && respawnController.IsRespawning) return;
-            if (characterController != null && !characterController.isGrounded) return;
+            if (characterController != null && characterController.enabled && !characterController.isGrounded) return;
             Vector3 position = transform.position;
             if (!IsSafePosition(position)) return;
 
