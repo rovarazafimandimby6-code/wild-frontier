@@ -159,7 +159,7 @@ namespace WildFrontier.UI
                 string key = "WF_MAP_DISCOVERED_" + i;
                 if (!PlayerPrefs.HasKey(key) &&
                     Vector3.Distance(new Vector3(player.position.x, 0f, player.position.z),
-                        regionCenters[i]) <= 85f)
+                        regionCenters[i]) <= 145f)
                 {
                     PlayerPrefs.SetInt(key, 1);
                     PlayerPrefs.Save();
