@@ -18,6 +18,7 @@ namespace WildFrontier.Exploration
 
         public void Initialize(ExpeditionMissionTracker source, Transform hudParent)
         {
+            UnbindEvents();
             tracker = source;
             missionButton = CreateButton(hudParent, "EXPÉDITIONS", new Vector2(0.84f, 0.82f),
                 new Vector2(190f, 46f));
@@ -36,30 +37,38 @@ namespace WildFrontier.Exploration
             missionButton.onClick.AddListener(ToggleDetails);
             searchButton.onClick.AddListener(SearchNearbyCache);
             depositButton.onClick.AddListener(DepositExpeditionLoot);
-            if (tracker != null) tracker.MissionsChanged += RefreshObjectives;
-            ExpeditionSupplyCache.NearbyCacheChanged += OnNearbyCacheChanged;
-            ExpeditionFortressStockpile.NearbyStockpileChanged += OnNearbyStockpileChanged;
+            BindEvents();
             Refresh();
         }
 
         private void OnEnable()
         {
-            if (tracker != null) tracker.MissionsChanged += RefreshObjectives;
-            ExpeditionSupplyCache.NearbyCacheChanged += OnNearbyCacheChanged;
+            BindEvents();
             Refresh();
         }
 
         private void OnDisable()
         {
-            if (tracker != null) tracker.MissionsChanged -= RefreshObjectives;
-            ExpeditionSupplyCache.NearbyCacheChanged -= OnNearbyCacheChanged;
-            ExpeditionFortressStockpile.NearbyStockpileChanged -= OnNearbyStockpileChanged;
+            UnbindEvents();
         }
 
         private void OnDestroy()
         {
+            UnbindEvents();
+        }
+
+        private void BindEvents()
+        {
+            if (tracker != null) tracker.MissionsChanged += RefreshObjectives;
+            ExpeditionSupplyCache.NearbyCacheChanged += OnNearbyCacheChanged;
+            ExpeditionFortressStockpile.NearbyStockpileChanged += OnNearbyStockpileChanged;
+        }
+
+        private void UnbindEvents()
+        {
             if (tracker != null) tracker.MissionsChanged -= RefreshObjectives;
             ExpeditionSupplyCache.NearbyCacheChanged -= OnNearbyCacheChanged;
+            ExpeditionFortressStockpile.NearbyStockpileChanged -= OnNearbyStockpileChanged;
         }
 
         private void Update()
