@@ -18,6 +18,7 @@ namespace WildFrontier.Survival
         [SerializeField, Min(0f)] private float criticalGraceSeconds = 18f;
 
         private const string Prefix = "WildFrontier.V1.Needs.";
+        private const string CriticalTimerKey = Prefix + "CriticalSeconds";
         private HealthComponent health;
         private float criticalTimer;
         private float saveTimer;
@@ -35,6 +36,7 @@ namespace WildFrontier.Survival
             health = GetComponent<HealthComponent>();
             hunger = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "Hunger", hunger), 0f, 100f);
             thirst = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "Thirst", thirst), 0f, 100f);
+            criticalTimer = Mathf.Clamp(PlayerPrefs.GetFloat(CriticalTimerKey, 0f), 0f, 3600f);
             Sanitize();
             lastNotifiedHunger = hunger;
             lastNotifiedThirst = thirst;
@@ -175,10 +177,26 @@ namespace WildFrontier.Survival
             Save();
         }
 
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) Save();
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) Save();
+        }
+
+        private void OnApplicationQuit()
+        {
+            Save();
+        }
+
         private void Save()
         {
             PlayerPrefs.SetFloat(Prefix + "Hunger", hunger);
             PlayerPrefs.SetFloat(Prefix + "Thirst", thirst);
+            PlayerPrefs.SetFloat(CriticalTimerKey, IsCritical ? Mathf.Clamp(criticalTimer, 0f, 3600f) : 0f);
             PlayerPrefs.Save();
         }
 
