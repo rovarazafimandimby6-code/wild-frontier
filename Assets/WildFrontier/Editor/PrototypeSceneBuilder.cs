@@ -3768,10 +3768,6 @@ namespace WildFrontier.EditorTools
 
             player.AddComponent<WildFrontier.World.FrontierFactionReputation>();
 
-            WildFrontier.World.FrontierStoryDirector storyDirector =
-                gameplayRoot.AddComponent<WildFrontier.World.FrontierStoryDirector>();
-            storyDirector.Initialize(hudRoot, player.transform);
-
             WildFrontier.Companions.SquadCommandController squadCommands =
                 player.GetComponent<WildFrontier.Companions.SquadCommandController>();
             CreateSquadCommandButton("Order Follow", "SUIVRE", hudRoot,
