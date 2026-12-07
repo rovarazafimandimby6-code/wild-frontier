@@ -12,6 +12,17 @@ namespace WildFrontier.Survival
         private Light fireLight;
         private ParticleSystem flames;
         private float fuelSeconds;
+        private const float MaximumFuelSeconds = 3600f;
+        private const float CookingFuelCost = 12f;
+
+        private void Awake() { SanitizeSettings(); }
+        private void OnValidate() { SanitizeSettings(); }
+        private void SanitizeSettings()
+        {
+            placementDistance = IsFinite(placementDistance) ? Mathf.Clamp(placementDistance, 1f, 6f) : 2f;
+            secondsPerFirewood = IsFinite(secondsPerFirewood) ? Mathf.Clamp(secondsPerFirewood, 10f, 600f) : 90f;
+        }
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         public bool IsDeployed => campfire != null;
         public bool IsBurning => IsDeployed && fuelSeconds > 0f;
@@ -73,9 +84,14 @@ namespace WildFrontier.Survival
                 return false;
             }
             SurvivalInventory inventory = GetComponent<SurvivalInventory>();
+            if (fuelSeconds >= MaximumFuelSeconds)
+            {
+                message = "Le foyer contient déjà sa réserve maximale de combustible.";
+                return false;
+            }
             if (inventory == null || !inventory.TryConsume(SurvivalInventory.Item.Firewood, 1, out message))
                 return false;
-            fuelSeconds += secondsPerFirewood;
+            fuelSeconds = Mathf.Min(MaximumFuelSeconds, fuelSeconds + secondsPerFirewood);
             if (fireLight != null) fireLight.intensity = 1.15f;
             if (flames != null && !flames.isPlaying) flames.Play();
             message = "Bois ajouté : " + Mathf.CeilToInt(fuelSeconds) + " secondes de feu disponibles.";
@@ -90,7 +106,7 @@ namespace WildFrontier.Survival
                 message = "Il faut un feu allumé pour faire bouillir l'eau.";
                 return false;
             }
-            if (fuelSeconds < 25f)
+            if (!IsFinite(fuelSeconds) || fuelSeconds < 25f)
             {
                 message = "Le feu manque de combustible pour faire bouillir l'eau.";
                 return false;
@@ -141,6 +157,11 @@ namespace WildFrontier.Survival
                 message = "Vous ne possédez pas cet aliment cru.";
                 return false;
             }
+            if (fuelSeconds < CookingFuelCost)
+            {
+                message = "Le feu doit contenir au moins 12 secondes de combustible pour cuire.";
+                return false;
+            }
             if (inventory.CurrentWeight + inventory.WeightOf(SurvivalInventory.Item.CookedMeal) -
                 inventory.WeightOf(rawFood) > inventory.MaximumWeight)
             {
@@ -154,6 +175,7 @@ namespace WildFrontier.Survival
                 message = "Impossible de ranger le repas cuit : " + message;
                 return false;
             }
+            fuelSeconds = Mathf.Max(0f, fuelSeconds - CookingFuelCost);
             message = "Repas préparé. Il restaure davantage de faim qu'un aliment cru.";
             return true;
         }
@@ -251,6 +273,8 @@ namespace WildFrontier.Survival
         {
             Shader shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null) return null;
             Material material = new Material(shader);
             material.color = color;
             return material;
