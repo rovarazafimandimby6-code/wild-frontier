@@ -728,6 +728,7 @@ namespace WildFrontier.EditorTools
             player.AddComponent<ThirdPersonPlayerMotor>();
             player.AddComponent<WildFrontier.Combat.HealthComponent>();
             player.AddComponent<WildFrontier.Survival.PlayerInjuryController>();
+            player.AddComponent<WildFrontier.Survival.SurvivalConditionController>();
             player.AddComponent<WildFrontier.Survival.SurvivalInventory>();
             player.AddComponent<WildFrontier.Survival.SurvivalNeedsController>();
             player.AddComponent<WildFrontier.Options.GameOptionsController>();
