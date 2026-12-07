@@ -310,7 +310,13 @@ namespace WildFrontier.Survival
                 case Item.DirtyWater: return "eau non potable";
                 case Item.WarmJacket: return "veste chaude";
                 case Item.RainCoat: return "imperméable";
-                default: return "bottes de randonnée";
+                case Item.TrailBoots: return "bottes de randonnée";
+                case Item.AncientRelic: return "artefact ancien";
+                case Item.ResearchData: return "données de recherche";
+                case Item.MechanicalParts: return "pièces mécaniques";
+                case Item.Seeds: return "semences";
+                case Item.Medicine: return "médicament";
+                default: return "objet inconnu";
             }
         }
     }
