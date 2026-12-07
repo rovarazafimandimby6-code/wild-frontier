@@ -135,3 +135,14 @@ Modifications additionnelles enregistrées après la série des 50 retouches :
 - Récupération de fatigue sous tente/abri uniquement lorsque le personnage reste immobile.
 
 Contrôles statiques réalisés sur les fichiers récupérés depuis `dev`. Ces changements ne sont pas encore validés par compilation Unity, test Play Mode ou APK. La persistance des objets reste locale à l'appareil et n'est pas synchronisée entre plusieurs joueurs.
+
+
+## Persistence hardening — continuation (7 December 2026)
+
+- Expedition caches now store each loot entry under a stable authored identifier instead of relying only on its array index. Reordering loot entries no longer transfers saved quantities to another resource.
+- Existing prototype cache saves are migrated from the legacy index-based keys when the new stable key is first loaded.
+- Cache site and entry identifiers are normalized before being used as PlayerPrefs key segments; duplicate entry identifiers are disambiguated within the cache.
+- Initial loot generation now writes the generated entry values as one PlayerPrefs batch rather than forcing a disk flush for every entry.
+- Player position saving validates the complete position/yaw snapshot before writing any of its fields, preventing an invalid yaw from partially overwriting the last valid save.
+
+These are code-level persistence safeguards. They still require Unity compilation, Play Mode restart tests, and Android device verification before they can be marked as runtime-validated.
