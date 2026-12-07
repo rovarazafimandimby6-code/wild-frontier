@@ -776,6 +776,7 @@ namespace WildFrontier.EditorTools
             player.AddComponent<WildFrontier.Combat.PlayerRespawnController>();
             player.AddComponent<WildFrontier.Companions.SquadCommandController>();
             player.AddComponent<WildFrontier.World.WorldInteractionController>();
+            player.AddComponent<WildFrontier.Exploration.ExpeditionMissionTracker>();
             player.AddComponent<WildFrontier.World.FortressQuestManager>();
             player.AddComponent<WildFrontier.World.FortressDefenseManager>();
             player.AddComponent<WildFrontier.World.LocalGameSaveManager>();
