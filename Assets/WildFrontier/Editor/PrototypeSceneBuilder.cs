@@ -2927,6 +2927,10 @@ namespace WildFrontier.EditorTools
                 WildFrontier.Survival.SurvivalInventory.Item.Leather, 3, leather);
             CreateSurvivalPickup("firewood_hamlet_01", "Bois de chauffage", new Vector3(178f, 0f, 111f),
                 WildFrontier.Survival.SurvivalInventory.Item.Firewood, 4, firewood);
+            CreateSurvivalPickup("raw_meat_hunt_01", "Viande fraîche de chasse", new Vector3(-116f, 0f, 81f),
+                WildFrontier.Survival.SurvivalInventory.Item.RawMeat, 2, food);
+            CreateSurvivalPickup("raw_fish_lake_01", "Poissons frais du lac", new Vector3(42f, 0f, -44f),
+                WildFrontier.Survival.SurvivalInventory.Item.RawFish, 3, food);
         }
 
         private static void CreateSurvivalPickup(string id, string title, Vector3 position,
