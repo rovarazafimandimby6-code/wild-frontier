@@ -21,6 +21,10 @@ namespace WildFrontier.World
         private Text levelText;
         private Text attributeText;
         private Text pointsText;
+        private Button enduranceButton;
+        private Button combatButton;
+        private Button survivalButton;
+        private Button explorationButton;
         private GameObject attributePanel;
         private Transform hudParent;
         private bool panelOpen;
@@ -79,7 +83,7 @@ namespace WildFrontier.World
             if (amount <= 0 || level >= 99)
                 return;
 
-            experience = Mathf.Min(1000000000, experience + amount);
+            experience = (int)Mathf.Min(1000000000L, (long)experience + amount);
             while (level < 99 && experience >= ExperienceRequired(level))
             {
                 experience -= ExperienceRequired(level);
@@ -167,10 +171,10 @@ namespace WildFrontier.World
                 new Vector2(0.5f, 0.78f), new Vector2(560f, 42f),
                 TextAnchor.MiddleCenter, Color.white);
 
-            CreateAttributeButton("ENDURANCE", FrontierAttribute.Endurance, 0.63f);
-            CreateAttributeButton("COMBAT", FrontierAttribute.Combat, 0.49f);
-            CreateAttributeButton("SURVIE", FrontierAttribute.Survival, 0.35f);
-            CreateAttributeButton("EXPLORATION", FrontierAttribute.Exploration, 0.21f);
+            enduranceButton = CreateAttributeButton(FrontierAttribute.Endurance, 0.63f);
+            combatButton = CreateAttributeButton(FrontierAttribute.Combat, 0.49f);
+            survivalButton = CreateAttributeButton(FrontierAttribute.Survival, 0.35f);
+            explorationButton = CreateAttributeButton(FrontierAttribute.Exploration, 0.21f);
 
             Button close = CreateButton(attributePanel.transform, "FERMER",
                 new Vector2(0.5f, 0.08f), new Vector2(170f, 48f),
@@ -179,12 +183,13 @@ namespace WildFrontier.World
             attributePanel.SetActive(false);
         }
 
-        private void CreateAttributeButton(string label, FrontierAttribute attribute, float y)
+        private Button CreateAttributeButton(FrontierAttribute attribute, float y)
         {
-            Button button = CreateButton(attributePanel.transform, label + "  +",
+            Button button = CreateButton(attributePanel.transform, string.Empty,
                 new Vector2(0.5f, y), new Vector2(430f, 48f),
                 new Color(0.12f, 0.20f, 0.17f, 0.96f));
             button.onClick.AddListener(() => SpendPoint(attribute));
+            return button;
         }
 
         private void TogglePanel()
@@ -201,9 +206,21 @@ namespace WildFrontier.World
             if (levelText != null)
                 levelText.text = "NIVEAU " + level + "  •  XP " + experience + " / " + ExperienceRequired(level);
             if (pointsText != null)
-                pointsText.text = "POINTS À DISTRIBUER : " + skillPoints
-                    + "\nENDURANCE " + endurance + "  •  COMBAT " + combat
-                    + "  •  SURVIE " + survival + "  •  EXPLORATION " + exploration;
+                pointsText.text = "POINTS À DISTRIBUER : " + skillPoints;
+            RefreshAttributeButton(enduranceButton, "ENDURANCE", endurance);
+            RefreshAttributeButton(combatButton, "COMBAT", combat);
+            RefreshAttributeButton(survivalButton, "SURVIE", survival);
+            RefreshAttributeButton(explorationButton, "EXPLORATION", exploration);
+        }
+
+        private void RefreshAttributeButton(Button button, string label, int rank)
+        {
+            if (button == null)
+                return;
+            Text labelText = button.GetComponentInChildren<Text>();
+            if (labelText != null)
+                labelText.text = label + "   " + rank + " / 10" + (rank >= 10 ? "   MAX" : "   +");
+            button.interactable = skillPoints > 0 && rank < 10;
         }
 
         private Text CreateText(Transform parent, string objectName, int fontSize,
