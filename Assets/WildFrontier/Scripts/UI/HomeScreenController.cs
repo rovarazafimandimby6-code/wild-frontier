@@ -248,7 +248,10 @@ namespace WildFrontier.UI
         private void OpenMenu()
         {
             if (!hasStarted) return;
-            Time.timeScale = 0f;
+            if (IsOnlineSessionActive())
+                StopLocalMovementInput();
+            else
+                Time.timeScale = 0f;
             gameplayHud.interactable = false;
             gameplayHud.blocksRaycasts = false;
             overlay.SetActive(true);
@@ -261,6 +264,21 @@ namespace WildFrontier.UI
             settingsPanel.SetActive(false);
             onlinePanel.SetActive(false);
             if (playButtonLabel != null) playButtonLabel.text = "REPRENDRE";
+        }
+
+        private static bool IsOnlineSessionActive()
+        {
+            Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
+            return manager != null && manager.IsListening;
+        }
+
+        private static void StopLocalMovementInput()
+        {
+            WildFrontier.Player.ThirdPersonPlayerMotor motor =
+                FindObjectOfType<WildFrontier.Player.ThirdPersonPlayerMotor>();
+            if (motor == null) return;
+            motor.SetMoveInput(Vector2.zero);
+            motor.SetSprint(false);
         }
 
         private void OpenSettings()
