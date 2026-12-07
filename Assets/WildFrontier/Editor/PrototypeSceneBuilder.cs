@@ -99,6 +99,20 @@ namespace WildFrontier.EditorTools
                 0.88f, 0.84f, new Color(0.48f, 0.36f, 0.20f),
                 64f, 34f, 2.0f, 3.6f, 8f, 1.0f, 1.5f, 6f, 105f,
                 BasicEnemyAI.CombatStyle.Agile, 0.1f);
+
+            // Remote exploration sectors have small, localized patrols guarding relics and supplies.
+            CreateEnemy(player.transform, "Gardien de la grotte", new Vector3(-171f, 0f, -132f),
+                1.08f, 1.02f, new Color(0.28f, 0.25f, 0.21f),
+                112f, 24f, 1.35f, 2.8f, 14f, 1.45f, 1.8f, 5f, 115f,
+                BasicEnemyAI.CombatStyle.Balanced, 0.24f);
+            CreateEnemy(player.transform, "Pillard du village oublié", new Vector3(180f, 0f, 113f),
+                1.02f, 1f, new Color(0.42f, 0.18f, 0.13f),
+                96f, 30f, 1.55f, 3.1f, 12f, 1.35f, 1.8f, 6f, 120f,
+                BasicEnemyAI.CombatStyle.Balanced, 0.18f);
+            CreateEnemy(player.transform, "Éclaireur de la cascade", new Vector3(91f, 0f, 72f),
+                0.9f, 0.86f, new Color(0.25f, 0.34f, 0.24f),
+                68f, 28f, 2.1f, 3.8f, 9f, 1.0f, 1.55f, 5f, 110f,
+                BasicEnemyAI.CombatStyle.Agile, 0.08f);
             Camera camera = CreateCamera(player.transform);
             CreateTouchUI(player, camera);
 
