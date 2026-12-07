@@ -37,6 +37,7 @@ namespace WildFrontier.EditorTools
             CreateTransportVehicles();
             CreateOuterWilds();
             CreateFarFrontierRegions();
+            CreateFrontierWildlife();
             CreateMysteryArtifacts();
             CreateDefenseSupplyCaches();
             CreateSurvivalPickups();
@@ -3892,6 +3893,40 @@ namespace WildFrontier.EditorTools
             serialized.FindProperty(propertyName).intValue = value.value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
+
+        private static void CreateFrontierWildlife()
+        {
+            // Small, separated wildlife groups keep distant sectors inhabited without crowding the player.
+            CreateAnimal("Wild Highland Sheep A", new Vector3(48f, 0f, 158f),
+                new Color(0.58f, 0.54f, 0.45f), 0.92f, true);
+            CreateAnimal("Wild Highland Sheep B", new Vector3(54f, 0f, 164f),
+                new Color(0.68f, 0.63f, 0.53f), 0.86f, true);
+            CreateAnimal("Wild Highland Sheep C", new Vector3(43f, 0f, 166f),
+                new Color(0.38f, 0.35f, 0.30f), 0.9f, true);
+
+            CreateAnimal("Forest Wild Horse A", new Vector3(-205f, 0f, 174f),
+                new Color(0.30f, 0.20f, 0.13f), 1.02f, false);
+            CreateAnimal("Forest Wild Horse B", new Vector3(-213f, 0f, 181f),
+                new Color(0.48f, 0.32f, 0.19f), 0.96f, false);
+
+            CreateAnimal("Canyon Wild Sheep A", new Vector3(225f, 0f, -246f),
+                new Color(0.55f, 0.47f, 0.34f), 0.88f, true);
+            CreateAnimal("Canyon Wild Sheep B", new Vector3(232f, 0f, -251f),
+                new Color(0.42f, 0.39f, 0.32f), 0.92f, true);
+
+            CreateZebu("Remote Hamlet Zebu", new Vector3(181f, 0f, 91f),
+                new Color(0.43f, 0.27f, 0.16f), 0.9f);
+
+            Material birdBlack = CreateEnemyMaterial(new Color(0.045f, 0.05f, 0.045f));
+            Material birdBeak = CreateEnemyMaterial(new Color(0.42f, 0.29f, 0.14f));
+            CreateCrow("Crow - Forest Research Station", new Vector3(-222f, 0.45f, 207f),
+                new Vector3(1f, 0f, 0.3f), birdBlack, birdBeak);
+            CreateCrow("Crow - Airport Wreckage", new Vector3(211f, 0.45f, 238f),
+                new Vector3(-0.6f, 0f, 1f), birdBlack, birdBeak);
+            CreateCrow("Crow - Southern Canyon", new Vector3(239f, 0.45f, -221f),
+                new Vector3(-1f, 0f, 0.2f), birdBlack, birdBeak);
+        }
+
         private static void CreateFarFrontierRegions()
         {
             Material road = CreateEnemyMaterial(new Color(0.34f, 0.24f, 0.15f));
