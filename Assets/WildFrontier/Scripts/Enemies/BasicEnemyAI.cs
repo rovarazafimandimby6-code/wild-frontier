@@ -681,6 +681,8 @@ namespace WildFrontier.Enemies
             Vector3 velocity = horizontalVelocity;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
+            if (controller.isGrounded && verticalVelocity < 0f)
+                verticalVelocity = -2f;
         }
 
         private Vector3 GetCrowdSeparation()
