@@ -7,11 +7,14 @@ namespace WildFrontier.Survival
     /// <summary>Small offline survival inventory with a strict carried-weight limit.</summary>
     public sealed class SurvivalInventory : MonoBehaviour
     {
-        public enum Item { Ration, Water, Cloth, MedicalHerb, Bandage }
+        public enum Item { Ration, Water, Cloth, MedicalHerb, Bandage, CannedFood, DriedMeat, Fruit, CookedMeal, Leather, Tent, Firewood }
 
         [SerializeField, Min(4f)] private float maximumWeight = 24f;
         private const string Prefix = "WildFrontier.V1.Survival.";
-        public float MaximumWeight => maximumWeight;
+        private const string BackpackKey = "WildFrontier.V1.Survival.BackpackTier";
+        public int BackpackTier => Mathf.Clamp(PlayerPrefs.GetInt(BackpackKey, 0), 0, 3);
+        public string BackpackName => BackpackTier == 0 ? "Sacoche" : BackpackTier == 1 ? "Petit sac" : BackpackTier == 2 ? "Sac de randonnée" : "Grand sac d'expédition";
+        public float MaximumWeight => maximumWeight + BackpackTier * 8f;
         public float CurrentWeight { get; private set; }
         public bool CanCraftBandage => Count(Item.Cloth) >= 1 && Count(Item.MedicalHerb) >= 2;
         public bool CanUseBandage => Count(Item.Bandage) > 0;
@@ -37,6 +40,13 @@ namespace WildFrontier.Survival
                 case Item.Cloth: return 0.5f;
                 case Item.MedicalHerb: return 0.25f;
                 case Item.Bandage: return 0.35f;
+                case Item.CannedFood: return 0.45f;
+                case Item.DriedMeat: return 0.25f;
+                case Item.Fruit: return 0.3f;
+                case Item.CookedMeal: return 0.55f;
+                case Item.Leather: return 0.8f;
+                case Item.Tent: return 4.5f;
+                case Item.Firewood: return 1.2f;
                 default: return 1f;
             }
         }
@@ -65,7 +75,7 @@ namespace WildFrontier.Survival
 
             float required = WeightOf(item) * amount;
             RecalculateWeight();
-            if (CurrentWeight + required > maximumWeight)
+            if (CurrentWeight + required > MaximumWeight)
             {
                 message = "Sac trop lourd. Libérez de la place avant de récupérer ces objets.";
                 return false;
@@ -104,6 +114,32 @@ namespace WildFrontier.Survival
             RecalculateWeight();
             InventoryChanged?.Invoke();
             message = ItemLabel(item) + " utilisé(s).";
+            return true;
+        }
+
+
+        public bool TryUpgradeBackpack(out string message)
+        {
+            int tier = BackpackTier;
+            if (tier >= 3)
+            {
+                message = "Votre sac est déjà au niveau maximal.";
+                return false;
+            }
+            int clothCost = tier == 0 ? 2 : tier == 1 ? 3 : 4;
+            int leatherCost = tier == 0 ? 1 : tier == 1 ? 2 : 3;
+            if (Count(Item.Cloth) < clothCost || Count(Item.Leather) < leatherCost)
+            {
+                message = "Matériaux requis : " + clothCost + " tissus et " + leatherCost + " cuirs.";
+                return false;
+            }
+            PlayerPrefs.SetInt(Prefix + Item.Cloth, Count(Item.Cloth) - clothCost);
+            PlayerPrefs.SetInt(Prefix + Item.Leather, Count(Item.Leather) - leatherCost);
+            PlayerPrefs.SetInt(BackpackKey, tier + 1);
+            PlayerPrefs.Save();
+            RecalculateWeight();
+            InventoryChanged?.Invoke();
+            message = "Sac amélioré : " + BackpackName + " (" + MaximumWeight.ToString("0") + " kg).";
             return true;
         }
 
@@ -150,18 +186,24 @@ namespace WildFrontier.Survival
         public string GetSummary()
         {
             RecalculateWeight();
-            return "Sac " + CurrentWeight.ToString("0.0") + "/" + maximumWeight.ToString("0")
+            return BackpackName + " " + CurrentWeight.ToString("0.0") + "/" + MaximumWeight.ToString("0")
                 + " kg | Rations " + Count(Item.Ration)
                 + " | Eau " + Count(Item.Water)
                 + " | Tissu " + Count(Item.Cloth)
                 + " | Herbes " + Count(Item.MedicalHerb)
-                + " | Bandages " + Count(Item.Bandage);
+                + " | Bandages " + Count(Item.Bandage)
+                + " | Conserves " + Count(Item.CannedFood)
+                + " | Viande séchée " + Count(Item.DriedMeat)
+                + " | Fruits " + Count(Item.Fruit)
+                + " | Repas " + Count(Item.CookedMeal)
+                + " | Tentes " + Count(Item.Tent)
+                + " | Bois " + Count(Item.Firewood);
         }
 
         private void RecalculateWeight()
         {
             CurrentWeight = 0f;
-            for (int i = 0; i <= (int)Item.Bandage; i++)
+            for (int i = 0; i <= (int)Item.Firewood; i++)
             {
                 Item item = (Item)i;
                 CurrentWeight += Count(item) * WeightOf(item);
@@ -171,7 +213,9 @@ namespace WildFrontier.Survival
         private static bool IsValidItem(Item item)
         {
             return item == Item.Ration || item == Item.Water || item == Item.Cloth ||
-                item == Item.MedicalHerb || item == Item.Bandage;
+                item == Item.MedicalHerb || item == Item.Bandage || item == Item.CannedFood ||
+                item == Item.DriedMeat || item == Item.Fruit || item == Item.CookedMeal ||
+                item == Item.Leather || item == Item.Tent || item == Item.Firewood;
         }
 
         private static string ItemLabel(Item item)
@@ -182,7 +226,14 @@ namespace WildFrontier.Survival
                 case Item.Water: return "eau";
                 case Item.Cloth: return "tissu";
                 case Item.MedicalHerb: return "herbe médicinale";
-                default: return "bandage";
+                case Item.Bandage: return "bandage";
+                case Item.CannedFood: return "conserve";
+                case Item.DriedMeat: return "viande séchée";
+                case Item.Fruit: return "fruit";
+                case Item.CookedMeal: return "repas cuisiné";
+                case Item.Leather: return "cuir";
+                case Item.Tent: return "tente";
+                default: return "bois de chauffage";
             }
         }
     }
