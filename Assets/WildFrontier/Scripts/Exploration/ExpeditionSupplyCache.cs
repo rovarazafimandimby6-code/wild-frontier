@@ -17,6 +17,8 @@ namespace WildFrontier.Exploration
         public sealed class LootEntry
         {
             public SurvivalInventory.Item item;
+            [Tooltip("Identifiant stable de cette entrée. À conserver même si l'ordre des ressources change.")]
+            public string id;
             [Min(0)] public int minimum = 1;
             [Min(0)] public int maximum = 3;
             [Range(0f, 1f)] public float chance = 1f;
@@ -39,7 +41,7 @@ namespace WildFrontier.Exploration
 
         public void Configure(string uniqueSiteId, string label, LootEntry[] entries)
         {
-            siteId = string.IsNullOrWhiteSpace(uniqueSiteId) ? gameObject.scene.name + "_" + gameObject.name : uniqueSiteId.Trim();
+            siteId = MakeSafeKey(string.IsNullOrWhiteSpace(uniqueSiteId) ? gameObject.scene.name + "_" + gameObject.name : uniqueSiteId);
             displayName = string.IsNullOrWhiteSpace(label) ? "Dépôt d'expédition" : label.Trim();
             loot = entries ?? new LootEntry[0];
             SanitizeConfiguration();
@@ -65,6 +67,7 @@ namespace WildFrontier.Exploration
             trigger.isTrigger = true;
             if (string.IsNullOrWhiteSpace(siteId))
                 siteId = gameObject.scene.name + "_" + gameObject.name;
+            siteId = MakeSafeKey(siteId);
             EnsureState();
         }
 
@@ -160,11 +163,23 @@ namespace WildFrontier.Exploration
             if (remaining != null && remaining.Length == loot.Length) return;
             remaining = new int[loot.Length];
             generated = PlayerPrefs.GetInt(Prefix + siteId + ".generated", 0) == 1;
+            bool migrated = false;
             for (int i = 0; i < remaining.Length; i++)
-                remaining[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + siteId + ".loot." + i, generated ? 0 : -1), -1, 999);
-            if (generated)
-                for (int i = 0; i < remaining.Length; i++)
-                    if (remaining[i] < 0) remaining[i] = 0;
+            {
+                string stableKey = GetEntryStorageKey(i);
+                string legacyKey = Prefix + siteId + ".loot." + i;
+                if (PlayerPrefs.HasKey(stableKey))
+                    remaining[i] = Mathf.Clamp(PlayerPrefs.GetInt(stableKey, 0), 0, 999);
+                else if (PlayerPrefs.HasKey(legacyKey))
+                {
+                    remaining[i] = Mathf.Clamp(PlayerPrefs.GetInt(legacyKey, 0), 0, 999);
+                    PlayerPrefs.SetInt(stableKey, remaining[i]);
+                    migrated = true;
+                }
+                else
+                    remaining[i] = generated ? 0 : -1;
+            }
+            if (migrated) PlayerPrefs.Save();
         }
 
         private void GenerateLoot()
@@ -182,7 +197,7 @@ namespace WildFrontier.Exploration
                 int max = Mathf.Max(min, entry.maximum);
                 remaining[i] = UnityEngine.Random.value <= Mathf.Clamp01(entry.chance)
                     ? UnityEngine.Random.Range(min, max + 1) : 0;
-                SaveEntry(i);
+                PlayerPrefs.SetInt(GetEntryStorageKey(i), remaining[i]);
             }
             generated = true;
             PlayerPrefs.SetInt(Prefix + siteId + ".generated", 1);
@@ -191,7 +206,8 @@ namespace WildFrontier.Exploration
 
         private void SaveEntry(int index)
         {
-            PlayerPrefs.SetInt(Prefix + siteId + ".loot." + index, remaining[index]);
+            if (index < 0 || index >= remaining.Length) return;
+            PlayerPrefs.SetInt(GetEntryStorageKey(index), Mathf.Clamp(remaining[index], 0, 999));
             PlayerPrefs.Save();
         }
 
@@ -213,7 +229,43 @@ namespace WildFrontier.Exploration
                 if (loot[i] == null) loot[i] = new LootEntry();
                 loot[i].minimum = Mathf.Clamp(loot[i].minimum, 0, 99);
                 loot[i].maximum = Mathf.Clamp(loot[i].maximum, loot[i].minimum, 99);
+                if (string.IsNullOrWhiteSpace(loot[i].id))
+                    loot[i].id = "item_" + loot[i].item + "_" + i;
+                else
+                    loot[i].id = loot[i].id.Trim();
+                for (int previous = 0; previous < i; previous++)
+                {
+                    if (loot[previous] != null && string.Equals(loot[previous].id, loot[i].id, StringComparison.Ordinal))
+                    {
+                        loot[i].id += "_" + i;
+                        break;
+                    }
+                }
             }
+        }
+
+        private string GetEntryStorageKey(int index)
+        {
+            string entryId = index >= 0 && index < loot.Length && loot[index] != null
+                ? loot[index].id : "entry_" + index;
+            return Prefix + siteId + ".entry." + MakeSafeKey(entryId);
+        }
+
+        private static string MakeSafeKey(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return "unnamed";
+            System.Text.StringBuilder builder = new System.Text.StringBuilder(value.Length);
+            for (int i = 0; i < value.Length; i++)
+            {
+                char character = value[i];
+                bool allowed = (character >= 'a' && character <= 'z') ||
+                    (character >= 'A' && character <= 'Z') ||
+                    (character >= '0' && character <= '9') ||
+                    character == '_' || character == '-';
+                if (allowed) builder.Append(character);
+                else if (builder.Length == 0 || builder[builder.Length - 1] != '_') builder.Append('_');
+            }
+            return builder.Length == 0 ? "unnamed" : builder.ToString();
         }
     }
 }
