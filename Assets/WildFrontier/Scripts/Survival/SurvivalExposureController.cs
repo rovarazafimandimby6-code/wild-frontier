@@ -57,7 +57,8 @@ namespace WildFrontier.Survival
         private void Update()
         {
             float delta = Time.deltaTime;
-            if (delta <= 0f) return;
+            if (!IsFinite(delta) || delta <= 0f) return;
+            wetness = IsFinite(wetness) ? Mathf.Clamp(wetness, 0f, 100f) : 0f;
 
             if (atmosphere == null) atmosphere = GetComponent<FrontierAtmosphereController>();
             if (health == null) health = GetComponent<HealthComponent>();
@@ -92,12 +93,13 @@ namespace WildFrontier.Survival
 
         public void SetRainProtection(float value)
         {
-            rainProtection = Mathf.Clamp(value, 0f, 0.9f);
+            rainProtection = IsFinite(value) ? Mathf.Clamp(value, 0f, 0.9f) : 0f;
         }
 
         public void SetSheltered(bool value)
         {
             sheltered = value;
+            ExposureChanged?.Invoke();
         }
 
         private void OnDisable()
@@ -123,7 +125,8 @@ namespace WildFrontier.Survival
         private void SaveWetness()
         {
             if (!IsFinite(wetness)) wetness = 0f;
-            PlayerPrefs.SetFloat(SaveKey, Mathf.Clamp(wetness, 0f, 100f));
+            wetness = Mathf.Clamp(wetness, 0f, 100f);
+            PlayerPrefs.SetFloat(SaveKey, wetness);
             PlayerPrefs.Save();
         }
     }
