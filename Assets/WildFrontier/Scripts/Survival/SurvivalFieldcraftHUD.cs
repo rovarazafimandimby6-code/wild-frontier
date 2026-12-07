@@ -34,6 +34,12 @@ namespace WildFrontier.Survival
             Refresh();
         }
 
+        private void OnEnable()
+        {
+            if (inventory != null) inventory.InventoryChanged += Refresh;
+            Refresh();
+        }
+
         private void Update()
         {
             refreshTimer += Time.unscaledDeltaTime;
@@ -60,24 +66,25 @@ namespace WildFrontier.Survival
         private void ToggleTent()
         {
             if (tent == null) return;
-            bool success = tent.HasDeployedTent
-                ? tent.TryPackTent(out string messagePack)
-                : tent.TryDeployTent(out messagePack);
-            SetMessage(messagePack);
+            string message;
+            if (tent.HasDeployedTent)
+                tent.TryPackTent(out message);
+            else
+                tent.TryDeployTent(out message);
+            SetMessage(message);
             Refresh();
         }
 
         private void UseFire()
         {
             if (campfire == null) return;
-            bool success;
             string message;
             if (!campfire.IsDeployed)
-                success = campfire.TryDeploy(out message);
+                campfire.TryDeploy(out message);
             else if (!campfire.IsBurning)
-                success = campfire.TryAddFuel(out message);
+                campfire.TryAddFuel(out message);
             else
-                success = campfire.TryExtinguishAndPack(out message);
+                campfire.TryExtinguishAndPack(out message);
 
             SetMessage(message);
             Refresh();
