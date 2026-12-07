@@ -36,6 +36,9 @@ namespace WildFrontier.Survival
             float delta = Time.deltaTime;
             if (delta <= 0f) return;
 
+            if (atmosphere == null) atmosphere = GetComponent<FrontierAtmosphereController>();
+            if (health == null) health = GetComponent<HealthComponent>();
+
             float previous = wetness;
             bool raining = atmosphere != null && atmosphere.IsRaining;
             if (raining && !sheltered)
