@@ -82,6 +82,41 @@ namespace WildFrontier.Survival
             return true;
         }
 
+
+        public bool TryBoilWater(out string message)
+        {
+            if (!IsBurning)
+            {
+                message = "Il faut un feu allumé pour faire bouillir l'eau.";
+                return false;
+            }
+            if (fuelSeconds < 25f)
+            {
+                message = "Le feu manque de combustible pour faire bouillir l'eau.";
+                return false;
+            }
+
+            SurvivalInventory inventory = GetComponent<SurvivalInventory>();
+            if (inventory == null || inventory.Count(SurvivalInventory.Item.DirtyWater) < 1)
+            {
+                message = "Vous n'avez pas d'eau non potable à traiter.";
+                return false;
+            }
+
+            if (!inventory.TryConsume(SurvivalInventory.Item.DirtyWater, 1, out message))
+                return false;
+            if (!inventory.TryAdd(SurvivalInventory.Item.Water, 1, out message))
+            {
+                inventory.TryAdd(SurvivalInventory.Item.DirtyWater, 1, out string ignored);
+                message = "Impossible de stocker l'eau potable : " + message;
+                return false;
+            }
+
+            fuelSeconds = Mathf.Max(0f, fuelSeconds - 25f);
+            message = "Eau bouillie : une gourde d'eau potable est prête.";
+            return true;
+        }
+
         public bool TryCook(SurvivalInventory.Item rawFood, out string message)
         {
             if (!IsBurning)
