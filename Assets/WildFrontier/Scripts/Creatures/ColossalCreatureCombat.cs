@@ -38,6 +38,9 @@ namespace WildFrontier.Creatures
 
         private void Update()
         {
+            // A network wrapper owns timers and state replication while this creature is spawned online.
+            var networkState = GetComponent<NetworkColossalCreatureCombat>();
+            if (networkState != null && networkState.IsSpawned) return;
             if (IsDead) return;
             if (IsStaggered)
             {
@@ -106,5 +109,23 @@ namespace WildFrontier.Creatures
         }
 
         public bool CanBeFinisherTarget => IsStaggered && !IsDead;
+
+        /// <summary>Applies server-replicated state on clients without running local combat simulation.</summary>
+        public void ApplyReplicatedState(float health, bool staggered, bool coreExposed, bool dead, int phase)
+        {
+            float previousHealth = Health;
+            bool previousStaggered = IsStaggered;
+            Health = Mathf.Clamp(health, 0f, maximumHealth);
+            IsStaggered = staggered;
+            IsCoreExposed = coreExposed;
+            IsDead = dead;
+            Phase = Mathf.Clamp(phase, 1, 3);
+            if (!Mathf.Approximately(previousHealth, Health)) HealthChanged?.Invoke(previousHealth, Health);
+            if (previousStaggered != IsStaggered)
+            {
+                if (IsStaggered) StaggerStarted?.Invoke();
+                else StaggerEnded?.Invoke();
+            }
+        }
     }
 }
