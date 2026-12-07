@@ -40,7 +40,7 @@ namespace WildFrontier.Exploration
             {
                 int count = 0;
                 for (int i = 0; i < missions.Length; i++)
-                    if (missions[i].IsComplete) count++;
+                    if (missions[i] != null && missions[i].IsComplete) count++;
                 return count;
             }
         }
@@ -51,6 +51,8 @@ namespace WildFrontier.Exploration
             for (int i = 0; i < missions.Length; i++)
             {
                 if (missions[i] == null) missions[i] = new Mission();
+                if (string.IsNullOrWhiteSpace(missions[i].id)) missions[i].id = "mission_" + i;
+                if (string.IsNullOrWhiteSpace(missions[i].title)) missions[i].title = "Objectif d'expédition";
                 missions[i].target = Mathf.Clamp(missions[i].target, 1, 999);
                 missions[i].progress = Mathf.Clamp(
                     PlayerPrefs.GetInt(Prefix + missions[i].id, 0), 0, missions[i].target);
@@ -73,6 +75,7 @@ namespace WildFrontier.Exploration
             for (int i = 0; i < missions.Length; i++)
             {
                 Mission mission = missions[i];
+                if (mission == null) continue;
                 summary += "\n" + (mission.IsComplete ? "[TERMINÉ] " : "[EN COURS] ")
                     + mission.title + " : " + mission.progress + "/" + mission.target;
             }
@@ -87,11 +90,12 @@ namespace WildFrontier.Exploration
 
         private void OnItemsRecovered(SurvivalInventory.Item item, int amount)
         {
+            if (amount <= 0) return;
             bool changed = false;
             for (int i = 0; i < missions.Length; i++)
             {
                 Mission mission = missions[i];
-                if (mission.requiredItem != item || mission.IsComplete) continue;
+                if (mission == null || mission.requiredItem != item || mission.IsComplete) continue;
                 mission.progress = Mathf.Min(mission.target, mission.progress + amount);
                 PlayerPrefs.SetInt(Prefix + mission.id, mission.progress);
                 changed = true;
@@ -105,7 +109,7 @@ namespace WildFrontier.Exploration
         private Mission FindMission(string id)
         {
             for (int i = 0; i < missions.Length; i++)
-                if (missions[i].id == id) return missions[i];
+                if (missions[i] != null && missions[i].id == id) return missions[i];
             return null;
         }
     }
