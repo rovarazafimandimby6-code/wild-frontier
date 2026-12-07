@@ -137,7 +137,7 @@ namespace WildFrontier.World
 
         private void SaveHealth()
         {
-            if (health == null || !health.IsAlive) return;
+            if (IsOnlineSessionActive() || health == null || !health.IsAlive) return;
             PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
             PlayerPrefs.SetFloat(HealthKey, Mathf.Clamp(health.CurrentHealth, 1f, health.MaxHealth));
             PlayerPrefs.Save();
@@ -185,6 +185,7 @@ namespace WildFrontier.World
 
         private void SavePosition()
         {
+            if (IsOnlineSessionActive()) return;
             if (respawnController != null && respawnController.IsRespawning) return;
             if (characterController != null && characterController.enabled && !characterController.isGrounded) return;
             Vector3 position = transform.position;
@@ -205,6 +206,12 @@ namespace WildFrontier.World
             lastSavedPosition = position;
             lastSavedYaw = yaw;
             hasSavedPosition = true;
+        }
+
+        private static bool IsOnlineSessionActive()
+        {
+            Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
+            return manager != null && manager.IsListening;
         }
 
         private static bool IsFinite(float value)
