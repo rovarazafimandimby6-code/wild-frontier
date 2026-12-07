@@ -38,7 +38,6 @@ namespace WildFrontier.World
         private static Material furrowMaterial;
         private Vector3 lastFurrowPosition;
         private bool hasFurrowPoint;
-        private Vector3 playerSeatOffset;
         private float animationClock;
 
         public TransportType Type => transportType;
@@ -73,14 +72,20 @@ namespace WildFrontier.World
             body.drag = transportType == TransportType.Horse || transportType == TransportType.HorseCart ||
                 transportType == TransportType.Plough ? 1.8f : 0.8f;
             BoxCollider collider = GetComponent<BoxCollider>();
-            collider.center = new Vector3(0f, 0.65f, 0f);
+            collider.center = transportType == TransportType.HorseCart
+                ? new Vector3(0f, 0.72f, -0.38f)
+                : transportType == TransportType.Plough
+                    ? new Vector3(0f, 0.62f, -0.48f)
+                    : new Vector3(0f, 0.65f, 0f);
             collider.size = transportType == TransportType.Car
                 ? new Vector3(2.0f, 1.35f, 4.1f)
                 : transportType == TransportType.Motorcycle
                     ? new Vector3(0.9f, 1.2f, 2.2f)
                     : transportType == TransportType.Horse
                         ? new Vector3(0.9f, 1.45f, 1.8f)
-                        : new Vector3(2.1f, 1.5f, 3.2f);
+                        : transportType == TransportType.HorseCart
+                            ? new Vector3(2.3f, 1.5f, 4.5f)
+                            : new Vector3(1.8f, 1.35f, 4.8f);
             playerMotor = FindObjectOfType<ThirdPersonPlayerMotor>();
             if (playerMotor != null) player = playerMotor.transform;
             CreateRideButton();
@@ -93,8 +98,6 @@ namespace WildFrontier.World
             if (mounted)
             {
                 if (player == null) { Dismount(); return; }
-                if (playerSeatOffset != Vector3.zero)
-                    player.localPosition = playerSeatOffset;
                 UpdateRideButton(true);
                 animationClock += Mathf.Abs(speed) * Time.deltaTime * 2.8f;
                 AnimateWheels();
