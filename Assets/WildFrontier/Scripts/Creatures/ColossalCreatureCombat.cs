@@ -40,7 +40,7 @@ namespace WildFrontier.Creatures
         {
             // A network wrapper owns timers and state replication while this creature is spawned online.
             var networkState = GetComponent<NetworkColossalCreatureCombat>();
-            if (networkState != null && networkState.IsSpawned) return;
+            if (networkState != null && networkState.IsSpawned && !networkState.IsServer) return;
             if (IsDead) return;
             if (IsStaggered)
             {
