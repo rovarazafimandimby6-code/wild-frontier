@@ -10,7 +10,10 @@ namespace WildFrontier.Performance
 
         private void Awake()
         {
-            Application.targetFrameRate = Mathf.Clamp(targetFrameRate, 24, 60);
+            SanitizeSettings();
+            int memoryAdjustedRate = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3072
+                ? Mathf.Min(targetFrameRate, 30) : targetFrameRate;
+            Application.targetFrameRate = Mathf.Clamp(memoryAdjustedRate, 24, 60);
             QualitySettings.vSyncCount = 0;
             QualitySettings.shadowDistance = shadowDistance;
             QualitySettings.shadowResolution = ShadowResolution.Low;
@@ -24,6 +27,25 @@ namespace WildFrontier.Performance
             Debug.Log("Wild Frontier Android profile: " + SystemInfo.deviceModel +
                 " | RAM " + SystemInfo.systemMemorySize + " MB | target " +
                 Application.targetFrameRate + " FPS");
+        }
+
+        private void OnEnable() { Application.lowMemory += HandleLowMemory; }
+        private void OnDisable() { Application.lowMemory -= HandleLowMemory; }
+
+        private void SanitizeSettings()
+        {
+            targetFrameRate = Mathf.Clamp(targetFrameRate, 24, 60);
+            shadowDistance = float.IsNaN(shadowDistance) || float.IsInfinity(shadowDistance)
+                ? 32f : Mathf.Clamp(shadowDistance, 10f, 80f);
+        }
+
+        private void HandleLowMemory()
+        {
+            Application.targetFrameRate = 24;
+            QualitySettings.shadowDistance = Mathf.Min(QualitySettings.shadowDistance, 12f);
+            QualitySettings.shadows = ShadowQuality.Disable;
+            QualitySettings.pixelLightCount = 0;
+            Debug.LogWarning("Wild Frontier: mémoire Android faible, qualité réduite temporairement.");
         }
 
         private void OnApplicationPause(bool paused)
