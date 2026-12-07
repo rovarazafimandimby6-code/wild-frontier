@@ -88,14 +88,27 @@ namespace WildFrontier.Player
 
         private void Start()
         {
+            // Survivor progression is the offline-first RPG progression track.
+            // Endurance improves sprint efficiency without changing the authored base values.
+            WildFrontier.Progression.SurvivorProgression survivorProgression =
+                GetComponent<WildFrontier.Progression.SurvivorProgression>();
+            if (survivorProgression != null)
+            {
+                float efficiency = Mathf.Clamp(survivorProgression.StaminaEfficiency, 0.65f, 1f);
+                sprintStaminaDrain *= efficiency;
+                staminaRecovery /= efficiency;
+            }
+
+            // Keep compatibility with the earlier character progression component.
             WildFrontier.World.FrontierCharacterProgression progression =
                 GetComponent<WildFrontier.World.FrontierCharacterProgression>();
-            if (progression == null)
-                return;
+            if (progression != null)
+            {
+                maximumStamina *= Mathf.Clamp(progression.StaminaCapacityMultiplier, 0.5f, 3f);
+                sprintStaminaDrain *= Mathf.Clamp(progression.StaminaDrainMultiplier, 0.25f, 2f);
+                staminaRecovery *= Mathf.Clamp(progression.StaminaRecoveryMultiplier, 0.25f, 3f);
+            }
 
-            maximumStamina *= Mathf.Clamp(progression.StaminaCapacityMultiplier, 0.5f, 3f);
-            sprintStaminaDrain *= Mathf.Clamp(progression.StaminaDrainMultiplier, 0.25f, 2f);
-            staminaRecovery *= Mathf.Clamp(progression.StaminaRecoveryMultiplier, 0.25f, 3f);
             currentStamina = maximumStamina;
         }
 
