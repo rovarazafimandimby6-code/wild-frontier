@@ -95,6 +95,13 @@ namespace WildFrontier.World
                     journalEntries.Add(clues[i].title + "\n" + clues[i].body);
                 }
             }
+
+            FrontierFactionReputation reputation = player != null
+                ? player.GetComponent<FrontierFactionReputation>() : null;
+            if (reputation != null && reputation.HasChosenChapterOne)
+                journalEntries.Add(reputation.LastDecision == "secret"
+                    ? "DÉCISION : L'enregistrement a été gardé secret pour protéger le refuge."
+                    : "DÉCISION : L'enregistrement a été révélé aux survivants.");
         }
 
         private void BuildInterface(Transform parent)
