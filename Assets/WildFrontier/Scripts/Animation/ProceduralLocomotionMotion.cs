@@ -43,6 +43,14 @@ namespace WildFrontier.Animation
             baseLocalRotation = visualRoot.localRotation;
         }
 
+        private void OnEnable()
+        {
+            lastPosition = transform.position;
+            movementBlend = 0f;
+            movementBlendVelocity = 0f;
+            bobVelocity = 0f;
+        }
+
         private void LateUpdate()
         {
             if (visualRoot == null) return;
@@ -75,10 +83,23 @@ namespace WildFrontier.Animation
 
             Vector3 localVelocity = transform.InverseTransformDirection(horizontalVelocity);
             float sideLean = Mathf.Clamp(localVelocity.x * 1.35f, -leanAngle, leanAngle);
-            float forwardLean = -Mathf.Clamp(localVelocity.z / 5.2f, 0f, 1f) * leanAngle;
+            float forwardLean = -Mathf.Clamp(localVelocity.z / 5.2f, -1f, 1f) * leanAngle;
             Quaternion desiredRotation = baseLocalRotation * Quaternion.Euler(forwardLean, 0f, -sideLean);
             visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, desiredRotation,
                 1f - Mathf.Exp(-10f * Time.deltaTime));
+        }
+
+        private void OnDisable()
+        {
+            movementBlend = 0f;
+            movementBlendVelocity = 0f;
+            bobVelocity = 0f;
+            phase = 0f;
+            if (visualRoot != null)
+            {
+                visualRoot.localPosition = baseLocalPosition;
+                visualRoot.localRotation = baseLocalRotation;
+            }
         }
     }
 }
