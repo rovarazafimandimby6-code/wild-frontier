@@ -30,14 +30,14 @@ namespace WildFrontier.Exploration
         public static ExpeditionFortressStockpile NearbyStockpile { get; private set; }
         public static event Action<ExpeditionFortressStockpile> NearbyStockpileChanged;
         public static event Action<int, int> SuppliesDeposited;
-        public int ContributionPoints => PlayerPrefs.GetInt(Prefix + "contribution", 0);
+        public int ContributionPoints => Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "contribution", 0));
         public string StockpileSummary
         {
             get
             {
                 int total = 0;
                 for (int i = 0; i < DepositItems.Length; i++)
-                    total += PlayerPrefs.GetInt(Prefix + DepositItems[i], 0);
+                    total = Mathf.Min(999999, total + Mathf.Clamp(PlayerPrefs.GetInt(Prefix + DepositItems[i], 0), 0, 999999));
                 return "RÉSERVE DE LA FORTERESSE\n" + total + " objets stockés\n"
                     + "Contribution : " + ContributionPoints + " points";
             }
@@ -47,6 +47,7 @@ namespace WildFrontier.Exploration
         {
             BoxCollider trigger = GetComponent<BoxCollider>();
             trigger.isTrigger = true;
+            trigger.size = new Vector3(Mathf.Max(1f, trigger.size.x), Mathf.Max(1f, trigger.size.y), Mathf.Max(1f, trigger.size.z));
         }
 
         private void OnTriggerEnter(Collider other)
@@ -99,7 +100,8 @@ namespace WildFrontier.Exploration
                 if (amount <= 0) continue;
                 string consumeMessage;
                 if (!nearbyInventory.TryConsume(item, amount, out consumeMessage)) continue;
-                PlayerPrefs.SetInt(Prefix + item, PlayerPrefs.GetInt(Prefix + item, 0) + amount);
+                int stored = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + item, 0), 0, 999999);
+                PlayerPrefs.SetInt(Prefix + item, Mathf.Min(999999, stored + amount));
                 deposited += amount;
                 points += amount * RewardValues[i];
             }
@@ -110,7 +112,8 @@ namespace WildFrontier.Exploration
                 return false;
             }
 
-            PlayerPrefs.SetInt(Prefix + "contribution", ContributionPoints + points);
+            long newContribution = (long)ContributionPoints + points;
+            PlayerPrefs.SetInt(Prefix + "contribution", (int)Math.Min(int.MaxValue, newContribution));
             PlayerPrefs.Save();
             SuppliesDeposited?.Invoke(deposited, points);
             message = deposited + " objets déposés. +" + points + " points de contribution.";
