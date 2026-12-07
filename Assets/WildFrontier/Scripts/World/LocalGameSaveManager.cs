@@ -65,8 +65,8 @@ namespace WildFrontier.World
 
         private void SanitizeSettings()
         {
-            saveInterval = Mathf.Clamp(saveInterval, 2f, 120f);
-            minimumMovement = Mathf.Clamp(minimumMovement, 0.1f, 10f);
+            saveInterval = IsFinite(saveInterval) ? Mathf.Clamp(saveInterval, 2f, 120f) : 8f;
+            minimumMovement = IsFinite(minimumMovement) ? Mathf.Clamp(minimumMovement, 0.1f, 10f) : 0.5f;
         }
 
         private void Update()
@@ -121,6 +121,7 @@ namespace WildFrontier.World
         private void RestoreHealth()
         {
             if (health == null || !PlayerPrefs.HasKey(HealthKey)) return;
+            if (!IsFinite(health.MaxHealth) || health.MaxHealth <= 0f) return;
             float savedHealth = PlayerPrefs.GetFloat(HealthKey, health.MaxHealth);
             if (float.IsNaN(savedHealth) || float.IsInfinity(savedHealth) ||
                 savedHealth <= 0f || savedHealth > health.MaxHealth)
@@ -167,9 +168,10 @@ namespace WildFrontier.World
                 return;
             }
 
+            bool controllerWasEnabled = characterController != null && characterController.enabled;
             if (characterController != null) characterController.enabled = false;
             transform.SetPositionAndRotation(savedPosition, Quaternion.Euler(0f, savedYaw, 0f));
-            if (characterController != null) characterController.enabled = true;
+            if (characterController != null) characterController.enabled = controllerWasEnabled;
 
             lastSavedPosition = savedPosition;
             lastSavedYaw = savedYaw;
@@ -192,13 +194,20 @@ namespace WildFrontier.World
             PlayerPrefs.SetFloat(XKey, position.x);
             PlayerPrefs.SetFloat(YKey, position.y);
             PlayerPrefs.SetFloat(ZKey, position.z);
-            PlayerPrefs.SetFloat(YawKey, transform.eulerAngles.y);
+            float yaw = transform.eulerAngles.y;
+            if (!IsFinite(yaw)) return;
+            PlayerPrefs.SetFloat(YawKey, yaw);
             PlayerPrefs.SetInt(HasPositionKey, 1);
             PlayerPrefs.Save();
 
             lastSavedPosition = position;
             lastSavedYaw = transform.eulerAngles.y;
             hasSavedPosition = true;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
         private static bool IsSafePosition(Vector3 position)
