@@ -18,6 +18,8 @@ namespace WildFrontier.World
         private const string YawKey = Prefix + "RotationY";
         private const string SaveVersionKey = Prefix + "SaveVersion";
         private const int CurrentSaveVersion = 2;
+        // The generated offline terrain is 600m x 600m with boundary walls at +/-301m.
+        private const float PlayableWorldHalfExtent = 298f;
 
         [SerializeField, Min(2f)] private float saveInterval = 8f;
         [SerializeField, Min(0.1f)] private float minimumMovement = 0.5f;
@@ -136,9 +138,9 @@ namespace WildFrontier.World
             return !float.IsNaN(position.x) && !float.IsInfinity(position.x)
                 && !float.IsNaN(position.y) && !float.IsInfinity(position.y)
                 && !float.IsNaN(position.z) && !float.IsInfinity(position.z)
-                && Mathf.Abs(position.x) <= 200f
+                && Mathf.Abs(position.x) <= PlayableWorldHalfExtent
                 && position.y >= -5f && position.y <= 100f
-                && Mathf.Abs(position.z) <= 200f;
+                && Mathf.Abs(position.z) <= PlayableWorldHalfExtent;
         }
     }
 }
