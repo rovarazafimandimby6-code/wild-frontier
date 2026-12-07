@@ -12,6 +12,8 @@ namespace WildFrontier.Exploration
         private GameObject detailsPanel;
         private Text detailsText;
         private Text searchLabel;
+        private Button depositButton;
+        private string statusMessage;
         private float refreshTimer;
 
         public void Initialize(ExpeditionMissionTracker source, Transform hudParent)
@@ -22,6 +24,8 @@ namespace WildFrontier.Exploration
             searchButton = CreateButton(hudParent, "FOUILLER", new Vector2(0.50f, 0.57f),
                 new Vector2(210f, 58f));
             searchLabel = searchButton.GetComponentInChildren<Text>();
+            depositButton = CreateButton(hudParent, "DÉPOSER LE BUTIN", new Vector2(0.84f, 0.75f),
+                new Vector2(210f, 46f));
             detailsPanel = CreatePanel(hudParent, new Vector2(0.84f, 0.60f),
                 new Vector2(300f, 220f));
             detailsText = CreateText(detailsPanel.transform, 13, TextAnchor.UpperLeft);
@@ -31,8 +35,10 @@ namespace WildFrontier.Exploration
 
             missionButton.onClick.AddListener(ToggleDetails);
             searchButton.onClick.AddListener(SearchNearbyCache);
+            depositButton.onClick.AddListener(DepositExpeditionLoot);
             if (tracker != null) tracker.MissionsChanged += RefreshObjectives;
             ExpeditionSupplyCache.NearbyCacheChanged += OnNearbyCacheChanged;
+            ExpeditionFortressStockpile.NearbyStockpileChanged += OnNearbyStockpileChanged;
             Refresh();
         }
 
@@ -47,6 +53,7 @@ namespace WildFrontier.Exploration
         {
             if (tracker != null) tracker.MissionsChanged -= RefreshObjectives;
             ExpeditionSupplyCache.NearbyCacheChanged -= OnNearbyCacheChanged;
+            ExpeditionFortressStockpile.NearbyStockpileChanged -= OnNearbyStockpileChanged;
         }
 
         private void OnDestroy()
@@ -83,10 +90,32 @@ namespace WildFrontier.Exploration
             RefreshSearchButton();
         }
 
+        private void OnNearbyStockpileChanged(ExpeditionFortressStockpile stockpile)
+        {
+            RefreshStockpileButton();
+            RefreshObjectives();
+        }
+
+        private void DepositExpeditionLoot()
+        {
+            ExpeditionFortressStockpile stockpile = ExpeditionFortressStockpile.NearbyStockpile;
+            if (stockpile == null) return;
+            string message;
+            stockpile.DepositNearby(out message);
+            statusMessage = message;
+            if (detailsPanel != null) detailsPanel.SetActive(true);
+            Refresh();
+        }
+
         private void RefreshObjectives()
         {
-            if (detailsText != null && tracker != null)
-                detailsText.text = tracker.GetMissionSummary();
+            if (detailsText == null || tracker == null) return;
+            detailsText.text = tracker.GetMissionSummary();
+            ExpeditionFortressStockpile stockpile = ExpeditionFortressStockpile.NearbyStockpile;
+            if (stockpile != null)
+                detailsText.text += "\n\n" + stockpile.StockpileSummary;
+            if (!string.IsNullOrEmpty(statusMessage))
+                detailsText.text += "\n\n" + statusMessage;
         }
 
         private void RefreshSearchButton()
@@ -99,10 +128,17 @@ namespace WildFrontier.Exploration
                 searchLabel.text = "FOUILLER : " + cache.DisplayName.ToUpperInvariant();
         }
 
+        private void RefreshStockpileButton()
+        {
+            if (depositButton != null)
+                depositButton.gameObject.SetActive(ExpeditionFortressStockpile.NearbyStockpile != null);
+        }
+
         private void Refresh()
         {
             RefreshObjectives();
             RefreshSearchButton();
+            RefreshStockpileButton();
         }
 
         private static Button CreateButton(Transform parent, string label, Vector2 anchor, Vector2 size)
