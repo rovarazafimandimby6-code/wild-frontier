@@ -1,19 +1,20 @@
 using System;
 using Unity.Netcode;
 using UnityEngine;
-using WildFrontier.Combat;
 
 namespace WildFrontier.Networking
 {
     /// <summary>
-    /// Replicates the owning survivor's health through a server-written NetworkVariable.
-    /// Owner reports are bounded and rate-limited; this is a migration bridge, not anti-cheat.
+    /// Server-owned health state. The owner may initialize its spawn health once,
+    /// then submits bounded damage/healing requests; it cannot write health directly.
+    /// This is a host-authoritative migration step, not complete anti-cheat validation.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
     public sealed class NetworkPlayerVitals : NetworkBehaviour
     {
-        private const float MaximumReportedDelta = 35f;
-        private const float MinimumReportInterval = 0.12f;
+        private const float MaximumDamagePerRequest = 35f;
+        private const float MaximumHealingPerRequest = 35f;
+        private const float MinimumRequestInterval = 0.12f;
 
         private readonly NetworkVariable<float> replicatedHealth =
             new NetworkVariable<float>(100f, NetworkVariableReadPermission.Everyone,
@@ -22,8 +23,8 @@ namespace WildFrontier.Networking
         public event Action<float> HealthReplicated;
         public float ReplicatedHealth => replicatedHealth.Value;
 
-        private float lastAcceptedReportTime = -100f;
-        private bool hasAcceptedInitialReport;
+        private float lastAcceptedRequestTime = -100f;
+        private bool hasAcceptedInitialHealth;
 
         public override void OnNetworkSpawn()
         {
@@ -36,53 +37,89 @@ namespace WildFrontier.Networking
             replicatedHealth.OnValueChanged -= OnHealthChanged;
         }
 
-        /// <summary>Called only by the local bridge when its offline-compatible health changes.</summary>
-        public void ReportOwnerHealth(float requestedHealth)
+        public void InitializeOwnerHealth(float requestedHealth)
         {
-            if (!IsSpawned || !IsOwner || float.IsNaN(requestedHealth) ||
-                float.IsInfinity(requestedHealth))
+            if (!IsSpawned || !IsOwner || !IsFinite(requestedHealth) || hasAcceptedInitialHealth)
                 return;
 
             float safeValue = Mathf.Clamp(requestedHealth, 0f, 100f);
-            if (IsServer)
-                AcceptOwnerHealth(safeValue);
-            else
-                ReportHealthServerRpc(safeValue);
+            if (IsServer) AcceptInitialHealth(safeValue);
+            else InitializeHealthServerRpc(safeValue);
+        }
+
+        public void RequestDamage(float amount)
+        {
+            if (!IsSpawned || !IsOwner || !IsFinite(amount) || amount <= 0f) return;
+            float safeAmount = Mathf.Clamp(amount, 0f, MaximumDamagePerRequest);
+            if (IsServer) ApplyDamageOnServer(safeAmount);
+            else RequestDamageServerRpc(safeAmount);
+        }
+
+        public void RequestHealing(float amount)
+        {
+            if (!IsSpawned || !IsOwner || !IsFinite(amount) || amount <= 0f) return;
+            float safeAmount = Mathf.Clamp(amount, 0f, MaximumHealingPerRequest);
+            if (IsServer) ApplyHealingOnServer(safeAmount);
+            else RequestHealingServerRpc(safeAmount);
         }
 
         [ServerRpc]
-        private void ReportHealthServerRpc(float requestedHealth)
+        private void InitializeHealthServerRpc(float requestedHealth)
         {
-            if (float.IsNaN(requestedHealth) || float.IsInfinity(requestedHealth))
-                return;
-
-            AcceptOwnerHealth(Mathf.Clamp(requestedHealth, 0f, 100f));
+            if (!IsFinite(requestedHealth)) return;
+            AcceptInitialHealth(Mathf.Clamp(requestedHealth, 0f, 100f));
         }
 
-        private void AcceptOwnerHealth(float requestedHealth)
+        [ServerRpc]
+        private void RequestDamageServerRpc(float amount)
         {
-            if (!IsServer || Time.unscaledTime - lastAcceptedReportTime < MinimumReportInterval)
-                return;
+            if (!IsFinite(amount) || amount <= 0f) return;
+            ApplyDamageOnServer(Mathf.Clamp(amount, 0f, MaximumDamagePerRequest));
+        }
 
-            if (!hasAcceptedInitialReport)
-            {
-                replicatedHealth.Value = requestedHealth;
-                hasAcceptedInitialReport = true;
-                lastAcceptedReportTime = Time.unscaledTime;
-                return;
-            }
+        [ServerRpc]
+        private void RequestHealingServerRpc(float amount)
+        {
+            if (!IsFinite(amount) || amount <= 0f) return;
+            ApplyHealingOnServer(Mathf.Clamp(amount, 0f, MaximumHealingPerRequest));
+        }
 
-            float bounded = Mathf.Clamp(requestedHealth,
-                replicatedHealth.Value - MaximumReportedDelta,
-                replicatedHealth.Value + MaximumReportedDelta);
+        private void AcceptInitialHealth(float value)
+        {
+            if (!IsServer || hasAcceptedInitialHealth) return;
+            replicatedHealth.Value = value;
+            hasAcceptedInitialHealth = true;
+        }
 
-            replicatedHealth.Value = Mathf.Clamp(bounded, 0f, 100f);
-            lastAcceptedReportTime = Time.unscaledTime;
+        private bool CanAcceptRequest()
+        {
+            if (!IsServer || !hasAcceptedInitialHealth ||
+                Time.unscaledTime - lastAcceptedRequestTime < MinimumRequestInterval)
+                return false;
+            lastAcceptedRequestTime = Time.unscaledTime;
+            return true;
+        }
+
+        private void ApplyDamageOnServer(float amount)
+        {
+            if (!CanAcceptRequest() || replicatedHealth.Value <= 0f) return;
+            replicatedHealth.Value = Mathf.Max(0f, replicatedHealth.Value - amount);
+        }
+
+        private void ApplyHealingOnServer(float amount)
+        {
+            if (!CanAcceptRequest() || replicatedHealth.Value <= 0f) return;
+            replicatedHealth.Value = Mathf.Min(100f, replicatedHealth.Value + amount);
         }
 
         private void OnHealthChanged(float previous, float current)
         {
             HealthReplicated?.Invoke(current);
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
     }
 }
