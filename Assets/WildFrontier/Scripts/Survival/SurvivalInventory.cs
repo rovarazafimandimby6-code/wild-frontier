@@ -149,6 +149,50 @@ namespace WildFrontier.Survival
             return true;
         }
 
+
+        public bool TryCraftClothing(Item clothing, out string message)
+        {
+            int clothCost;
+            int leatherCost;
+            switch (clothing)
+            {
+                case Item.WarmJacket: clothCost = 3; leatherCost = 2; break;
+                case Item.RainCoat: clothCost = 4; leatherCost = 1; break;
+                case Item.TrailBoots: clothCost = 2; leatherCost = 3; break;
+                default:
+                    message = "Cette recette ne permet pas de fabriquer cet objet.";
+                    return false;
+            }
+
+            if (Count(clothing) >= 99)
+            {
+                message = "Vous possédez déjà suffisamment de cet équipement.";
+                return false;
+            }
+            if (Count(Item.Cloth) < clothCost || Count(Item.Leather) < leatherCost)
+            {
+                message = "Matériaux requis : " + clothCost + " tissus et " + leatherCost + " cuirs.";
+                return false;
+            }
+
+            float resultingWeight = CurrentWeight - clothCost * WeightOf(Item.Cloth) -
+                leatherCost * WeightOf(Item.Leather) + WeightOf(clothing);
+            if (resultingWeight > MaximumWeight)
+            {
+                message = "Pas assez de place dans le sac pour le nouvel équipement.";
+                return false;
+            }
+
+            PlayerPrefs.SetInt(Prefix + Item.Cloth, Count(Item.Cloth) - clothCost);
+            PlayerPrefs.SetInt(Prefix + Item.Leather, Count(Item.Leather) - leatherCost);
+            PlayerPrefs.SetInt(Prefix + clothing, Count(clothing) + 1);
+            PlayerPrefs.Save();
+            RecalculateWeight();
+            InventoryChanged?.Invoke();
+            message = "Équipement fabriqué : " + ItemLabel(clothing) + ".";
+            return true;
+        }
+
         public bool TryCraftBandage(out string message)
         {
             if (Count(Item.Bandage) >= 999)
