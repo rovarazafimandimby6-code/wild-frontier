@@ -12,12 +12,13 @@ namespace WildFrontier.Survival
         [SerializeField] private Text statusText;
         [SerializeField] private Button craftButton;
         [SerializeField] private Button healButton;
-        private float refreshTimer;
 
         public void Initialize(SurvivalInventory source, HealthComponent playerHealth)
         {
+            UnbindEvents();
             inventory = source;
             health = playerHealth;
+            BindEvents();
             statusText = CreateText("Survival Inventory Status", new Vector2(0.99f, 0.82f),
                 new Vector2(0.99f, 0.82f), new Vector2(360f, 72f), 18);
             craftButton = CreateButton("Craft Bandage", "FABRIQUER", new Vector2(0.88f, 0.75f));
@@ -25,17 +26,39 @@ namespace WildFrontier.Survival
             Refresh();
         }
 
+        private void OnEnable()
+        {
+            BindEvents();
+        }
+
         private void Start()
         {
             if (craftButton != null) craftButton.onClick.AddListener(CraftBandage);
             if (healButton != null) healButton.onClick.AddListener(UseBandage);
+            Refresh();
         }
 
-        private void Update()
+        private void OnDisable()
         {
-            refreshTimer -= Time.deltaTime;
-            if (refreshTimer > 0f) return;
-            refreshTimer = 0.5f;
+            UnbindEvents();
+        }
+
+        private void BindEvents()
+        {
+            if (inventory != null) inventory.InventoryChanged -= Refresh;
+            if (inventory != null) inventory.InventoryChanged += Refresh;
+            if (health != null) health.HealthChanged -= OnHealthChanged;
+            if (health != null) health.HealthChanged += OnHealthChanged;
+        }
+
+        private void UnbindEvents()
+        {
+            if (inventory != null) inventory.InventoryChanged -= Refresh;
+            if (health != null) health.HealthChanged -= OnHealthChanged;
+        }
+
+        private void OnHealthChanged(float current, float maximum)
+        {
             Refresh();
         }
 
