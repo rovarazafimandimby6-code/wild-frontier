@@ -843,6 +843,7 @@ namespace WildFrontier.EditorTools
             avatar.AddComponent<WildFrontier.Networking.ClientNetworkTransform>();
             avatar.AddComponent<WildFrontier.Networking.NetworkPlayerAvatar>();
             avatar.AddComponent<WildFrontier.Networking.NetworkPlayerVitals>();
+            avatar.AddComponent<WildFrontier.Networking.NetworkPlayerNeeds>();
             PrefabUtility.SaveAsPrefabAsset(avatar, prefabPath);
             Object.DestroyImmediate(avatar);
         }
