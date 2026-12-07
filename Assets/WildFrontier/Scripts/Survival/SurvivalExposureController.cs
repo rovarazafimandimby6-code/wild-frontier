@@ -13,6 +13,7 @@ namespace WildFrontier.Survival
         [SerializeField, Min(0f)] private float dryingPerMinute = 8f;
         [SerializeField, Range(0f, 100f)] private float dangerThreshold = 82f;
         [SerializeField, Min(0f)] private float exposureDamagePerSecond = 0.12f;
+        [SerializeField, Range(0f, 0.9f)] private float rainProtection = 0f;
 
         private const string SaveKey = "WildFrontier.V1.Exposure.Wetness";
         private FrontierAtmosphereController atmosphere;
@@ -42,7 +43,7 @@ namespace WildFrontier.Survival
             float previous = wetness;
             bool raining = atmosphere != null && atmosphere.IsRaining;
             if (raining && !sheltered)
-                wetness = Mathf.Min(100f, wetness + wetnessGainPerMinute * delta / 60f);
+                wetness = Mathf.Min(100f, wetness + wetnessGainPerMinute * (1f - rainProtection) * delta / 60f);
             else
             {
                 float drying = sheltered ? dryingPerMinute * 2.2f : dryingPerMinute;
@@ -65,6 +66,11 @@ namespace WildFrontier.Survival
                 PlayerPrefs.SetFloat(SaveKey, wetness);
                 PlayerPrefs.Save();
             }
+        }
+
+        public void SetRainProtection(float value)
+        {
+            rainProtection = Mathf.Clamp(value, 0f, 0.9f);
         }
 
         public void SetSheltered(bool value)
