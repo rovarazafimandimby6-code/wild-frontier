@@ -56,7 +56,7 @@ namespace WildFrontier.Networking
                 Allocation allocation = await RelayService.Instance.CreateAllocationAsync(MaximumPlayers - 1);
                 JoinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
                 EnsureNetworkManager();
-                transport.SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, RelayConnectionType));
+                transport.SetRelayServerData(new RelayServerData(allocation, RelayConnectionType));
                 if (!networkManager.StartHost())
                     throw new InvalidOperationException("Le démarrage de l'hôte a échoué.");
                 SubscribeNetworkEvents();
