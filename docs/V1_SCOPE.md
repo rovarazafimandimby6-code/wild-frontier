@@ -62,7 +62,9 @@ La branche contient maintenant les briques locales suivantes :
 - Quatre caches de fouille sont placés dans des lieux éloignés : station de recherche forestière, hangar de l'aéroport, chambre profonde de la grotte et réserve du hameau.
 - Chaque cache possède une table de butin dédiée : ressources de survie, nourriture, médicaments, matériaux, pièces mécaniques, semences, données et artefacts.
 - Le contenu est généré lors de la première fouille puis conservé localement par identifiant de site. Un joueur peut revenir après avoir libéré de la place dans son sac pour récupérer le butin restant.
-- La fouille prototype se déclenche avec la touche E à proximité. Les quantités sont soumises au poids et à la capacité de l'inventaire.
+- La fouille est disponible avec la touche E et un bouton tactile contextuel qui apparaît à proximité d'une cache. Les quantités sont soumises au poids et à la capacité de l'inventaire.
+- Un bouton compact « EXPÉDITIONS » ouvre le panneau des six objectifs et affiche leur progression locale ; le bouton de fouille affiche le nom de la cache proche.
+- Les déclencheurs de cache suivent les différents colliders du personnage afin qu'une sortie d'un collider secondaire ne coupe pas prématurément l'interaction.
 - Un suivi local de six objectifs de récupération est attaché au joueur : conserves, médicaments, pièces mécaniques, artefacts, données de recherche et semences. Les quantités récupérées depuis les caches font progresser les objectifs et leur état est sauvegardé.
 - De nouveaux types d'objets ont été ajoutés à l'inventaire : artefact ancien, données de recherche, pièces mécaniques, semences et médicaments. Les retours d'inventaire affichent maintenant les bons noms pour ces objets.
 
