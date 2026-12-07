@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -27,7 +28,8 @@ namespace WildFrontier.Creatures
             1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         private ColossalCreatureCombat combat;
-        private float nextAcceptedHitTime;
+        private readonly Dictionary<ulong, float> nextAcceptedHitByClient = new Dictionary<ulong, float>();
+        private ColossalWeakPointHitbox[] weakPoints = new ColossalWeakPointHitbox[0];
 
         private void Awake()
         {
@@ -37,6 +39,7 @@ namespace WildFrontier.Creatures
         public override void OnNetworkSpawn()
         {
             if (combat == null) combat = GetComponent<ColossalCreatureCombat>();
+            weakPoints = GetComponentsInChildren<ColossalWeakPointHitbox>(true);
             health.OnValueChanged += OnReplicatedStateChanged;
             staggered.OnValueChanged += OnReplicatedBoolChanged;
             coreExposed.OnValueChanged += OnReplicatedBoolChanged;
@@ -51,6 +54,8 @@ namespace WildFrontier.Creatures
 
         public override void OnNetworkDespawn()
         {
+            nextAcceptedHitByClient.Clear();
+            weakPoints = new ColossalWeakPointHitbox[0];
             health.OnValueChanged -= OnReplicatedStateChanged;
             staggered.OnValueChanged -= OnReplicatedBoolChanged;
             coreExposed.OnValueChanged -= OnReplicatedBoolChanged;
@@ -85,8 +90,9 @@ namespace WildFrontier.Creatures
 
         private void AcceptHit(ulong senderClientId, ColossalWeakPoint point, float requestedDamage, bool heavyAttack)
         {
-            if (!IsServer || combat == null || combat.IsDead ||
-                Time.unscaledTime < nextAcceptedHitTime) return;
+            if (!IsServer || combat == null || combat.IsDead) return;
+            if (nextAcceptedHitByClient.TryGetValue(senderClientId, out float nextAllowed) &&
+                Time.unscaledTime < nextAllowed) return;
 
             if (NetworkManager.Singleton == null ||
                 !NetworkManager.Singleton.ConnectedClients.TryGetValue(senderClientId, out NetworkClient client) ||
@@ -113,24 +119,23 @@ namespace WildFrontier.Creatures
                     return;
             }
 
-            nextAcceptedHitTime = Time.unscaledTime + RequestCooldown;
+            nextAcceptedHitByClient[senderClientId] = Time.unscaledTime + RequestCooldown;
             combat.ReceiveHit(point, requestedDamage, heavyAttack);
             PublishServerState();
         }
 
         private ColossalWeakPointHitbox FindNearestWeakPoint(ColossalWeakPoint point, Vector3 from)
         {
-            ColossalWeakPointHitbox[] points = GetComponentsInChildren<ColossalWeakPointHitbox>(true);
             ColossalWeakPointHitbox nearest = null;
             float bestDistance = float.MaxValue;
-            for (int i = 0; i < points.Length; i++)
+            for (int i = 0; i < weakPoints.Length; i++)
             {
-                if (points[i] == null || points[i].WeakPoint != point) continue;
-                float distance = (points[i].transform.position - from).sqrMagnitude;
+                if (weakPoints[i] == null || weakPoints[i].WeakPoint != point) continue;
+                float distance = (weakPoints[i].transform.position - from).sqrMagnitude;
                 if (distance < bestDistance)
                 {
                     bestDistance = distance;
-                    nearest = points[i];
+                    nearest = weakPoints[i];
                 }
             }
             return nearest;
