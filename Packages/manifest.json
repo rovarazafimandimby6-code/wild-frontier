@@ -8,6 +8,6 @@
     "com.unity.transport": "1.4.1",
     "com.unity.services.core": "1.12.5",
     "com.unity.services.authentication": "2.7.4",
-    "com.unity.services.relay": "1.1.1"
+    "com.unity.services.relay": "1.0.5"
   }
 }
