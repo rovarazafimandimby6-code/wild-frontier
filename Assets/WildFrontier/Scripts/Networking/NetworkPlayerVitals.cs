@@ -23,6 +23,7 @@ namespace WildFrontier.Networking
         public float ReplicatedHealth => replicatedHealth.Value;
 
         private float lastAcceptedReportTime = -100f;
+        private bool hasAcceptedInitialReport;
 
         public override void OnNetworkSpawn()
         {
@@ -62,6 +63,14 @@ namespace WildFrontier.Networking
         {
             if (!IsServer || Time.unscaledTime - lastAcceptedReportTime < MinimumReportInterval)
                 return;
+
+            if (!hasAcceptedInitialReport)
+            {
+                replicatedHealth.Value = requestedHealth;
+                hasAcceptedInitialReport = true;
+                lastAcceptedReportTime = Time.unscaledTime;
+                return;
+            }
 
             float bounded = Mathf.Clamp(requestedHealth,
                 replicatedHealth.Value - MaximumReportedDelta,
