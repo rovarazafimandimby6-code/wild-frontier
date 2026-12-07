@@ -44,6 +44,8 @@ namespace WildFrontier.Player
 
         public void SetInjurySpeedMultiplier(float multiplier)
         {
+            if (float.IsNaN(multiplier) || float.IsInfinity(multiplier))
+                multiplier = 1f;
             injurySpeedMultiplier = Mathf.Clamp(multiplier, 0.65f, 1f);
         }
 
@@ -59,6 +61,9 @@ namespace WildFrontier.Player
         // UI joysticks and other input adapters can call this method.
         public void SetMoveInput(Vector2 value)
         {
+            if (float.IsNaN(value.x) || float.IsInfinity(value.x) ||
+                float.IsNaN(value.y) || float.IsInfinity(value.y))
+                value = Vector2.zero;
             moveInput = Vector2.ClampMagnitude(value, 1f);
             if (moveInput.sqrMagnitude < 0.0064f) moveInput = Vector2.zero;
         }
