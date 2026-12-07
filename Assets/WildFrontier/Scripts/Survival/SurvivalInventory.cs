@@ -7,7 +7,7 @@ namespace WildFrontier.Survival
     /// <summary>Small offline survival inventory with a strict carried-weight limit.</summary>
     public sealed class SurvivalInventory : MonoBehaviour
     {
-        public enum Item { Ration, Water, Cloth, MedicalHerb, Bandage, CannedFood, DriedMeat, Fruit, CookedMeal, Leather, Tent, Firewood, RawMeat, RawFish }
+        public enum Item { Ration, Water, Cloth, MedicalHerb, Bandage, CannedFood, DriedMeat, Fruit, CookedMeal, Leather, Tent, Firewood, RawMeat, RawFish, DirtyWater }
 
         [SerializeField, Min(4f)] private float maximumWeight = 24f;
         private const string Prefix = "WildFrontier.V1.Survival.";
@@ -49,6 +49,7 @@ namespace WildFrontier.Survival
                 case Item.Firewood: return 1.2f;
                 case Item.RawMeat: return 0.55f;
                 case Item.RawFish: return 0.45f;
+                case Item.DirtyWater: return 1.5f;
                 default: return 1f;
             }
         }
@@ -201,13 +202,14 @@ namespace WildFrontier.Survival
                 + " | Tentes " + Count(Item.Tent)
                 + " | Bois " + Count(Item.Firewood)
                 + " | Viande crue " + Count(Item.RawMeat)
-                + " | Poisson cru " + Count(Item.RawFish);
+                + " | Poisson cru " + Count(Item.RawFish)
+                + " | Eau non potable " + Count(Item.DirtyWater);
         }
 
         private void RecalculateWeight()
         {
             CurrentWeight = 0f;
-            for (int i = 0; i <= (int)Item.RawFish; i++)
+            for (int i = 0; i <= (int)Item.DirtyWater; i++)
             {
                 Item item = (Item)i;
                 CurrentWeight += Count(item) * WeightOf(item);
@@ -220,7 +222,7 @@ namespace WildFrontier.Survival
                 item == Item.MedicalHerb || item == Item.Bandage || item == Item.CannedFood ||
                 item == Item.DriedMeat || item == Item.Fruit || item == Item.CookedMeal ||
                 item == Item.Leather || item == Item.Tent || item == Item.Firewood ||
-                item == Item.RawMeat || item == Item.RawFish;
+                item == Item.RawMeat || item == Item.RawFish || item == Item.DirtyWater;
         }
 
         private static string ItemLabel(Item item)
@@ -240,7 +242,8 @@ namespace WildFrontier.Survival
                 case Item.Tent: return "tente";
                 case Item.Firewood: return "bois de chauffage";
                 case Item.RawMeat: return "viande crue";
-                default: return "poisson cru";
+                case Item.RawFish: return "poisson cru";
+                default: return "eau non potable";
             }
         }
     }
