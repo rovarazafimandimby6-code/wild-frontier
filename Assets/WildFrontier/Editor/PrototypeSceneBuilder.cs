@@ -3952,6 +3952,13 @@ namespace WildFrontier.EditorTools
                 player.GetComponent<WildFrontier.Survival.SurvivalInventory>(),
                 player.GetComponent<WildFrontier.Survival.SurvivalClothingController>(),
                 hudRoot);
+
+            WildFrontier.Exploration.ExpeditionMissionHUD expeditionHud =
+                gameplayRoot.AddComponent<WildFrontier.Exploration.ExpeditionMissionHUD>();
+            expeditionHud.Initialize(
+                player.GetComponent<WildFrontier.Exploration.ExpeditionMissionTracker>(),
+                hudRoot);
+
             GameObject attack = CreateImage("Attack Button", hudRoot,
                 new Vector2(0.72f, 0.18f), new Vector2(0.72f, 0.18f), Vector2.zero,
                 new Vector2(150f, 110f), new Color(0.62f, 0.16f, 0.12f, 0.88f));
