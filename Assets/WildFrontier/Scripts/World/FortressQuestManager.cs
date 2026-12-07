@@ -45,8 +45,8 @@ namespace WildFrontier.World
 
         private void LoadProgress()
         {
-            completedDeliveries = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "Deliveries", 0));
-            experiencePoints = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "XP", 0));
+            completedDeliveries = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "Deliveries", 0), 0, 1000000);
+            experiencePoints = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "XP", 0), 0, 1000000000);
             int savedState = PlayerPrefs.GetInt(SavePrefix + "State", 0);
             if (savedState < 0 || savedState > (int)DeliveryQuestState.Completed)
                 savedState = 0;
@@ -96,6 +96,11 @@ namespace WildFrontier.World
         {
             Shader shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+            {
+                Debug.LogError("FortressQuestManager: aucun shader compatible pour le colis.");
+                return null;
+            }
             Material material = new Material(shader);
             material.color = color;
             return material;
@@ -153,8 +158,8 @@ namespace WildFrontier.World
                 {
                     State = DeliveryQuestState.Completed;
                     RefreshCarriedParcel();
-                    completedDeliveries++;
-                    experiencePoints += 50;
+                    completedDeliveries = Mathf.Min(1000000, completedDeliveries + 1);
+                    experiencePoints = Mathf.Min(1000000000, experiencePoints + 50);
                     SaveProgress();
                     return "Livraison réussie ! Le fort a reçu ses provisions.\n"
                         + "Récompense : 50 XP. Vous pouvez reprendre une mission au village.\n"
