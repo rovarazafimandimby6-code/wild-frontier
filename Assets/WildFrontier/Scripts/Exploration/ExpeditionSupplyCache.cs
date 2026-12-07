@@ -39,9 +39,10 @@ namespace WildFrontier.Exploration
 
         public void Configure(string uniqueSiteId, string label, LootEntry[] entries)
         {
-            siteId = uniqueSiteId;
-            displayName = label;
+            siteId = string.IsNullOrWhiteSpace(uniqueSiteId) ? gameObject.scene.name + "_" + gameObject.name : uniqueSiteId.Trim();
+            displayName = string.IsNullOrWhiteSpace(label) ? "Dépôt d'expédition" : label.Trim();
             loot = entries ?? new LootEntry[0];
+            SanitizeConfiguration();
             remaining = null;
             EnsureState();
         }
@@ -59,6 +60,7 @@ namespace WildFrontier.Exploration
 
         private void Awake()
         {
+            SanitizeConfiguration();
             Collider trigger = GetComponent<Collider>();
             trigger.isTrigger = true;
             if (string.IsNullOrWhiteSpace(siteId))
@@ -132,7 +134,7 @@ namespace WildFrontier.Exploration
             int recovered = 0;
             for (int i = 0; i < remaining.Length; i++)
             {
-                if (remaining[i] <= 0) continue;
+                if (remaining[i] <= 0 || loot[i] == null || !Enum.IsDefined(typeof(SurvivalInventory.Item), loot[i].item)) continue;
                 string message;
                 if (!inventory.TryAdd(loot[i].item, remaining[i], out message))
                     continue;
@@ -159,7 +161,10 @@ namespace WildFrontier.Exploration
             remaining = new int[loot.Length];
             generated = PlayerPrefs.GetInt(Prefix + siteId + ".generated", 0) == 1;
             for (int i = 0; i < remaining.Length; i++)
-                remaining[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + siteId + ".loot." + i, -1), -1, 999);
+                remaining[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + siteId + ".loot." + i, generated ? 0 : -1), -1, 999);
+            if (generated)
+                for (int i = 0; i < remaining.Length; i++)
+                    if (remaining[i] < 0) remaining[i] = 0;
         }
 
         private void GenerateLoot()
@@ -167,6 +172,12 @@ namespace WildFrontier.Exploration
             for (int i = 0; i < loot.Length; i++)
             {
                 LootEntry entry = loot[i];
+                if (entry == null || !Enum.IsDefined(typeof(SurvivalInventory.Item), entry.item))
+                {
+                    remaining[i] = 0;
+                    SaveEntry(i);
+                    continue;
+                }
                 int min = Mathf.Max(0, entry.minimum);
                 int max = Mathf.Max(min, entry.maximum);
                 remaining[i] = UnityEngine.Random.value <= Mathf.Clamp01(entry.chance)
@@ -186,7 +197,16 @@ namespace WildFrontier.Exploration
 
         private void OnValidate()
         {
-            interactionDistance = Mathf.Clamp(interactionDistance, 1f, 8f);
+            SanitizeConfiguration();
+        }
+
+        private void SanitizeConfiguration()
+        {
+            interactionDistance = float.IsNaN(interactionDistance) || float.IsInfinity(interactionDistance)
+                ? 3.2f : Mathf.Clamp(interactionDistance, 1f, 8f);
+            if (string.IsNullOrWhiteSpace(siteId)) siteId = "field_cache_" + gameObject.name;
+            else siteId = siteId.Trim();
+            if (string.IsNullOrWhiteSpace(displayName)) displayName = "Dépôt d'expédition";
             if (loot == null) loot = new LootEntry[0];
             for (int i = 0; i < loot.Length; i++)
             {
