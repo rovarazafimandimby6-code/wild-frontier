@@ -31,3 +31,12 @@ These are reusable gameplay components, not a finished encounter. Existing weapo
 - `ColossalCreatureProgressionReward` listens for the defeat event and awards a configurable XP reward once to nearby survivors (or only the nearest survivor). The default participation radius is 120 world units; tune it to the scene scale.
 - XP reward currently uses local `SurvivorProgression` components and local scene discovery. In online play, payout must be moved to the server and deduplicated by creature network ID before enabling rewards.
 - The existing weapon hit-detection system must explicitly call `ApplyHit` on the hitbox. This patch does not invent weapon input, animation, creature AI or hit validation.
+
+# Colossal attack patterns
+
+`ColossalAttackPatternController` adds three telegraphed attacks:
+- Ground slam: broad radial danger zone, longer warning and recovery.
+- Sweeping strike: forward arc with a shorter warning.
+- Charge impact: narrow forward danger zone with high damage and long recovery.
+
+The controller emits `AttackTelegraphed`, `AttackImpact` and `AttackRecovered` events. A scene combat adapter must subscribe to impact and apply damage through the existing health system. For online play, only the host should execute and validate attacks; do not apply damage directly from a remote client. Configure `targetLayers` to include player hitboxes only, excluding creature, scenery and trigger layers. The attack controller does not move the creature or author animations; AI and animation state machines must call `TryBeginAttack` when their decision logic selects an attack.
