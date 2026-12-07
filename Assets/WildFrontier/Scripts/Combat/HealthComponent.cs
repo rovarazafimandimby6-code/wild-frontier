@@ -36,6 +36,15 @@ namespace WildFrontier.Combat
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
+        /// <summary>Applies a replicated value without invoking local damage or healing rules.</summary>
+        public void SetHealthFromNetwork(float value)
+        {
+            if (!IsFinite(value)) return;
+            CurrentHealth = Mathf.Clamp(value, 0f, maxHealth);
+            HealthChanged?.Invoke(CurrentHealth, maxHealth);
+            if (CurrentHealth <= 0f) Died?.Invoke();
+        }
+
         public void SetInvulnerable(bool value) => IsInvulnerable = value;
 
         public void ApplyDamage(float amount)
