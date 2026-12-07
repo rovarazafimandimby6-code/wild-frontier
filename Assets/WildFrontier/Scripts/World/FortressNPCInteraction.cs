@@ -23,15 +23,16 @@ namespace WildFrontier.World
 
         private void OnEnable() { if (!ActiveNPCs.Contains(this)) ActiveNPCs.Add(this); }
         private void OnDisable() { ActiveNPCs.Remove(this); }
+        private void OnDestroy() { ActiveNPCs.Remove(this); }
 
         public void Configure(string npcName, NPCDialogueType type, NPCQuestRole role = NPCQuestRole.None,
             MilitaryBranch branch = MilitaryBranch.None, string rank = "Soldat")
         {
-            displayName = npcName;
-            dialogueType = type;
-            questRole = role;
-            militaryBranch = branch;
-            rankTitle = string.IsNullOrEmpty(rank) ? "Soldat" : rank;
+            displayName = string.IsNullOrWhiteSpace(npcName) ? "Habitant" : npcName.Trim();
+            dialogueType = System.Enum.IsDefined(typeof(NPCDialogueType), type) ? type : NPCDialogueType.Resident;
+            questRole = System.Enum.IsDefined(typeof(NPCQuestRole), role) ? role : NPCQuestRole.None;
+            militaryBranch = System.Enum.IsDefined(typeof(MilitaryBranch), branch) ? branch : MilitaryBranch.None;
+            rankTitle = string.IsNullOrWhiteSpace(rank) ? "Soldat" : rank.Trim();
         }
 
         private string GetMilitaryDialogue()
