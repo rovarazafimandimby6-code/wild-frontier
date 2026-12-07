@@ -21,3 +21,4 @@ Attach `ColossalSiegeImpactRouter` to the same root GameObject as `ColossalAttac
 5. In multiplayer, ensure the colossal creature's AI and attack controller execute only on the host/server.
 
 No Unity compile, scene test, Android test or multiplayer session was run for this commit.
+- Important multiplayer limitation: `FortressDefenseStructure` currently stores health locally with PlayerPrefs and is not a `NetworkBehaviour`. The router applies the impact on the host, but wall/gate health, destruction visuals, rubble and repairs are not yet replicated to remote clients. Treat synchronized fortress damage as unfinished until that structure state is moved to server-owned NetworkVariables/RPCs and persistent server storage.
