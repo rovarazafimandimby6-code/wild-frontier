@@ -3916,6 +3916,12 @@ namespace WildFrontier.EditorTools
 
             CreateZebu("Remote Hamlet Zebu", new Vector3(181f, 0f, 91f),
                 new Color(0.43f, 0.27f, 0.16f), 0.9f);
+            CreateCivilian("Remote Hamlet Resident A", new Vector3(159f, 0f, 111f),
+                new Color(0.38f, 0.28f, 0.18f), 25f, 3.5f, 0.38f);
+            CreateCivilian("Remote Hamlet Resident B", new Vector3(174f, 0f, 95f),
+                new Color(0.25f, 0.36f, 0.27f), 190f, 2.8f, 0.34f);
+            CreateCivilian("Remote Hamlet Ranger", new Vector3(-220f, 0f, 212f),
+                new Color(0.28f, 0.34f, 0.22f), 135f, 2.2f, 0.42f);
 
             Material birdBlack = CreateEnemyMaterial(new Color(0.045f, 0.05f, 0.045f));
             Material birdBeak = CreateEnemyMaterial(new Color(0.42f, 0.29f, 0.14f));
