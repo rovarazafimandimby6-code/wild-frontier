@@ -6,7 +6,7 @@ using WildFrontier.Survival;
 namespace WildFrontier.Networking
 {
     /// <summary>
-    /// Bridges the existing offline-compatible controller and survival state to NGO player objects.
+    /// Bridges offline-compatible local controllers to the host-owned network player state.
     /// </summary>
     public sealed class NetworkLocalPlayerBridge : MonoBehaviour
     {
@@ -16,7 +16,25 @@ namespace WildFrontier.Networking
         private HealthComponent localHealth;
         private SurvivalNeedsController localNeedsController;
         private float retryTimer;
+        private float lastObservedHealth;
         private bool applyingReplicatedHealth;
+
+        public bool IsNetworkPlayerBound =>
+            localPlayerObject != null && localPlayerObject.IsSpawned && localVitals != null;
+
+        public bool TryRequestDamage(float amount)
+        {
+            if (!IsNetworkPlayerBound || applyingReplicatedHealth) return false;
+            localVitals.RequestDamage(amount);
+            return true;
+        }
+
+        public bool TryRequestHealing(float amount)
+        {
+            if (!IsNetworkPlayerBound || applyingReplicatedHealth) return false;
+            localVitals.RequestHealing(amount);
+            return true;
+        }
 
         private void LateUpdate()
         {
@@ -30,13 +48,10 @@ namespace WildFrontier.Networking
                 if (retryTimer > 0f) return;
                 retryTimer = 0.25f;
                 localPlayerObject = manager.LocalClient.PlayerObject;
-                if (localPlayerObject != null)
-                    BindLocalState();
+                if (localPlayerObject != null) BindLocalState();
             }
 
-            if (localPlayerObject == null || !localPlayerObject.IsSpawned)
-                return;
-
+            if (localPlayerObject == null || !localPlayerObject.IsSpawned) return;
             localPlayerObject.transform.SetPositionAndRotation(transform.position, transform.rotation);
         }
 
@@ -49,9 +64,10 @@ namespace WildFrontier.Networking
 
             if (localVitals != null && localHealth != null)
             {
+                lastObservedHealth = localHealth.CurrentHealth;
                 localVitals.HealthReplicated += ApplyReplicatedHealth;
                 localHealth.HealthChanged += OnLocalHealthChanged;
-                localVitals.ReportOwnerHealth(localHealth.CurrentHealth);
+                localVitals.InitializeOwnerHealth(localHealth.CurrentHealth);
             }
 
             if (localNeeds != null && localNeedsController != null)
@@ -64,7 +80,10 @@ namespace WildFrontier.Networking
         private void OnLocalHealthChanged(float current, float maximum)
         {
             if (applyingReplicatedHealth || localVitals == null) return;
-            localVitals.ReportOwnerHealth(current);
+            float difference = current - lastObservedHealth;
+            lastObservedHealth = current;
+            if (difference < -0.001f) localVitals.RequestDamage(-difference);
+            else if (difference > 0.001f) localVitals.RequestHealing(difference);
         }
 
         private void ApplyReplicatedHealth(float value)
@@ -72,6 +91,7 @@ namespace WildFrontier.Networking
             if (localHealth == null) return;
             applyingReplicatedHealth = true;
             localHealth.SetHealthFromNetwork(value);
+            lastObservedHealth = localHealth.CurrentHealth;
             applyingReplicatedHealth = false;
         }
 
@@ -90,6 +110,7 @@ namespace WildFrontier.Networking
             localNeeds = null;
             localHealth = null;
             localNeedsController = null;
+            lastObservedHealth = 0f;
         }
 
         private void OnDisable()
