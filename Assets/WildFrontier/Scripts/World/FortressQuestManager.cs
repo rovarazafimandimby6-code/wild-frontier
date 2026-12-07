@@ -161,6 +161,8 @@ namespace WildFrontier.World
                     completedDeliveries = Mathf.Min(1000000, completedDeliveries + 1);
                     experiencePoints = Mathf.Min(1000000000, experiencePoints + 50);
                     SaveProgress();
+                    if (FrontierCharacterProgression.Instance != null)
+                        FrontierCharacterProgression.Instance.AddExperience(50);
                     return "Livraison réussie ! Le fort a reçu ses provisions.\n"
                         + "Récompense : 50 XP. Vous pouvez reprendre une mission au village.\n"
                         + "Stock du fort : " + FortressDefenseManager.GetStockSummary();
