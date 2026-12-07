@@ -12,10 +12,25 @@ namespace WildFrontier.Survival
         private Light fireLight;
         private ParticleSystem flames;
         private float fuelSeconds;
+        private float persistenceTimer;
+        private const string CampfirePlacedKey = "WildFrontier.V1.CampfirePlaced";
+        private const string CampfireXKey = "WildFrontier.V1.CampfireX";
+        private const string CampfireYKey = "WildFrontier.V1.CampfireY";
+        private const string CampfireZKey = "WildFrontier.V1.CampfireZ";
+        private const string CampfireYawKey = "WildFrontier.V1.CampfireYaw";
+        private const string CampfireFuelKey = "WildFrontier.V1.CampfireFuel";
         private const float MaximumFuelSeconds = 3600f;
         private const float CookingFuelCost = 12f;
 
-        private void Awake() { SanitizeSettings(); }
+        private void Awake()
+        {
+            SanitizeSettings();
+            RestoreCampfire();
+        }
+        private void OnDisable() { SaveCampfire(); }
+        private void OnApplicationPause(bool paused) { if (paused) SaveCampfire(); }
+        private void OnApplicationFocus(bool focused) { if (!focused) SaveCampfire(); }
+        private void OnApplicationQuit() { SaveCampfire(); }
         private void OnValidate() { SanitizeSettings(); }
         private void SanitizeSettings()
         {
@@ -30,13 +45,23 @@ namespace WildFrontier.Survival
 
         private void Update()
         {
-            if (!IsBurning) return;
-            fuelSeconds = Mathf.Max(0f, fuelSeconds - Time.deltaTime);
+            float delta = Time.deltaTime;
+            if (IsBurning && IsFinite(delta) && delta > 0f)
+                fuelSeconds = Mathf.Max(0f, fuelSeconds - delta);
             if (fireLight != null) fireLight.intensity = fuelSeconds > 0f ? 1.15f : 0f;
             if (flames != null)
             {
                 if (fuelSeconds > 0f && !flames.isPlaying) flames.Play();
                 if (fuelSeconds <= 0f && flames.isPlaying) flames.Stop();
+            }
+            if (IsDeployed)
+            {
+                persistenceTimer += Mathf.Max(0f, Time.unscaledDeltaTime);
+                if (persistenceTimer >= 5f)
+                {
+                    persistenceTimer = 0f;
+                    SaveCampfire();
+                }
             }
         }
 
@@ -72,6 +97,7 @@ namespace WildFrontier.Survival
                 return false;
 
             campfire = BuildCampfire(hit.point);
+            SaveCampfire();
             message = "Foyer préparé. Ajoutez du bois pour l'allumer.";
             return true;
         }
@@ -92,6 +118,7 @@ namespace WildFrontier.Survival
             if (inventory == null || !inventory.TryConsume(SurvivalInventory.Item.Firewood, 1, out message))
                 return false;
             fuelSeconds = Mathf.Min(MaximumFuelSeconds, fuelSeconds + secondsPerFirewood);
+            SaveCampfire();
             if (fireLight != null) fireLight.intensity = 1.15f;
             if (flames != null && !flames.isPlaying) flames.Play();
             message = "Bois ajouté : " + Mathf.CeilToInt(fuelSeconds) + " secondes de feu disponibles.";
@@ -203,11 +230,61 @@ namespace WildFrontier.Survival
             if (flames != null) flames.Stop();
             Destroy(campfire);
             campfire = null;
+            ClearCampfireSave();
             fireLight = null;
             flames = null;
             message = "Foyer démonté. Le bois récupérable a été rangé dans le sac.";
             return true;
         }
+
+        private void RestoreCampfire()
+        {
+            if (PlayerPrefs.GetInt(CampfirePlacedKey, 0) != 1) return;
+            Vector3 position = new Vector3(PlayerPrefs.GetFloat(CampfireXKey, float.NaN),
+                PlayerPrefs.GetFloat(CampfireYKey, float.NaN), PlayerPrefs.GetFloat(CampfireZKey, float.NaN));
+            float yaw = PlayerPrefs.GetFloat(CampfireYawKey, float.NaN);
+            float savedFuel = PlayerPrefs.GetFloat(CampfireFuelKey, 0f);
+            if (!IsFinite(position.x) || !IsFinite(position.y) || !IsFinite(position.z) ||
+                !IsFinite(yaw) || !IsFinite(savedFuel) || Mathf.Abs(position.x) > 298f ||
+                Mathf.Abs(position.z) > 298f || position.y < -5f || position.y > 100f)
+            {
+                ClearCampfireSave();
+                return;
+            }
+            campfire = BuildCampfire(position);
+            campfire.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            fuelSeconds = Mathf.Clamp(savedFuel, 0f, MaximumFuelSeconds);
+            if (fireLight != null) fireLight.intensity = fuelSeconds > 0f ? 1.15f : 0f;
+            if (flames != null && fuelSeconds > 0f) flames.Play();
+        }
+
+        private void SaveCampfire()
+        {
+            if (campfire == null) return;
+            Vector3 position = campfire.transform.position;
+            float yaw = campfire.transform.eulerAngles.y;
+            if (!IsFinite(position.x) || !IsFinite(position.y) || !IsFinite(position.z) || !IsFinite(yaw)) return;
+            PlayerPrefs.SetFloat(CampfireXKey, position.x);
+            PlayerPrefs.SetFloat(CampfireYKey, position.y);
+            PlayerPrefs.SetFloat(CampfireZKey, position.z);
+            PlayerPrefs.SetFloat(CampfireYawKey, yaw);
+            PlayerPrefs.SetFloat(CampfireFuelKey, Mathf.Clamp(fuelSeconds, 0f, MaximumFuelSeconds));
+            PlayerPrefs.SetInt(CampfirePlacedKey, 1);
+            PlayerPrefs.Save();
+        }
+
+        private static void ClearCampfireSave()
+        {
+            PlayerPrefs.DeleteKey(CampfirePlacedKey);
+            PlayerPrefs.DeleteKey(CampfireXKey);
+            PlayerPrefs.DeleteKey(CampfireYKey);
+            PlayerPrefs.DeleteKey(CampfireZKey);
+            PlayerPrefs.DeleteKey(CampfireYawKey);
+            PlayerPrefs.DeleteKey(CampfireFuelKey);
+            PlayerPrefs.Save();
+        }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         private GameObject BuildCampfire(Vector3 position)
         {
