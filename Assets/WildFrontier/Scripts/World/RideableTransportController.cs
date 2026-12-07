@@ -231,7 +231,7 @@ namespace WildFrontier.World
             {
                 GameObject seatObject = new GameObject("Driver Seat");
                 seatObject.transform.SetParent(transform, false);
-                seatObject.transform.localPosition = new Vector3(0f, 1.15f, -0.15f);
+                seatObject.transform.localPosition = transportType == TransportType.Horse\n                    ? new Vector3(0f, 1.72f, -0.2f)\n                    : transportType == TransportType.HorseCart\n                        ? new Vector3(0f, 1.48f, -1.05f)\n                        : transportType == TransportType.Plough\n                            ? new Vector3(0f, 1.25f, -2.1f)\n                            : transportType == TransportType.Car\n                                ? new Vector3(0f, 1.45f, -0.35f)\n                                : new Vector3(0f, 1.38f, -0.52f);
                 seat = seatObject.transform;
             }
             player.SetParent(seat, false);
@@ -299,7 +299,7 @@ namespace WildFrontier.World
             AddShape(PrimitiveType.Sphere, "Horse Mane", offset + new Vector3(0f, 1.78f, 0.55f),
                 new Vector3(0.22f, 0.55f, 0.48f), mane);
             for (int side=-1;side<=1;side+=2)
-                AddShape(PrimitiveType.Cone, "Horse Ear", offset + new Vector3(side*0.16f,2.12f,0.82f),
+                AddShape(PrimitiveType.Cylinder, "Horse Ear", offset + new Vector3(side*0.16f,2.12f,0.82f),
                     new Vector3(0.12f,0.27f,0.12f), dark);
             for (int side=-1;side<=1;side+=2)
             {
@@ -440,7 +440,7 @@ namespace WildFrontier.World
         {
             float rotation=speed*Time.deltaTime*85f;
             for(int i=0;i<rotatingWheels.Count;i++)
-                if(rotatingWheels[i]!=null) rotatingWheels[i].Rotate(Vector3.right,rotation,Space.Self);
+                if(rotatingWheels[i]!=null) rotatingWheels[i].Rotate(Vector3.up,rotation,Space.Self);
         }
 
         private void AnimateHorse()
