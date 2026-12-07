@@ -175,6 +175,7 @@ namespace WildFrontier.Survival
                 return false;
             }
 
+            RecalculateWeight();
             float resultingWeight = CurrentWeight - clothCost * WeightOf(Item.Cloth) -
                 leatherCost * WeightOf(Item.Leather) + WeightOf(clothing);
             if (resultingWeight > MaximumWeight)
