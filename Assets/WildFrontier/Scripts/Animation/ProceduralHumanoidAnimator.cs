@@ -103,8 +103,8 @@ namespace WildFrontier.Animation
             leftLeg.localRotation = leftLegRest * Quaternion.Euler(leftSwing, 0f, 0f);
             rightLeg.localRotation = rightLegRest * Quaternion.Euler(rightSwing, 0f, 0f);
 
-            float leftGroundOffset = GetFootGroundOffset(leftLeg, leftLift);
-            float rightGroundOffset = GetFootGroundOffset(rightLeg, rightLift);
+            float leftGroundOffset = GetFootGroundOffset(leftLeg);
+            float rightGroundOffset = GetFootGroundOffset(rightLeg);
             leftFootOffset = Mathf.SmoothDamp(leftFootOffset, leftGroundOffset,
                 ref leftFootOffsetVelocity, 0.075f);
             rightFootOffset = Mathf.SmoothDamp(rightFootOffset, rightGroundOffset,
@@ -119,7 +119,7 @@ namespace WildFrontier.Animation
             rightArm.localRotation = rightArmRest * Quaternion.Euler(armSwing, 0f, 0f);
         }
 
-        private float GetFootGroundOffset(Transform leg, float swingLift)
+        private float GetFootGroundOffset(Transform leg)
         {
             if (leg == null || (controller != null && !controller.isGrounded))
                 return 0f;
