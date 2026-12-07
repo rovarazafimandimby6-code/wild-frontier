@@ -3869,6 +3869,14 @@ namespace WildFrontier.EditorTools
                 gameplayRoot.AddComponent<WildFrontier.Survival.SurvivalNeedsHUD>();
             needsHud.Initialize(player.GetComponent<WildFrontier.Survival.SurvivalNeedsController>(),
                 hudRoot);
+
+            WildFrontier.Survival.SurvivalFieldcraftHUD fieldcraftHud =
+                gameplayRoot.AddComponent<WildFrontier.Survival.SurvivalFieldcraftHUD>();
+            fieldcraftHud.Initialize(
+                player.GetComponent<WildFrontier.Survival.SurvivalInventory>(),
+                player.GetComponent<WildFrontier.Survival.PortableTentController>(),
+                player.GetComponent<WildFrontier.Survival.PortableCampfireController>(),
+                hudRoot);
             GameObject attack = CreateImage("Attack Button", hudRoot,
                 new Vector2(0.72f, 0.18f), new Vector2(0.72f, 0.18f), Vector2.zero,
                 new Vector2(150f, 110f), new Color(0.62f, 0.16f, 0.12f, 0.88f));
