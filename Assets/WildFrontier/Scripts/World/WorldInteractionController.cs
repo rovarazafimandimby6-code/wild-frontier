@@ -76,85 +76,101 @@ namespace WildFrontier.World
 
         private void FindNearestNPC()
         {
-            FortressNPCInteraction candidate = null;
-            float bestDistance = interactionRange;
-
-            for (int i = FortressNPCInteraction.ActiveNPCs.Count - 1; i >= 0; i--)
-            {
-                FortressNPCInteraction npc = FortressNPCInteraction.ActiveNPCs[i];
-                if (npc == null)
-                {
-                    FortressNPCInteraction.ActiveNPCs.RemoveAt(i);
-                    continue;
-                }
-
-                float distance = Vector3.Distance(transform.position, npc.transform.position);
-                if (distance < bestDistance)
-                {
-                    bestDistance = distance;
-                    candidate = npc;
-                }
-            }
-
-            nearestNPC = candidate;
+            nearestNPC = null;
             nearestArtifact = null;
             nearestSupply = null;
             nearestStructure = null;
             nearestGate = null;
-            if (nearestNPC == null)
+            float bestDistanceSquared = interactionRange * interactionRange;
+            Vector3 origin = transform.position;
+
+            for (int i = FortressNPCInteraction.ActiveNPCs.Count - 1; i >= 0; i--)
             {
-                float artifactDistance = interactionRange;
-                for (int i = MysteryArtifact.ActiveArtifacts.Count - 1; i >= 0; i--)
+                FortressNPCInteraction npc = FortressNPCInteraction.ActiveNPCs[i];
+                if (npc == null || !npc.isActiveAndEnabled)
                 {
-                    MysteryArtifact artifact = MysteryArtifact.ActiveArtifacts[i];
-                    if (artifact == null)
-                    {
-                        MysteryArtifact.ActiveArtifacts.RemoveAt(i);
-                        continue;
-                    }
-                    float distance = Vector3.Distance(transform.position, artifact.transform.position);
-                    if (distance < artifactDistance)
-                    {
-                        artifactDistance = distance;
-                        nearestArtifact = artifact;
-                    }
+                    FortressNPCInteraction.ActiveNPCs.RemoveAt(i);
+                    continue;
+                }
+                float distanceSquared = (origin - npc.transform.position).sqrMagnitude;
+                if (distanceSquared < bestDistanceSquared)
+                {
+                    bestDistanceSquared = distanceSquared;
+                    nearestNPC = npc;
+                    nearestArtifact = null;
+                    nearestSupply = null;
+                    nearestStructure = null;
                 }
             }
 
-            if (nearestNPC == null && nearestArtifact == null)
+            for (int i = MysteryArtifact.ActiveArtifacts.Count - 1; i >= 0; i--)
             {
-                float supplyDistance = interactionRange;
-                for (int i = FortressSupplyCache.ActiveCaches.Count - 1; i >= 0; i--)
+                MysteryArtifact artifact = MysteryArtifact.ActiveArtifacts[i];
+                if (artifact == null || !artifact.isActiveAndEnabled)
                 {
-                    FortressSupplyCache cache = FortressSupplyCache.ActiveCaches[i];
-                    if (cache == null) { FortressSupplyCache.ActiveCaches.RemoveAt(i); continue; }
-                    float distance = Vector3.Distance(transform.position, cache.transform.position);
-                    if (distance < supplyDistance) { supplyDistance = distance; nearestSupply = cache; }
+                    MysteryArtifact.ActiveArtifacts.RemoveAt(i);
+                    continue;
+                }
+                float distanceSquared = (origin - artifact.transform.position).sqrMagnitude;
+                if (distanceSquared < bestDistanceSquared)
+                {
+                    bestDistanceSquared = distanceSquared;
+                    nearestNPC = null;
+                    nearestArtifact = artifact;
+                    nearestSupply = null;
+                    nearestStructure = null;
                 }
             }
 
-            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null)
+            for (int i = FortressSupplyCache.ActiveCaches.Count - 1; i >= 0; i--)
+            {
+                FortressSupplyCache cache = FortressSupplyCache.ActiveCaches[i];
+                if (cache == null || !cache.isActiveAndEnabled)
+                {
+                    FortressSupplyCache.ActiveCaches.RemoveAt(i);
+                    continue;
+                }
+                float distanceSquared = (origin - cache.transform.position).sqrMagnitude;
+                if (distanceSquared < bestDistanceSquared)
+                {
+                    bestDistanceSquared = distanceSquared;
+                    nearestNPC = null;
+                    nearestArtifact = null;
+                    nearestSupply = cache;
+                    nearestStructure = null;
+                }
+            }
+
+            for (int i = FortressDefenseStructure.ActiveStructures.Count - 1; i >= 0; i--)
+            {
+                FortressDefenseStructure structure = FortressDefenseStructure.ActiveStructures[i];
+                if (structure == null || !structure.isActiveAndEnabled)
+                {
+                    FortressDefenseStructure.ActiveStructures.RemoveAt(i);
+                    continue;
+                }
+                float distanceSquared = (origin - structure.transform.position).sqrMagnitude;
+                if (distanceSquared < bestDistanceSquared)
+                {
+                    bestDistanceSquared = distanceSquared;
+                    nearestNPC = null;
+                    nearestArtifact = null;
+                    nearestSupply = null;
+                    nearestStructure = structure;
+                }
+            }
+
+            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestStructure == null)
             {
                 FortressGateController gate = GetComponent<FortressGateController>();
-                if (gate != null && gate.IsInRange(transform.position))
+                if (gate != null && gate.IsInRange(origin))
                     nearestGate = gate;
-            }
-
-            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestGate == null)
-            {
-                float structureDistance = interactionRange;
-                for (int i = FortressDefenseStructure.ActiveStructures.Count - 1; i >= 0; i--)
-                {
-                    FortressDefenseStructure structure = FortressDefenseStructure.ActiveStructures[i];
-                    if (structure == null) continue;
-                    float distance = Vector3.Distance(transform.position, structure.transform.position);
-                    if (distance < structureDistance) { structureDistance = distance; nearestStructure = structure; }
-                }
             }
 
             if (interactionButton != null)
             {
-                bool hasTarget = nearestNPC != null || nearestArtifact != null || nearestSupply != null || nearestGate != null || nearestStructure != null;
+                bool hasTarget = nearestNPC != null || nearestArtifact != null || nearestSupply != null
+                    || nearestGate != null || nearestStructure != null;
                 interactionButton.gameObject.SetActive(hasTarget);
                 if (nearestNPC != null)
                     buttonText.text = "PARLER : " + nearestNPC.DisplayName;
