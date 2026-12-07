@@ -116,12 +116,11 @@ namespace WildFrontier.Survival
         private void ApplyProtection()
         {
             if (exposure == null) exposure = GetComponent<SurvivalExposureController>();
-            if (exposure == null) return;
             float protection = 0f;
             int outerwear = PlayerPrefs.GetInt(OuterwearKey, -1);
             if (outerwear == (int)SurvivalInventory.Item.WarmJacket) protection = 0.25f;
             if (outerwear == (int)SurvivalInventory.Item.RainCoat) protection = 0.78f;
-            exposure.SetRainProtection(protection);
+            if (exposure != null) exposure.SetRainProtection(protection);
             SurvivalConditionController condition = GetComponent<SurvivalConditionController>();
             if (condition != null) condition.SetTrailBootsEquipped(HasTrailBoots);
         }
