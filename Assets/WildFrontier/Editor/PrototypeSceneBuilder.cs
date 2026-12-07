@@ -621,7 +621,7 @@ namespace WildFrontier.EditorTools
 
         private static Mesh BuildWildernessTerrainMesh()
         {
-            const int segments = 120;
+            const int segments = 180;
             const float worldSize = 600f;
             const float halfSize = worldSize * 0.5f;
             int side = segments + 1;
@@ -3684,6 +3684,10 @@ namespace WildFrontier.EditorTools
             SetObjectReference(adapter, "lookArea", lookArea.GetComponent<MobileLookArea>());
             SetObjectReference(adapter, "playerMotor", player.GetComponent<ThirdPersonPlayerMotor>());
             SetObjectReference(adapter, "cameraRig", camera.GetComponent<ThirdPersonCameraRig>());
+
+            WildFrontier.UI.WorldMapController worldMap =
+                gameplayRoot.AddComponent<WildFrontier.UI.WorldMapController>();
+            worldMap.Initialize(hudRoot, player.transform);
 
             WildFrontier.Companions.SquadCommandController squadCommands =
                 player.GetComponent<WildFrontier.Companions.SquadCommandController>();
