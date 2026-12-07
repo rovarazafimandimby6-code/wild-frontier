@@ -22,6 +22,23 @@ namespace WildFrontier.Combat
         private void Awake()
         {
             health = GetComponent<HealthComponent>();
+            SanitizeSettings();
+        }
+
+        private void OnValidate()
+        {
+            SanitizeSettings();
+        }
+
+        private void SanitizeSettings()
+        {
+            damage = IsFinite(damage) ? Mathf.Clamp(damage, 0f, 500f) : 35f;
+            cooldown = IsFinite(cooldown) ? Mathf.Clamp(cooldown, 0.1f, 10f) : 0.55f;
+            range = IsFinite(range) ? Mathf.Clamp(range, 0.1f, 5f) : 1.65f;
+            radius = IsFinite(radius) ? Mathf.Clamp(radius, 0.1f, 3f) : 0.85f;
+            attackHeight = IsFinite(attackHeight) ? Mathf.Clamp(attackHeight, 0.1f, 3f) : 1f;
+            minimumForwardDot = IsFinite(minimumForwardDot)
+                ? Mathf.Clamp(minimumForwardDot, -1f, 1f) : 0.15f;
         }
 
         public bool TryAttack()
@@ -30,6 +47,7 @@ namespace WildFrontier.Combat
 
             nextAttackTime = Time.time + cooldown;
             BasicEnemyAI.ReportNoise(transform.position, 24f, transform, 6f);
+
             Vector3 origin = transform.position + Vector3.up * attackHeight;
             Vector3 center = origin + transform.forward * range;
             Collider[] hits = Physics.OverlapSphere(center, radius, ~0, QueryTriggerInteraction.Ignore);
@@ -40,38 +58,38 @@ namespace WildFrontier.Combat
             foreach (Collider hit in hits)
             {
                 BasicEnemyAI enemy = hit.GetComponentInParent<BasicEnemyAI>();
-                if (enemy == null) continue;
+                if (enemy == null || enemy == this) continue;
 
-                Vector3 toEnemy = Vector3.ProjectOnPlane(enemy.transform.position - transform.position, Vector3.up);
+                HealthComponent enemyHealth = enemy.GetComponent<HealthComponent>();
+                if (enemyHealth == null || !enemyHealth.IsAlive) continue;
+
+                Vector3 toEnemy = Vector3.ProjectOnPlane(
+                    enemy.transform.position - transform.position, Vector3.up);
                 float distance = toEnemy.magnitude;
                 if (distance > range + radius || distance < 0.01f) continue;
-                if (Vector3.Dot(transform.forward, toEnemy.normalized) < minimumForwardDot) continue;
+                if (Vector3.Dot(transform.forward, toEnemy / distance) < minimumForwardDot) continue;
+                if (distance >= closestDistance || !HasLineOfSightToEnemy(origin, enemy)) continue;
 
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    selectedEnemy = enemy;
-                }
+                closestDistance = distance;
+                selectedEnemy = enemy;
             }
 
-            if (selectedEnemy == null || !HasLineOfSightToEnemy(selectedEnemy))
-                return true;
+            if (selectedEnemy == null) return true;
 
-            HealthComponent enemyHealth = selectedEnemy.GetComponent<HealthComponent>();
-            if (enemyHealth != null && enemyHealth.IsAlive)
+            HealthComponent targetHealth = selectedEnemy.GetComponent<HealthComponent>();
+            if (targetHealth != null && targetHealth.IsAlive)
             {
-                enemyHealth.ApplyDamage(damage);
+                targetHealth.ApplyDamage(damage);
                 selectedEnemy.ReactToHit(transform.position, damage);
             }
 
             return true;
         }
 
-        private bool HasLineOfSightToEnemy(BasicEnemyAI enemy)
+        private bool HasLineOfSightToEnemy(Vector3 origin, BasicEnemyAI enemy)
         {
             if (enemy == null) return false;
 
-            Vector3 origin = transform.position + Vector3.up * attackHeight;
             Vector3 destination = enemy.transform.position + Vector3.up;
             Vector3 ray = destination - origin;
             float distance = ray.magnitude;
@@ -82,6 +100,11 @@ namespace WildFrontier.Combat
                 return true;
 
             return hit.collider.GetComponentInParent<BasicEnemyAI>() == enemy;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
     }
 }
