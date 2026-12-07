@@ -86,6 +86,43 @@ namespace WildFrontier.Survival
             return true;
         }
 
+
+        public bool EatFood(SurvivalInventory.Item food, out string message)
+        {
+            SurvivalInventory inventory = GetComponent<SurvivalInventory>();
+            if (inventory == null)
+            {
+                message = "Inventaire indisponible.";
+                return false;
+            }
+
+            float restoration;
+            switch (food)
+            {
+                case SurvivalInventory.Item.CannedFood: restoration = 30f; break;
+                case SurvivalInventory.Item.DriedMeat: restoration = 24f; break;
+                case SurvivalInventory.Item.Fruit: restoration = 16f; break;
+                case SurvivalInventory.Item.CookedMeal: restoration = 48f; break;
+                case SurvivalInventory.Item.Ration: restoration = 38f; break;
+                default:
+                    message = "Cet objet ne peut pas être mangé.";
+                    return false;
+            }
+
+            if (hunger >= 99f)
+            {
+                message = "Vous n'avez pas faim.";
+                return false;
+            }
+            if (!inventory.TryConsume(food, 1, out message)) return false;
+            hunger = Mathf.Min(100f, hunger + restoration);
+            if (!IsCritical) criticalTimer = 0f;
+            Save();
+            NeedsChanged?.Invoke();
+            message = "Vous consommez : " + food + ".";
+            return true;
+        }
+
         public bool DrinkWater(out string message)
         {
             SurvivalInventory inventory = GetComponent<SurvivalInventory>();
