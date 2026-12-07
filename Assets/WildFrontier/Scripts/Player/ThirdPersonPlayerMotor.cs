@@ -53,6 +53,14 @@ namespace WildFrontier.Player
         {
             controller = GetComponent<CharacterController>();
             maximumStamina = Mathf.Max(10f, maximumStamina);
+            WildFrontier.World.FrontierCharacterProgression progression =
+                GetComponent<WildFrontier.World.FrontierCharacterProgression>();
+            if (progression != null)
+            {
+                maximumStamina *= progression.StaminaCapacityMultiplier;
+                sprintStaminaDrain *= progression.StaminaDrainMultiplier;
+                staminaRecovery *= progression.StaminaRecoveryMultiplier;
+            }
             currentStamina = maximumStamina;
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
