@@ -80,6 +80,7 @@ namespace WildFrontier.EditorTools
                 RequireComponent<WildFrontier.Options.GameOptionsController>(player, ref errors);
                 RequireComponent<WildFrontier.Performance.AndroidPerformanceGuard>(player, ref errors);
                 RequireComponent<WildFrontier.World.LocalGameSaveManager>(player, ref errors);
+                RequireComponent<WildFrontier.World.FrontierAtmosphereController>(player, ref errors);
             }
 
             if (enemies < 5) { Debug.LogWarning("Wild Frontier validation: fewer than five enemy actors found."); warnings++; }
