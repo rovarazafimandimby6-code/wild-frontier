@@ -34,9 +34,12 @@ namespace WildFrontier.Survival
         private void Awake()
         {
             health = GetComponent<HealthComponent>();
-            hunger = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "Hunger", hunger), 0f, 100f);
-            thirst = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "Thirst", thirst), 0f, 100f);
-            criticalTimer = Mathf.Clamp(PlayerPrefs.GetFloat(CriticalTimerKey, 0f), 0f, 3600f);
+            float savedHunger = PlayerPrefs.GetFloat(Prefix + "Hunger", hunger);
+            float savedThirst = PlayerPrefs.GetFloat(Prefix + "Thirst", thirst);
+            float savedCriticalTimer = PlayerPrefs.GetFloat(CriticalTimerKey, 0f);
+            hunger = IsFinite(savedHunger) ? Mathf.Clamp(savedHunger, 0f, 100f) : 100f;
+            thirst = IsFinite(savedThirst) ? Mathf.Clamp(savedThirst, 0f, 100f) : 100f;
+            criticalTimer = IsFinite(savedCriticalTimer) ? Mathf.Clamp(savedCriticalTimer, 0f, 3600f) : 0f;
             Sanitize();
             lastNotifiedHunger = hunger;
             lastNotifiedThirst = thirst;
@@ -202,6 +205,9 @@ namespace WildFrontier.Survival
 
         private void Sanitize()
         {
+            hunger = IsFinite(hunger) ? Mathf.Clamp(hunger, 0f, 100f) : 100f;
+            thirst = IsFinite(thirst) ? Mathf.Clamp(thirst, 0f, 100f) : 100f;
+            criticalTimer = IsFinite(criticalTimer) ? Mathf.Clamp(criticalTimer, 0f, 3600f) : 0f;
             hungerLossPerMinute = IsFinite(hungerLossPerMinute) ? Mathf.Clamp(hungerLossPerMinute, 0f, 20f) : 1.15f;
             thirstLossPerMinute = IsFinite(thirstLossPerMinute) ? Mathf.Clamp(thirstLossPerMinute, 0f, 30f) : 1.8f;
             starvationDamagePerSecond = IsFinite(starvationDamagePerSecond) ? Mathf.Clamp(starvationDamagePerSecond, 0f, 20f) : 1.4f;
