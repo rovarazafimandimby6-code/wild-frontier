@@ -40,6 +40,7 @@ namespace WildFrontier.EditorTools
             CreateFrontierWildlife();
             CreateMysteryArtifacts();
             CreateDefenseSupplyCaches();
+            CreateExpeditionLootCaches();
             CreateSurvivalPickups();
             CreateFortressLife();
             CreateEmergencyShelterMarkers();
@@ -2840,6 +2841,72 @@ namespace WildFrontier.EditorTools
                 new Vector3(1.05f, 1.25f, -0.2f), new Vector3(0.12f, 1.1f, 1.5f), rust);
             CreateBodyPart("Vehicle Rear Cargo", PrimitiveType.Cube, car.transform,
                 new Vector3(0f, 1.18f, -1.55f), new Vector3(1.9f, 0.55f, 1.1f), timber);
+        }
+
+        private static void CreateExpeditionLootCaches()
+        {
+            Material crateWood = CreateEnemyMaterial(new Color(0.31f, 0.20f, 0.11f));
+            Material crateMetal = CreateEnemyMaterial(new Color(0.24f, 0.29f, 0.30f));
+
+            CreateExpeditionCache("EXPEDITION - Forest Research Station", "Station de recherche forestière",
+                new Vector3(-224f, 0f, 214f), crateWood, new Vector3(2.8f, 1.7f, 2.4f),
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.ResearchData, minimum = 1, maximum = 3, chance = 0.8f },
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.Medicine, minimum = 1, maximum = 3, chance = 0.7f },
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.Cloth, minimum = 2, maximum = 5, chance = 1f });
+
+            CreateExpeditionCache("EXPEDITION - Remote Airport Hangar", "Hangar de l'aéroport abandonné",
+                new Vector3(237f, 0f, 222f), crateMetal, new Vector3(3.2f, 1.8f, 2.6f),
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.MechanicalParts, minimum = 2, maximum = 5, chance = 1f },
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.AncientRelic, minimum = 1, maximum = 1, chance = 0.25f },
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.CannedFood, minimum = 1, maximum = 4, chance = 0.65f });
+
+            CreateExpeditionCache("EXPEDITION - Hidden Cave Chamber", "Chambre profonde de la grotte",
+                new Vector3(-159.5f, 0f, -157f), crateWood, new Vector3(2.4f, 1.4f, 2.1f),
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.AncientRelic, minimum = 1, maximum = 2, chance = 0.65f },
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.ResearchData, minimum = 1, maximum = 2, chance = 0.5f },
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.MedicalHerb, minimum = 2, maximum = 5, chance = 0.8f });
+
+            CreateExpeditionCache("EXPEDITION - Remote Hamlet Storehouse", "Réserve du hameau isolé",
+                new Vector3(166f, 0f, 104f), crateWood, new Vector3(2.6f, 1.5f, 2.2f),
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.Seeds, minimum = 2, maximum = 6, chance = 1f },
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.Fruit, minimum = 2, maximum = 5, chance = 0.8f },
+                new WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry
+                    { item = WildFrontier.Survival.SurvivalInventory.Item.Water, minimum = 1, maximum = 3, chance = 0.75f });
+        }
+
+        private static void CreateExpeditionCache(string id, string label, Vector3 position,
+            Material material, Vector3 visualScale,
+            params WildFrontier.Exploration.ExpeditionSupplyCache.LootEntry[] loot)
+        {
+            GameObject cache = new GameObject(id);
+            cache.transform.position = position;
+            BoxCollider trigger = cache.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.size = new Vector3(4.5f, 2.8f, 4.5f);
+            GameObject crate = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            crate.name = "Searchable Supply Crate";
+            crate.transform.SetParent(cache.transform, false);
+            crate.transform.localPosition = new Vector3(0f, visualScale.y * 0.5f, 0f);
+            crate.transform.localScale = visualScale;
+            Renderer renderer = crate.GetComponent<Renderer>();
+            if (renderer != null) renderer.sharedMaterial = material;
+            Collider visualCollider = crate.GetComponent<Collider>();
+            if (visualCollider != null) Object.DestroyImmediate(visualCollider);
+
+            WildFrontier.Exploration.ExpeditionSupplyCache searchable =
+                cache.AddComponent<WildFrontier.Exploration.ExpeditionSupplyCache>();
+            searchable.Configure(id, label, loot);
         }
 
         private static void CreateDefenseSupplyCaches()
