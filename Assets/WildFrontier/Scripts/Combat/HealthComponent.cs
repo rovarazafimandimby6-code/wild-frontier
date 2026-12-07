@@ -28,6 +28,14 @@ namespace WildFrontier.Combat
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
+        /// <summary>Restores a previously saved, living player's health without applying damage modifiers.</summary>
+        public void SetHealthFromSave(float value)
+        {
+            if (!IsFinite(value)) return;
+            CurrentHealth = Mathf.Clamp(value, 1f, maxHealth);
+            HealthChanged?.Invoke(CurrentHealth, maxHealth);
+        }
+
         public void SetInvulnerable(bool value) => IsInvulnerable = value;
 
         public void ApplyDamage(float amount)
