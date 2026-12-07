@@ -237,7 +237,7 @@ namespace WildFrontier.EditorTools
                 material.SetFloat("_Glossiness", 0.08f);
             if (material.HasProperty("_Smoothness"))
                 material.SetFloat("_Smoothness", 0.08f);
-            material.mainTextureScale = new Vector2(9f, 9f);
+            material.mainTextureScale = new Vector2(18f, 18f);
             return material;
         }
 
@@ -247,7 +247,7 @@ namespace WildFrontier.EditorTools
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = new Color(0.42f, 0.46f, 0.39f);
             // Reduce haze so distant world details remain readable.
-            RenderSettings.fogDensity = 0.00115f;
+            RenderSettings.fogDensity = 0.00072f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.39f, 0.42f, 0.36f);
 
