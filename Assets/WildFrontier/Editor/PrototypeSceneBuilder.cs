@@ -43,6 +43,7 @@ namespace WildFrontier.EditorTools
             CreateSurvivalPickups();
             CreateFortressLife();
             CreateEmergencyShelterMarkers();
+            CreateSurvivalRestShelter();
             CreateFortressApproachBarricades();
             CreateFortressWatchtowers();
             Light fortressAlarmLight = CreateFortressAlarm();
@@ -152,6 +153,39 @@ namespace WildFrontier.EditorTools
                 updated[i] = existing[i];
             updated[existing.Length] = new EditorBuildSettingsScene(ScenePath, true);
             EditorBuildSettings.scenes = updated;
+        }
+
+
+        private static void CreateSurvivalRestShelter()
+        {
+            // A modest starter shelter: useful for recovery, but deliberately open and exposed.
+            GameObject shelter = new GameObject("Survival Shelter - Riverside Rest");
+            shelter.transform.position = new Vector3(7f, 0f, -8f);
+
+            Material wood = CreateEnemyMaterial(new Color(0.24f, 0.16f, 0.10f));
+            Material thatch = CreateEnemyMaterial(new Color(0.42f, 0.34f, 0.20f));
+            Material stone = CreateEnemyMaterial(new Color(0.25f, 0.25f, 0.22f));
+
+            CreateBodyPart("Shelter Post A", PrimitiveType.Cylinder, shelter.transform,
+                new Vector3(-1.5f, 1.25f, -1.2f), new Vector3(0.12f, 1.25f, 0.12f), wood);
+            CreateBodyPart("Shelter Post B", PrimitiveType.Cylinder, shelter.transform,
+                new Vector3(1.5f, 1.25f, -1.2f), new Vector3(0.12f, 1.25f, 0.12f), wood);
+            CreateBodyPart("Shelter Post C", PrimitiveType.Cylinder, shelter.transform,
+                new Vector3(-1.5f, 1.25f, 1.2f), new Vector3(0.12f, 1.25f, 0.12f), wood);
+            CreateBodyPart("Shelter Post D", PrimitiveType.Cylinder, shelter.transform,
+                new Vector3(1.5f, 1.25f, 1.2f), new Vector3(0.12f, 1.25f, 0.12f), wood);
+            CreateBodyPart("Shelter Roof", PrimitiveType.Cube, shelter.transform,
+                new Vector3(0f, 2.55f, 0f), new Vector3(3.6f, 0.18f, 3.1f), thatch);
+            CreateBodyPart("Cold Firepit", PrimitiveType.Cylinder, shelter.transform,
+                new Vector3(0f, 0.12f, 0f), new Vector3(0.65f, 0.12f, 0.65f), stone);
+
+            GameObject recoveryZone = new GameObject("Rest Recovery Zone");
+            recoveryZone.transform.SetParent(shelter.transform, false);
+            recoveryZone.transform.localPosition = new Vector3(0f, 1f, 0f);
+            BoxCollider trigger = recoveryZone.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.size = new Vector3(3.2f, 2.4f, 2.8f);
+            recoveryZone.AddComponent<WildFrontier.Survival.SurvivalShelterZone>();
         }
 
         private static void CreateTransportVehicles()
