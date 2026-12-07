@@ -259,6 +259,7 @@ namespace WildFrontier.UI
             mainPanel.SetActive(true);
             briefingPanel.SetActive(true);
             settingsPanel.SetActive(false);
+            onlinePanel.SetActive(false);
             if (playButtonLabel != null) playButtonLabel.text = "REPRENDRE";
         }
 
