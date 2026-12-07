@@ -11,6 +11,8 @@ namespace WildFrontier.Survival
         private GameObject campfire;
         private Light fireLight;
         private ParticleSystem flames;
+        private Material stoneMaterial;
+        private Material woodMaterial;
         private float fuelSeconds;
         private float persistenceTimer;
         private const string CampfirePlacedKey = "WildFrontier.V1.CampfirePlaced";
@@ -28,6 +30,7 @@ namespace WildFrontier.Survival
             RestoreCampfire();
         }
         private void OnDisable() { SaveCampfire(); }
+        private void OnDestroy() { ReleaseCampfireMaterials(); }
         private void OnApplicationPause(bool paused) { if (paused) SaveCampfire(); }
         private void OnApplicationFocus(bool focused) { if (!focused) SaveCampfire(); }
         private void OnApplicationQuit() { SaveCampfire(); }
@@ -81,6 +84,7 @@ namespace WildFrontier.Survival
             }
 
             Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
             Vector3 origin = transform.position + forward * placementDistance + Vector3.up * 2f;
             if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 5f, groundMask,
                 QueryTriggerInteraction.Ignore))
@@ -156,6 +160,7 @@ namespace WildFrontier.Survival
             }
 
             fuelSeconds = Mathf.Max(0f, fuelSeconds - 25f);
+            SaveCampfire();
             message = "Eau bouillie : une gourde d'eau potable est prête.";
             return true;
         }
@@ -203,6 +208,7 @@ namespace WildFrontier.Survival
                 return false;
             }
             fuelSeconds = Mathf.Max(0f, fuelSeconds - CookingFuelCost);
+            SaveCampfire();
             message = "Repas préparé. Il restaure davantage de faim qu'un aliment cru.";
             return true;
         }
@@ -230,11 +236,20 @@ namespace WildFrontier.Survival
             if (flames != null) flames.Stop();
             Destroy(campfire);
             campfire = null;
+            ReleaseCampfireMaterials();
             ClearCampfireSave();
             fireLight = null;
             flames = null;
             message = "Foyer démonté. Le bois récupérable a été rangé dans le sac.";
             return true;
+        }
+
+        private void ReleaseCampfireMaterials()
+        {
+            if (stoneMaterial != null) Destroy(stoneMaterial);
+            if (woodMaterial != null) Destroy(woodMaterial);
+            stoneMaterial = null;
+            woodMaterial = null;
         }
 
         private void RestoreCampfire()
@@ -290,8 +305,11 @@ namespace WildFrontier.Survival
         {
             GameObject root = new GameObject("Portable Survival Campfire");
             root.transform.position = position;
-            Material stone = MakeMaterial(new Color(0.25f, 0.25f, 0.23f));
-            Material wood = MakeMaterial(new Color(0.27f, 0.16f, 0.08f));
+            ReleaseCampfireMaterials();
+            stoneMaterial = MakeMaterial(new Color(0.25f, 0.25f, 0.23f));
+            woodMaterial = MakeMaterial(new Color(0.27f, 0.16f, 0.08f));
+            Material stone = stoneMaterial;
+            Material wood = woodMaterial;
             for (int i = 0; i < 8; i++)
             {
                 float angle = i * Mathf.PI * 2f / 8f;
