@@ -286,6 +286,8 @@ namespace WildFrontier.Companions
             Vector3 velocity = horizontalVelocity;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
+            if (controller.isGrounded && verticalVelocity < 0f)
+                verticalVelocity = -2.2f;
         }
 
         private void ApplyGravityOnly()
@@ -298,6 +300,8 @@ namespace WildFrontier.Companions
             Vector3 velocity = horizontalVelocity;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
+            if (controller.isGrounded && verticalVelocity < 0f)
+                verticalVelocity = -2.2f;
         }
 
         private void OnDisable()
