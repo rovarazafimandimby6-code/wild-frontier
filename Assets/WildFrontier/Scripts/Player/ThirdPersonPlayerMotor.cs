@@ -61,11 +61,30 @@ namespace WildFrontier.Player
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            SanitizeSettings();
             maximumStamina = Mathf.Max(10f, maximumStamina);
             currentStamina = maximumStamina;
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
         }
+
+        private void OnValidate() { SanitizeSettings(); }
+
+        private void SanitizeSettings()
+        {
+            walkSpeed = IsFinite(walkSpeed) ? Mathf.Clamp(walkSpeed, 0f, 8f) : 3.2f;
+            sprintSpeed = IsFinite(sprintSpeed) ? Mathf.Clamp(sprintSpeed, walkSpeed, 12f) : Mathf.Max(5.2f, walkSpeed);
+            rotationSpeed = IsFinite(rotationSpeed) ? Mathf.Clamp(rotationSpeed, 1f, 30f) : 12f;
+            acceleration = IsFinite(acceleration) ? Mathf.Clamp(acceleration, 1f, 60f) : 18f;
+            deceleration = IsFinite(deceleration) ? Mathf.Clamp(deceleration, 1f, 80f) : 26f;
+            gravity = IsFinite(gravity) ? Mathf.Clamp(gravity, 1f, 50f) : 22f;
+            maximumStamina = IsFinite(maximumStamina) ? Mathf.Clamp(maximumStamina, 10f, 500f) : 100f;
+            sprintStaminaDrain = IsFinite(sprintStaminaDrain) ? Mathf.Clamp(sprintStaminaDrain, 1f, 100f) : 24f;
+            staminaRecovery = IsFinite(staminaRecovery) ? Mathf.Clamp(staminaRecovery, 1f, 100f) : 18f;
+            recoveryDelay = IsFinite(recoveryDelay) ? Mathf.Clamp(recoveryDelay, 0f, 10f) : 1.1f;
+        }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         private void Start()
         {
@@ -74,9 +93,9 @@ namespace WildFrontier.Player
             if (progression == null)
                 return;
 
-            maximumStamina *= progression.StaminaCapacityMultiplier;
-            sprintStaminaDrain *= progression.StaminaDrainMultiplier;
-            staminaRecovery *= progression.StaminaRecoveryMultiplier;
+            maximumStamina *= Mathf.Clamp(progression.StaminaCapacityMultiplier, 0.5f, 3f);
+            sprintStaminaDrain *= Mathf.Clamp(progression.StaminaDrainMultiplier, 0.25f, 2f);
+            staminaRecovery *= Mathf.Clamp(progression.StaminaRecoveryMultiplier, 0.25f, 3f);
             currentStamina = maximumStamina;
         }
 
@@ -165,9 +184,11 @@ namespace WildFrontier.Player
             Vector3 forward = cameraTransform != null
                 ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized
                 : transform.forward;
+            if (forward.sqrMagnitude < 0.001f) forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
             Vector3 right = cameraTransform != null
                 ? Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized
                 : transform.right;
+            if (right.sqrMagnitude < 0.001f) right = Vector3.Cross(Vector3.up, forward).normalized;
 
             return Vector3.ClampMagnitude(forward * moveInput.y + right * moveInput.x, 1f);
         }
