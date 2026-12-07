@@ -20,7 +20,12 @@ namespace WildFrontier.Survival
         public bool CanUseBandage => Count(Item.Bandage) > 0;
         public event Action InventoryChanged;
 
-        private void Awake() { SanitizeSettings(); RecalculateWeight(); }
+        private void Awake()
+        {
+            SanitizeSettings();
+            SanitizeSavedInventory();
+            RecalculateWeight();
+        }
 
         private void OnValidate() { SanitizeSettings(); }
 
@@ -30,7 +35,39 @@ namespace WildFrontier.Survival
                 ? Mathf.Clamp(maximumWeight, 4f, 250f) : 24f;
         }
 
-        public int Count(Item item) => Mathf.Clamp(PlayerPrefs.GetInt(Prefix + item, 0), 0, 999);
+        public int Count(Item item)
+        {
+            if (!IsValidItem(item)) return 0;
+            return Mathf.Clamp(PlayerPrefs.GetInt(Prefix + item, 0), 0, 999);
+        }
+
+        private void SanitizeSavedInventory()
+        {
+            bool changed = false;
+            for (int i = 0; i <= (int)Item.Medicine; i++)
+            {
+                Item item = (Item)i;
+                string key = Prefix + item;
+                if (!PlayerPrefs.HasKey(key)) continue;
+
+                int saved = PlayerPrefs.GetInt(key, 0);
+                int safe = Mathf.Clamp(saved, 0, 999);
+                if (saved == safe) continue;
+
+                PlayerPrefs.SetInt(key, safe);
+                changed = true;
+            }
+
+            int savedTier = PlayerPrefs.GetInt(BackpackKey, 0);
+            int safeTier = Mathf.Clamp(savedTier, 0, 3);
+            if (savedTier != safeTier)
+            {
+                PlayerPrefs.SetInt(BackpackKey, safeTier);
+                changed = true;
+            }
+
+            if (changed) PlayerPrefs.Save();
+        }
 
         public float WeightOf(Item item)
         {
@@ -211,6 +248,15 @@ namespace WildFrontier.Survival
                 message = "Recette : 1 tissu + 2 herbes médicinales.";
                 return false;
             }
+            RecalculateWeight();
+            float resultingWeight = CurrentWeight - WeightOf(Item.Cloth) -
+                2f * WeightOf(Item.MedicalHerb) + WeightOf(Item.Bandage);
+            if (resultingWeight > MaximumWeight)
+            {
+                message = "Pas assez de place dans le sac pour fabriquer ce bandage.";
+                return false;
+            }
+
             PlayerPrefs.SetInt(Prefix + Item.Cloth, Count(Item.Cloth) - 1);
             PlayerPrefs.SetInt(Prefix + Item.MedicalHerb, Count(Item.MedicalHerb) - 2);
             PlayerPrefs.SetInt(Prefix + Item.Bandage, Count(Item.Bandage) + 1);
