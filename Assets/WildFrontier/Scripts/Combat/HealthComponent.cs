@@ -33,6 +33,10 @@ namespace WildFrontier.Combat
         public void ApplyDamage(float amount)
         {
             if (!IsAlive || IsInvulnerable || !IsFinite(amount) || amount <= 0f) return;
+            WildFrontier.World.FrontierCharacterProgression progression =
+                GetComponent<WildFrontier.World.FrontierCharacterProgression>();
+            if (progression != null)
+                amount *= progression.DamageTakenMultiplier;
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
             if (CurrentHealth <= 0f)
