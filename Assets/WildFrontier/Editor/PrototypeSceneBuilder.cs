@@ -729,6 +729,7 @@ namespace WildFrontier.EditorTools
             player.AddComponent<WildFrontier.Combat.HealthComponent>();
             player.AddComponent<WildFrontier.Survival.PlayerInjuryController>();
             player.AddComponent<WildFrontier.Survival.SurvivalInventory>();
+            player.AddComponent<WildFrontier.Survival.SurvivalNeedsController>();
             player.AddComponent<WildFrontier.Options.GameOptionsController>();
             player.AddComponent<WildFrontier.Performance.AndroidPerformanceGuard>();
             player.AddComponent<WildFrontier.Combat.PlayerCombatController>();
@@ -3794,6 +3795,11 @@ namespace WildFrontier.EditorTools
                 gameplayRoot.AddComponent<WildFrontier.Survival.SurvivalInventoryHUD>();
             survivalHud.Initialize(player.GetComponent<WildFrontier.Survival.SurvivalInventory>(),
                 player.GetComponent<WildFrontier.Combat.HealthComponent>());
+
+            WildFrontier.Survival.SurvivalNeedsHUD needsHud =
+                gameplayRoot.AddComponent<WildFrontier.Survival.SurvivalNeedsHUD>();
+            needsHud.Initialize(player.GetComponent<WildFrontier.Survival.SurvivalNeedsController>(),
+                hudRoot);
             GameObject attack = CreateImage("Attack Button", hudRoot,
                 new Vector2(0.72f, 0.18f), new Vector2(0.72f, 0.18f), Vector2.zero,
                 new Vector2(150f, 110f), new Color(0.62f, 0.16f, 0.12f, 0.88f));
