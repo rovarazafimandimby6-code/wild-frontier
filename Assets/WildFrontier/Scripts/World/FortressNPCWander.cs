@@ -46,6 +46,15 @@ namespace WildFrontier.World
             }
         }
 
+        private void OnValidate()
+        {
+            wanderRadius = IsFinite(wanderRadius) ? Mathf.Clamp(wanderRadius, 0f, 30f) : 1.5f;
+            moveSpeed = IsFinite(moveSpeed) ? Mathf.Clamp(moveSpeed, 0f, 5f) : 0.6f;
+            pauseMin = IsFinite(pauseMin) ? Mathf.Clamp(pauseMin, 0.2f, 60f) : 1.5f;
+            pauseMax = IsFinite(pauseMax) ? Mathf.Clamp(pauseMax, pauseMin, 90f) : 4f;
+            turnSpeed = IsFinite(turnSpeed) ? Mathf.Clamp(turnSpeed, 0.1f, 20f) : 4f;
+        }
+
         private void Start()
         {
             homePosition = transform.position;
@@ -89,7 +98,7 @@ namespace WildFrontier.World
                 }
                 shelterDirection.Normalize();
                 Quaternion shelterRotation = Quaternion.LookRotation(shelterDirection, Vector3.up);
-                transform.rotation = Quaternion.Slerp(transform.rotation, shelterRotation, turnSpeed * Time.deltaTime);
+                transform.rotation = Quaternion.Slerp(transform.rotation, shelterRotation, 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
                 float evacuationSpeed = Mathf.Max(moveSpeed * 1.8f, 1.1f);
                 transform.position = Vector3.MoveTowards(transform.position, shelterPoint, evacuationSpeed * Time.deltaTime);
                 moving = true;
@@ -122,6 +131,11 @@ namespace WildFrontier.World
             Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
             transform.position = Vector3.MoveTowards(transform.position, flatDestination, moveSpeed * Time.deltaTime);
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
         private void ChooseNextDestination()
