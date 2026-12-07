@@ -27,9 +27,31 @@ namespace WildFrontier.Survival
 
         private void Awake()
         {
+            SanitizeSettings();
             atmosphere = GetComponent<FrontierAtmosphereController>();
             health = GetComponent<HealthComponent>();
-            wetness = Mathf.Clamp(PlayerPrefs.GetFloat(SaveKey, wetness), 0f, 100f);
+            float savedWetness = PlayerPrefs.GetFloat(SaveKey, wetness);
+            wetness = IsFinite(savedWetness) ? Mathf.Clamp(savedWetness, 0f, 100f) : 0f;
+        }
+
+        private void OnValidate()
+        {
+            SanitizeSettings();
+        }
+
+        private void SanitizeSettings()
+        {
+            wetness = IsFinite(wetness) ? Mathf.Clamp(wetness, 0f, 100f) : 0f;
+            wetnessGainPerMinute = IsFinite(wetnessGainPerMinute) ? Mathf.Clamp(wetnessGainPerMinute, 0f, 100f) : 18f;
+            dryingPerMinute = IsFinite(dryingPerMinute) ? Mathf.Clamp(dryingPerMinute, 0f, 100f) : 8f;
+            dangerThreshold = IsFinite(dangerThreshold) ? Mathf.Clamp(dangerThreshold, 0f, 100f) : 82f;
+            exposureDamagePerSecond = IsFinite(exposureDamagePerSecond) ? Mathf.Clamp(exposureDamagePerSecond, 0f, 20f) : 0.12f;
+            rainProtection = IsFinite(rainProtection) ? Mathf.Clamp(rainProtection, 0f, 0.9f) : 0f;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
         private void Update()
@@ -80,7 +102,28 @@ namespace WildFrontier.Survival
 
         private void OnDisable()
         {
-            PlayerPrefs.SetFloat(SaveKey, wetness);
+            SaveWetness();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveWetness();
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) SaveWetness();
+        }
+
+        private void OnApplicationQuit()
+        {
+            SaveWetness();
+        }
+
+        private void SaveWetness()
+        {
+            if (!IsFinite(wetness)) wetness = 0f;
+            PlayerPrefs.SetFloat(SaveKey, Mathf.Clamp(wetness, 0f, 100f));
             PlayerPrefs.Save();
         }
     }
