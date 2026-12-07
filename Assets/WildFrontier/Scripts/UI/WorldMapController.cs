@@ -19,7 +19,7 @@ namespace WildFrontier.UI
         private string waypointName;
         private bool hasWaypoint;
         private readonly Text[] regionLabels = new Text[5];
-        private readonly GameObject[] destinationPins = new GameObject[6];
+        private readonly GameObject[] destinationPins = new GameObject[9];
         private readonly Vector3[] regionCenters =
         {
             new Vector3(-215f, 0f, 205f), new Vector3(220f, 0f, 215f),
@@ -113,7 +113,10 @@ namespace WildFrontier.UI
             DrawDestination(2, "AÉROPORT", 220f, 228f, new Color(0.78f, 0.78f, 0.72f), false);
             DrawDestination(3, "CANYON", 246f, -226f, new Color(0.92f, 0.58f, 0.32f), false);
             DrawDestination(4, "LAC", -220f, -225f, new Color(0.35f, 0.72f, 0.90f), false);
-            DrawDestination(5, "FORTERESSE", 0f, 38f, new Color(0.90f, 0.35f, 0.25f), false);
+            DrawDestination(5, "FORTERESSE", 0f, 38f, new Color(0.90f, 0.35f, 0.25f), true);
+            DrawDestination(6, "GROTTE", -159f, -144f, new Color(0.68f, 0.62f, 0.48f), false);
+            DrawDestination(7, "VILLAGE ISOLÉ", 166f, 104f, new Color(0.72f, 0.62f, 0.38f), false);
+            DrawDestination(8, "CASCADE", 70f, 58f, new Color(0.35f, 0.72f, 0.90f), true);
 
             GameObject marker = new GameObject("Live Player Position", typeof(RectTransform),
                 typeof(CanvasRenderer), typeof(Image));
@@ -173,8 +176,8 @@ namespace WildFrontier.UI
             for (int i = 0; i < destinationPins.Length; i++)
             {
                 if (destinationPins[i] == null) continue;
-                int region = i == 1 ? 0 : i == 2 ? 1 : i == 3 ? 3 : i == 4 ? 4 : 2;
-                bool discovered = i == 0 || i == 5 ||
+                int region = i == 1 ? 0 : i == 2 || i == 7 ? 1 : i == 3 ? 3 : i == 4 || i == 6 ? 4 : 2;
+                bool discovered = i == 0 || i == 5 || i == 8 ||
                     PlayerPrefs.GetInt("WF_MAP_DISCOVERED_" + region, region == 2 ? 1 : 0) == 1;
                 destinationPins[i].SetActive(discovered);
             }
