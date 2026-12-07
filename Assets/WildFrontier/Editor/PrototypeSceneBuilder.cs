@@ -950,7 +950,7 @@ namespace WildFrontier.EditorTools
             // New exploration rewards: a cave relic, a hamlet memorial and a waterfall marker.
             relic = new GameObject("MYSTERY - Hidden Cave Echo Stone");
             relic.transform.SetParent(root, false);
-            relic.transform.position = new Vector3(-159.5f, 0f, -158f);
+            relic.transform.position = new Vector3(-159.5f, 0f, -151.5f);
             CreateBodyPart("Echo Stone Pedestal", PrimitiveType.Cylinder, relic.transform,
                 new Vector3(0f, 0.22f, 0f), new Vector3(0.8f, 0.22f, 0.8f), ancientStone);
             CreateBodyPart("Echo Stone Core", PrimitiveType.Sphere, relic.transform,
@@ -2842,6 +2842,14 @@ namespace WildFrontier.EditorTools
                 WildFrontier.Survival.SurvivalInventory.Item.Cloth, 2, cloth);
             CreateSurvivalPickup("herb_forest_01", "Plantes médicinales de la forêt", new Vector3(-112f, 0f, 86f),
                 WildFrontier.Survival.SurvivalInventory.Item.MedicalHerb, 3, herb);
+            CreateSurvivalPickup("ration_cave_01", "Rations du refuge souterrain", new Vector3(-161f, 0f, -147f),
+                WildFrontier.Survival.SurvivalInventory.Item.Ration, 4, ration);
+            CreateSurvivalPickup("water_hamlet_01", "Gourdes du village oublié", new Vector3(174f, 0f, 104f),
+                WildFrontier.Survival.SurvivalInventory.Item.Water, 4, water);
+            CreateSurvivalPickup("herb_waterfall_01", "Herbes médicinales de la cascade", new Vector3(88f, 0f, 64f),
+                WildFrontier.Survival.SurvivalInventory.Item.MedicalHerb, 4, herb);
+            CreateSurvivalPickup("cloth_ranger_01", "Tissu du poste forestier", new Vector3(-267f, 0f, 263f),
+                WildFrontier.Survival.SurvivalInventory.Item.Cloth, 3, cloth);
         }
 
         private static void CreateSurvivalPickup(string id, string title, Vector3 position,
