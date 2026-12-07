@@ -72,7 +72,7 @@ namespace WildFrontier.Survival
 
             bool moving = motor != null && motor.IsMoving;
             bool sprinting = motor != null && motor.IsSprinting;
-            if (resting)
+            if (resting && !moving)
                 fatigue = Mathf.Max(0f, fatigue - shelterRecoveryPerMinute * delta / 60f);
             else if (moving)
                 fatigue = Mathf.Min(100f, fatigue + movementFatiguePerMinute *
