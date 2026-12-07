@@ -40,9 +40,20 @@ Les quêtes facultatives, mystères, histoires de factions, événements d'horre
 6. Tester la boucle sur Android et corriger les abus, blocages et incohérences.
 7. Seulement après validation de la survie solo, concevoir le serveur autoritaire et convertir les systèmes en états synchronisés.
 
-## État de la survie
+## État de la survie — implémentation locale à valider
 
-Le prototype possède déjà un inventaire de ressources, des blessures, des soins et des ennemis. Une première boucle de faim et de soif est ajoutée au personnage. La fatigue, la température, les abris utilisables, le feu de camp, la cuisine, l'eau à purifier et les comportements de menace avancés restent à développer et à tester.
+La branche contient maintenant les briques locales suivantes :
+
+- Faim et soif qui diminuent avec le temps, consommation de rations, conserves, viande séchée, fruits et repas cuisinés.
+- Actions tactiles pour manger et boire, avec sélection d'un aliment disponible et rafraîchissement du HUD après collecte.
+- Inventaire pondéré, limites de quantité, amélioration du sac, fabrication de bandages et soins.
+- Fatigue, pénalité de déplacement aux seuils élevés et fatigue accrue pendant le sprint.
+- Tente transportable et zone de repos ; foyer portable avec combustible, cuisson et purification de l'eau.
+- Exposition à la pluie, séchage sous abri et dégâts lorsque l'exposition devient dangereuse avec du vent.
+- Recettes de vêtements et logique d'équipement pour veste, imperméable et bottes ; les bottes réduisent la fatigue de déplacement.
+- Actions tactiles de terrain pour poser/plier la tente, poser/allumer/récupérer le foyer et purifier l'eau lorsque les conditions sont réunies.
+
+**Limites actuelles :** ces systèmes utilisent encore PlayerPrefs localement et ne sont pas autoritaires côté serveur. Les vêtements n'ont pas encore de modèles visuels équipés sur le personnage. Les actions de fabrication/équipement ne disposent pas encore d'une interface complète. Les visuels générés du foyer, de la tente et de l'abri restent des primitives de prototype. Les valeurs d'équilibrage, collisions, déclencheurs et interactions doivent être testés dans Unity et sur Android.
 
 ## État réel actuel
 
