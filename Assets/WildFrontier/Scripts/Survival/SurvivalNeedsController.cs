@@ -45,10 +45,13 @@ namespace WildFrontier.Survival
             lastNotifiedThirst = thirst;
         }
 
+        private void OnValidate() { Sanitize(); }
+
         private void Update()
         {
             float delta = Time.deltaTime;
-            if (delta <= 0f) return;
+            if (!IsFinite(delta) || delta <= 0f) return;
+            Sanitize();
 
             hunger = Mathf.Max(0f, hunger - hungerLossPerMinute * delta / 60f);
             thirst = Mathf.Max(0f, thirst - thirstLossPerMinute * delta / 60f);
@@ -168,6 +171,7 @@ namespace WildFrontier.Survival
 
         public void RestoreNeeds(float hungerAmount, float thirstAmount)
         {
+            if (!IsFinite(hungerAmount) || !IsFinite(thirstAmount)) return;
             hunger = Mathf.Clamp(hunger + Mathf.Max(0f, hungerAmount), 0f, 100f);
             thirst = Mathf.Clamp(thirst + Mathf.Max(0f, thirstAmount), 0f, 100f);
             if (!IsCritical) criticalTimer = 0f;
@@ -197,6 +201,7 @@ namespace WildFrontier.Survival
 
         private void Save()
         {
+            Sanitize();
             PlayerPrefs.SetFloat(Prefix + "Hunger", hunger);
             PlayerPrefs.SetFloat(Prefix + "Thirst", thirst);
             PlayerPrefs.SetFloat(CriticalTimerKey, IsCritical ? Mathf.Clamp(criticalTimer, 0f, 3600f) : 0f);
