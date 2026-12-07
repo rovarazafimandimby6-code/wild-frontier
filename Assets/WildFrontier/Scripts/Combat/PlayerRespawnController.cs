@@ -20,8 +20,20 @@ namespace WildFrontier.Combat
 
         public bool IsRespawning => isRespawning;
 
+        private void OnValidate()
+        {
+            respawnDelay = IsFinite(respawnDelay) ? Mathf.Clamp(respawnDelay, 0f, 120f) : 3f;
+            protectionDuration = IsFinite(protectionDuration) ? Mathf.Clamp(protectionDuration, 0f, 30f) : 2f;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
         private void Awake()
         {
+            OnValidate();
             health = GetComponent<HealthComponent>();
             if (playerMotor == null) playerMotor = GetComponent<ThirdPersonPlayerMotor>();
             if (combatController == null) combatController = GetComponent<PlayerCombatController>();
@@ -64,7 +76,6 @@ namespace WildFrontier.Combat
         {
             if (!isRespawning || health == null) return false;
             StopAllCoroutines();
-            transform.SetPositionAndRotation(transform.position, transform.rotation);
             health.ResetHealth();
             float restored = Mathf.Clamp01(healthFraction);
             if (restored < 1f)
@@ -80,13 +91,13 @@ namespace WildFrontier.Combat
 
         private IEnumerator RemoveProtectionAfterDelay()
         {
-            yield return new WaitForSeconds(protectionDuration);
+            yield return new WaitForSecondsRealtime(protectionDuration);
             if (health != null && health.IsAlive) health.SetInvulnerable(false);
         }
 
         private IEnumerator RespawnAfterDelay()
         {
-            yield return new WaitForSeconds(respawnDelay);
+            yield return new WaitForSecondsRealtime(respawnDelay);
 
             transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             health.ResetHealth();
