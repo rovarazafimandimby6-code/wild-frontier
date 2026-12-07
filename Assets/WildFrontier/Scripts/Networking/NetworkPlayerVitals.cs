@@ -100,8 +100,14 @@ namespace WildFrontier.Networking
             return true;
         }
 
-        private void ApplyDamageOnServer(float amount)
+        /// <summary>Host-only damage entry point for validated world threats such as colossal creatures.</summary>
+        public void ApplyServerDamage(float amount)
         {
+            if (!IsServer || !IsSpawned || !IsFinite(amount) || amount <= 0f) return;
+            ApplyDamageOnServer(Mathf.Clamp(amount, 0f, MaximumDamagePerRequest));
+        }
+
+        private void ApplyDamageOnServer(float amount)        {
             if (!CanAcceptRequest() || replicatedHealth.Value <= 0f) return;
             replicatedHealth.Value = Mathf.Max(0f, replicatedHealth.Value - amount);
         }
