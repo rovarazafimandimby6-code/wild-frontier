@@ -24,6 +24,15 @@ namespace WildFrontier.Animation
         private Vector3 rightLegRestPosition;
         private float movementBlend;
         private float movementBlendVelocity;
+        [SerializeField, Min(0f)] private float footProbeHeight = 0.24f;
+        [SerializeField, Min(0.1f)] private float footProbeDistance = 0.72f;
+        [SerializeField, Min(0f)] private float footClearance = 0.025f;
+        [SerializeField, Range(0.01f, 0.3f)] private float maxFootAdjustment = 0.16f;
+
+        private float leftFootOffset;
+        private float rightFootOffset;
+        private float leftFootOffsetVelocity;
+        private float rightFootOffsetVelocity;
 
         public void Initialize(Transform leftArmPivot, Transform rightArmPivot,
             Transform leftLegPivot, Transform rightLegPivot)
@@ -93,12 +102,39 @@ namespace WildFrontier.Animation
 
             leftLeg.localRotation = leftLegRest * Quaternion.Euler(leftSwing, 0f, 0f);
             rightLeg.localRotation = rightLegRest * Quaternion.Euler(rightSwing, 0f, 0f);
-            leftLeg.localPosition = leftLegRestPosition + Vector3.up * leftLift;
-            rightLeg.localPosition = rightLegRestPosition + Vector3.up * rightLift;
+
+            float leftGroundOffset = GetFootGroundOffset(leftLeg, leftLift);
+            float rightGroundOffset = GetFootGroundOffset(rightLeg, rightLift);
+            leftFootOffset = Mathf.SmoothDamp(leftFootOffset, leftGroundOffset,
+                ref leftFootOffsetVelocity, 0.075f);
+            rightFootOffset = Mathf.SmoothDamp(rightFootOffset, rightGroundOffset,
+                ref rightFootOffsetVelocity, 0.075f);
+            leftLeg.localPosition = leftLegRestPosition +
+                Vector3.up * (leftLift + leftFootOffset);
+            rightLeg.localPosition = rightLegRestPosition +
+                Vector3.up * (rightLift + rightFootOffset);
 
             float armSwing = leftSwing * 0.68f;
             leftArm.localRotation = leftArmRest * Quaternion.Euler(-armSwing, 0f, 0f);
             rightArm.localRotation = rightArmRest * Quaternion.Euler(armSwing, 0f, 0f);
+        }
+
+        private float GetFootGroundOffset(Transform leg, float swingLift)
+        {
+            if (leg == null || (controller != null && !controller.isGrounded))
+                return 0f;
+
+            // Probe below the boot, not from the hip: this prevents nearby walls
+            // and the character's upper body from being mistaken for the ground.
+            Vector3 bootBottom = leg.TransformPoint(new Vector3(0f, -0.39f, 0f));
+            Vector3 origin = bootBottom + Vector3.up * footProbeHeight;
+            if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit,
+                footProbeDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return 0f;
+
+            float desiredBottom = hit.point.y + footClearance;
+            float correction = desiredBottom - bootBottom.y;
+            return Mathf.Clamp(correction, -maxFootAdjustment, maxFootAdjustment);
         }
 
         private void OnDisable()
