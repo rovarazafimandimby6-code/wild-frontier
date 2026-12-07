@@ -20,7 +20,25 @@ namespace WildFrontier.Survival
         {
             inventory = GetComponent<SurvivalInventory>();
             exposure = GetComponent<SurvivalExposureController>();
+            SanitizeSavedEquipment();
             ApplyProtection();
+        }
+
+        private void SanitizeSavedEquipment()
+        {
+            int outerwear = PlayerPrefs.GetInt(OuterwearKey, -1);
+            if (outerwear != -1 &&
+                outerwear != (int)SurvivalInventory.Item.WarmJacket &&
+                outerwear != (int)SurvivalInventory.Item.RainCoat)
+            {
+                PlayerPrefs.SetInt(OuterwearKey, -1);
+            }
+
+            int boots = PlayerPrefs.GetInt(BootsKey, 0);
+            if (boots != 0 && boots != 1)
+                PlayerPrefs.SetInt(BootsKey, 0);
+
+            PlayerPrefs.Save();
         }
 
         public bool TryEquip(SurvivalInventory.Item item, out string message)
