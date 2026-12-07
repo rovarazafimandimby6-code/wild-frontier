@@ -33,6 +33,9 @@ namespace WildFrontier.World
         private Color fogColor;
         private Color targetFogColor;
 
+        public bool IsRaining => weather == WeatherState.Rain;
+        public float CurrentWindStrength => windStrength;
+
         public void Configure(Light directionalSun, WindZone windZone, Transform playerFocus)
         {
             sun = directionalSun;
