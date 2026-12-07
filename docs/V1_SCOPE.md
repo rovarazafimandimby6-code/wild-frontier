@@ -30,15 +30,19 @@ Les joueurs rejoignent un monde partagé, explorent, développent leur personnag
 
 Les quêtes facultatives, mystères, histoires de factions, événements d'horreur et missions coopératives restent possibles uniquement comme contenus libres, rejouables ou dynamiques, gérés par le serveur et sans bloquer la progression des autres joueurs.
 
-## Ordre de réalisation
+## Ordre de réalisation — survie avant réseau
 
-1. Stabiliser le prototype de déplacement, caméra, collisions et animations.
-2. Définir le modèle réseau et le serveur autoritaire.
-3. Implémenter connexion, sessions, apparition des joueurs et réplication.
-4. Ajouter sauvegarde et restauration persistantes côté serveur.
-5. Synchroniser interactions, inventaire, objets, combat et activités.
-6. Ajouter groupes, chat, économie et événements partagés.
-7. Tester charge réseau, reconnexion, sécurité et performances sur Android.
+1. Stabiliser déplacement, caméra, collisions et animations.
+2. Construire une boucle de survie complète : faim, soif, fatigue, blessures, ressources et soins.
+3. Ajouter abris réellement utiles, feu de camp, repos, cuisine, eau potable et météo/exposition.
+4. Créer des menaces crédibles : détection, poursuite, perte de vue, embuscade, fuite et récupération après danger.
+5. Équilibrer les phases de tension et les moments de répit dans des refuges temporaires qui ne garantissent jamais une sécurité absolue.
+6. Tester la boucle sur Android et corriger les abus, blocages et incohérences.
+7. Seulement après validation de la survie solo, concevoir le serveur autoritaire et convertir les systèmes en états synchronisés.
+
+## État de la survie
+
+Le prototype possède déjà un inventaire de ressources, des blessures, des soins et des ennemis. Une première boucle de faim et de soif est ajoutée au personnage. La fatigue, la température, les abris utilisables, le feu de camp, la cuisine, l'eau à purifier et les comportements de menace avancés restent à développer et à tester.
 
 ## État réel actuel
 
