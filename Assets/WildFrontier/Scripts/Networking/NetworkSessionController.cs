@@ -183,6 +183,15 @@ namespace WildFrontier.Networking
         private void OnClientDisconnected(ulong clientId)
         {
             if (networkManager == null) return;
+            if (networkManager.IsClient && clientId == networkManager.LocalClientId)
+            {
+                ShutdownNetwork();
+                if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
+                JoinCode = string.Empty;
+                SetStatus("Connexion perdue. Votre état solo a été restauré.");
+                return;
+            }
+
             SetStatus("Un joueur a quitté la partie. Joueurs restants : " +
                 networkManager.ConnectedClientsIds.Count + "/" + MaximumPlayers);
         }
