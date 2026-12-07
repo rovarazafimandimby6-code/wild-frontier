@@ -10,6 +10,7 @@ Package pins target the existing Unity 2022.3.20f1 editor: NGO 1.8.1, Unity Tran
 - The session controller creates the NetworkManager only after the player chooses online play; solo mode does not initialize Unity Services.
 - The scene builder generates a Resources network-player prefab with the existing survival-character visual, NetworkObject and owner-authoritative ClientNetworkTransform.
 - Each local offline-compatible player controller is bridged to its own network player object. Other participants receive the moving remote avatar.
+- A server-written NetworkVariable now replicates survivor health to all peers; owner health reports are bounded to 35 points per update and rate-limited to one accepted report per 0.12 seconds. This is a transitional owner-report bridge, not server-verified combat.
 - The network session is limited to eight participants.
 - Opening the pause menu online does not set the global time scale to zero; it only clears the local movement input so the shared simulation can continue.
 - If a joining client loses its host connection, the network manager shuts down and the saved solo position/rotation/health are restored.
@@ -33,10 +34,11 @@ This is a host-client Relay layer for small co-op sessions, not a dedicated serv
 Currently replicated:
 - Session creation/join via Relay join code.
 - Player avatar position and rotation (owner-authoritative; not yet protected by server-side movement validation).
+- Player health value (server-written NetworkVariable; client-owner reports are bounded/rate-limited but not derived from trusted server-side combat).
 
 Not yet replicated or server-authoritative:
-- Player health, injuries, stamina, hunger, thirst and inventory.
-- Weapons, attacks, damage, death and respawn.
+- Injuries, stamina, hunger, thirst and inventory.
+- Server-authoritative weapons, attacks, damage, death and respawn. Current health replication is not yet authoritative combat simulation.
 - Creatures, raiders, companions and their AI.
 - Loot caches, pickups, crafting, campfires, tents and fortress stockpiles.
 - Vehicles, world interactions, construction, day/night and world events.
