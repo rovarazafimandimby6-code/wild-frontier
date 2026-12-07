@@ -137,8 +137,23 @@ namespace WildFrontier.Animation
             return Mathf.Clamp(correction, -maxFootAdjustment, maxFootAdjustment);
         }
 
+        private void OnEnable()
+        {
+            lastPosition = transform.position;
+            leftFootOffset = 0f;
+            rightFootOffset = 0f;
+            leftFootOffsetVelocity = 0f;
+            rightFootOffsetVelocity = 0f;
+            movementBlend = 0f;
+            movementBlendVelocity = 0f;
+        }
+
         private void OnDisable()
         {
+            leftFootOffset = 0f;
+            rightFootOffset = 0f;
+            leftFootOffsetVelocity = 0f;
+            rightFootOffsetVelocity = 0f;
             if (leftArm != null) leftArm.localRotation = leftArmRest;
             if (rightArm != null) rightArm.localRotation = rightArmRest;
             if (leftLeg != null) { leftLeg.localRotation = leftLegRest; leftLeg.localPosition = leftLegRestPosition; }
