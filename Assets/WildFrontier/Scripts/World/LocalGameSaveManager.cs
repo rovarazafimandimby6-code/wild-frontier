@@ -16,8 +16,9 @@ namespace WildFrontier.World
         private const string YKey = Prefix + "PositionY";
         private const string ZKey = Prefix + "PositionZ";
         private const string YawKey = Prefix + "RotationY";
+        private const string HealthKey = Prefix + "PlayerHealth";
         private const string SaveVersionKey = Prefix + "SaveVersion";
-        private const int CurrentSaveVersion = 2;
+        private const int CurrentSaveVersion = 3;
         // The generated offline terrain is 600m x 600m with boundary walls at +/-301m.
         private const float PlayableWorldHalfExtent = 298f;
 
@@ -26,6 +27,9 @@ namespace WildFrontier.World
 
         private CharacterController characterController;
         private PlayerRespawnController respawnController;
+        private HealthComponent health;
+        private float healthSaveTimer;
+        private bool healthDirty;
         private Vector3 lastSavedPosition;
         private float lastSavedYaw;
         private float saveTimer;
@@ -36,7 +40,25 @@ namespace WildFrontier.World
             SanitizeSettings();
             characterController = GetComponent<CharacterController>();
             respawnController = GetComponent<PlayerRespawnController>();
+            health = GetComponent<HealthComponent>();
             RestorePosition();
+        }
+
+        private void OnEnable()
+        {
+            if (health != null) health.HealthChanged += OnHealthChanged;
+        }
+
+        private void Start()
+        {
+            RestoreHealth();
+        }
+
+        private void OnDisable()
+        {
+            if (health != null) health.HealthChanged -= OnHealthChanged;
+            SavePosition();
+            SaveHealth();
         }
 
         private void OnValidate() { SanitizeSettings(); }
@@ -50,8 +72,14 @@ namespace WildFrontier.World
         private void Update()
         {
             saveTimer += Time.unscaledDeltaTime;
-            if (saveTimer < saveInterval) return;
+            healthSaveTimer += Time.unscaledDeltaTime;
+            if (healthDirty && healthSaveTimer >= 5f)
+            {
+                healthSaveTimer = 0f;
+                SaveHealth();
+            }
 
+            if (saveTimer < saveInterval) return;
             saveTimer = 0f;
             float yawDelta = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, lastSavedYaw));
             if (!hasSavedPosition ||
@@ -62,17 +90,58 @@ namespace WildFrontier.World
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused) SavePosition();
+            if (paused)
+            {
+                SavePosition();
+                SaveHealth();
+            }
         }
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused) SavePosition();
+            if (!focused)
+            {
+                SavePosition();
+                SaveHealth();
+            }
         }
 
         private void OnApplicationQuit()
         {
             SavePosition();
+            SaveHealth();
+        }
+
+        private void OnHealthChanged(float current, float maximum)
+        {
+            // Keep the last living value. A death event must not overwrite the recoverable save.
+            if (current > 0f)
+                healthDirty = true;
+        }
+
+        private void RestoreHealth()
+        {
+            if (health == null || !PlayerPrefs.HasKey(HealthKey)) return;
+            float savedHealth = PlayerPrefs.GetFloat(HealthKey, health.MaxHealth);
+            if (float.IsNaN(savedHealth) || float.IsInfinity(savedHealth) ||
+                savedHealth <= 0f || savedHealth > health.MaxHealth)
+            {
+                PlayerPrefs.DeleteKey(HealthKey);
+                PlayerPrefs.Save();
+                return;
+            }
+
+            health.SetHealthFromSave(savedHealth);
+            healthDirty = false;
+        }
+
+        private void SaveHealth()
+        {
+            if (health == null || !health.IsAlive) return;
+            PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
+            PlayerPrefs.SetFloat(HealthKey, Mathf.Clamp(health.CurrentHealth, 1f, health.MaxHealth));
+            PlayerPrefs.Save();
+            healthDirty = false;
         }
 
         private void RestorePosition()
