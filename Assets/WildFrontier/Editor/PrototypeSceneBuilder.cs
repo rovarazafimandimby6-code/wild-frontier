@@ -3942,6 +3942,55 @@ namespace WildFrontier.EditorTools
             CreateBlock("Western Shore Watch Post", new Vector3(-275f, 1.5f, -153f),
                 new Vector3(7f, 3f, 7f), rust);
 
+            // Three remote exploration landmarks: cave, isolated hamlet and waterfall basin.
+            CreateRoadSegment("Hidden Cave - Approach Trail",
+                new Vector3(-112f, 0.04f, -92f), new Vector3(-164f, 0.04f, -132f), 2.4f, road);
+            CreateBlock("Hidden Cave Approach Left Cliff", new Vector3(-168f, 3.5f, -137f),
+                new Vector3(12f, 7f, 4f), rust);
+            CreateBlock("Hidden Cave Approach Right Cliff", new Vector3(-151f, 3.2f, -137f),
+                new Vector3(12f, 6.4f, 4f), rust);
+            CreateBlock("Hidden Cave Roof Overhang", new Vector3(-159.5f, 7.1f, -137f),
+                new Vector3(22f, 1.8f, 5f), concrete);
+            CreateBlock("Hidden Cave Interior Floor", new Vector3(-159.5f, 0.12f, -144f),
+                new Vector3(18f, 0.24f, 26f), road);
+            CreateBlock("Hidden Cave Interior Left Wall", new Vector3(-168.2f, 2f, -151f),
+                new Vector3(1.2f, 4f, 18f), rust);
+            CreateBlock("Hidden Cave Interior Right Wall", new Vector3(-150.8f, 2f, -151f),
+                new Vector3(1.2f, 4f, 18f), rust);
+            CreateBlock("Hidden Cave Deep Chamber Roof", new Vector3(-159.5f, 4.1f, -157f),
+                new Vector3(18f, 0.8f, 10f), concrete);
+            CreateBodyPart("Hidden Cave Ancient Stone", PrimitiveType.Sphere, transformForWorld(),
+                new Vector3(-159.5f, 0.8f, -158f), new Vector3(1.8f, 1.6f, 1.4f), dryGrass);
+
+            CreateRoadSegment("Isolated Hamlet - Southern Trade Track",
+                new Vector3(104f, 0.04f, -42f), new Vector3(166f, 0.04f, 104f), 2.8f, road);
+            CreateBlock("Remote Hamlet Central Yard", new Vector3(166f, 0.12f, 104f),
+                new Vector3(28f, 0.24f, 24f), dryGrass);
+            for (int i = 0; i < 4; i++)
+            {
+                float x = 154f + (i % 2) * 24f;
+                float z = 96f + (i / 2) * 18f;
+                CreateBlock("Remote Hamlet House " + i, new Vector3(x, 1.4f, z),
+                    new Vector3(7f, 2.8f, 6f), i % 2 == 0 ? rust : concrete);
+                CreateBlock("Remote Hamlet Roof " + i, new Vector3(x, 3.1f, z),
+                    new Vector3(8f, 0.35f, 7f), road);
+                CreateBlock("Remote Hamlet Door " + i, new Vector3(x, 0.95f, z - 3.08f),
+                    new Vector3(1.2f, 1.9f, 0.12f), concrete);
+            }
+            CreateRoadSegment("Remote Hamlet - Waterfall Footpath",
+                new Vector3(166f, 0.04f, 104f), new Vector3(72f, 0.04f, 52f), 1.8f, road);
+
+            CreateBlock("Hidden Waterfall Upper Pool", new Vector3(70f, 0.08f, 48f),
+                new Vector3(30f, 0.16f, 22f), water);
+            CreateBodyPart("Hidden Waterfall Flow", PrimitiveType.Cube, transformForWorld(),
+                new Vector3(70f, 3.4f, 58f), new Vector3(5f, 6.8f, 0.8f), water);
+            CreateBlock("Waterfall West Rock Face", new Vector3(57f, 3.1f, 58f),
+                new Vector3(7f, 6.2f, 3f), rust);
+            CreateBlock("Waterfall East Rock Face", new Vector3(83f, 3.1f, 58f),
+                new Vector3(7f, 6.2f, 3f), rust);
+            CreateBlock("Waterfall Lower Basin", new Vector3(70f, 0.08f, 67f),
+                new Vector3(34f, 0.16f, 20f), water);
+
             // Sparse landmark beacons make distant destinations readable from ridgelines.
             Vector3[] beaconPositions =
             {
