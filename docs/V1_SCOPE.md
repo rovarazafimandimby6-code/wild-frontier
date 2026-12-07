@@ -83,7 +83,7 @@ La version hors-ligne est le jalon prioritaire. Elle doit être jouable sans com
 - Sauvegarde/reprise après fermeture et mise en arrière-plan, y compris dans les secteurs éloignés.
 - Vérification de la carte complète, des limites physiques, des interactions et des performances sur appareil Android.
 
-**Correction enregistrée :** la sauvegarde de position acceptait auparavant seulement les coordonnées à ±200 m alors que le terrain généré mesure 600 × 600 m. La limite de position sûre est maintenant portée à ±298 m, à l'intérieur des murs de bordure placés à ±301 m. Cette correction est enregistrée dans `LocalGameSaveManager.cs`, mais elle doit encore être vérifiée dans Unity et sur Android.
+**Corrections enregistrées :** la sauvegarde de position acceptait auparavant seulement les coordonnées à ±200 m alors que le terrain généré mesure 600 × 600 m. La limite de position sûre est maintenant portée à ±298 m, à l'intérieur des murs de bordure placés à ±301 m. La santé du joueur est également sauvegardée localement à intervalles courts et lors de la mise en arrière-plan/fermeture, puis restaurée au démarrage. Une valeur de santé nulle n'écrase pas la dernière sauvegarde vivante, afin de laisser fonctionner la réapparition. Ces changements de sauvegarde doivent encore être vérifiés dans Unity et sur Android.
 
 Le multijoueur ne commence qu'après validation de cette liste. Les données locales devront ensuite être migrées vers un modèle de sauvegarde serveur autoritaire, sans rendre la connexion obligatoire pour le mode hors-ligne.
 
