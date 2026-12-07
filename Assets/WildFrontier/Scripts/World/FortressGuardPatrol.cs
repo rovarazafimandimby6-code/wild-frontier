@@ -30,6 +30,7 @@ namespace WildFrontier.World
 
         private void Awake()
         {
+            SanitizeSettings();
             health = GetComponent<HealthComponent>();
             if (health != null) health.Died += HandleDeath;
         }
@@ -80,6 +81,23 @@ namespace WildFrontier.World
         private float nextDistanceCheckTime;
         private bool outsideSimulationRange;
 
+        private void OnValidate() { SanitizeSettings(); }
+
+        private void SanitizeSettings()
+        {
+            patrolRadius = Mathf.Clamp(patrolRadius, 0.1f, 30f);
+            moveSpeed = Mathf.Clamp(moveSpeed, 0.1f, 5f);
+            turnSpeed = Mathf.Clamp(turnSpeed, 0.1f, 20f);
+            pauseAtWaypoint = Mathf.Clamp(pauseAtWaypoint, 0f, 15f);
+            threatDetectionRange = Mathf.Clamp(threatDetectionRange, 1f, 60f);
+            postScanArc = Mathf.Clamp(postScanArc, 15f, 120f);
+            threatScanInterval = Mathf.Clamp(threatScanInterval, 0.1f, 3f);
+            alertHoldDuration = Mathf.Clamp(alertHoldDuration, 0.1f, 15f);
+            guardAttackRange = Mathf.Clamp(guardAttackRange, 0.1f, 5f);
+            guardAttackDamage = Mathf.Clamp(guardAttackDamage, 0f, 100f);
+            guardAttackCooldown = Mathf.Clamp(guardAttackCooldown, 0.1f, 10f);
+        }
+
         public void SetSpear(Transform spear)
         {
             spearTransform = spear;
@@ -128,10 +146,11 @@ namespace WildFrontier.World
             if (Time.time >= nextDistanceCheckTime)
             {
                 nextDistanceCheckTime = Time.time + 1.5f;
-                if (playerTransform == null)
+                if (playerTransform == null || !playerTransform.gameObject.activeInHierarchy)
                 {
                     GameObject player = GameObject.FindGameObjectWithTag("Player");
                     if (player != null) playerTransform = player.transform;
+                    else playerTransform = null;
                 }
                 outsideSimulationRange = playerTransform != null &&
                     (playerTransform.position - transform.position).sqrMagnitude > 90f * 90f;
@@ -148,7 +167,7 @@ namespace WildFrontier.World
                     if (threatDirection.sqrMagnitude > 0.01f)
                     {
                         Quaternion alertRotation = Quaternion.LookRotation(threatDirection, Vector3.up);
-                        transform.rotation = Quaternion.Slerp(transform.rotation, alertRotation, turnSpeed * Time.deltaTime);
+                        transform.rotation = Quaternion.Slerp(transform.rotation, alertRotation, 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
                     }
 
                     if (threatDirection.magnitude <= guardAttackRange && Time.time >= nextGuardAttackTime)
@@ -196,7 +215,7 @@ namespace WildFrontier.World
 
             direction.Normalize();
             Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
             transform.position = Vector3.MoveTowards(transform.position,
                 waypoints[waypointIndex], moveSpeed * Time.deltaTime);
         }
@@ -216,7 +235,7 @@ namespace WildFrontier.World
                 if (direction.sqrMagnitude > 0.01f)
                 {
                     Quaternion facing = Quaternion.LookRotation(direction.normalized, Vector3.up);
-                    transform.rotation = Quaternion.Slerp(transform.rotation, facing, turnSpeed * Time.deltaTime);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, facing, 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
                 }
                 transform.position = Vector3.MoveTowards(transform.position, destination, moveSpeed * 2.1f * Time.deltaTime);
                 return;
@@ -284,7 +303,7 @@ namespace WildFrontier.World
         {
             float sweep = Mathf.Sin(Time.time * 0.42f) * (postScanArc * 0.5f);
             Quaternion desired = Quaternion.Euler(0f, watchBaseYaw + postScanOffset + sweep, 0f);
-            transform.rotation = Quaternion.Slerp(transform.rotation, desired, turnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, desired, 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
         }
     }
 }
