@@ -24,6 +24,7 @@ namespace WildFrontier.Enemies
 
         private HealthComponent health;
         private BasicEnemyAI ai;
+        private float deathDespawnTimer = -1f;
 
         private void Awake()
         {
@@ -55,6 +56,15 @@ namespace WildFrontier.Enemies
         private void Update()
         {
             if (!IsSpawned || !IsServer || health == null) return;
+
+            if (!health.IsAlive)
+            {
+                if (deathDespawnTimer < 0f) deathDespawnTimer = Time.unscaledTime + 2f;
+                if (Time.unscaledTime >= deathDespawnTimer)
+                    GetComponent<NetworkObject>().Despawn(true);
+                return;
+            }
+
             if (!Mathf.Approximately(replicatedHealth.Value, health.CurrentHealth))
                 replicatedHealth.Value = health.CurrentHealth;
         }
