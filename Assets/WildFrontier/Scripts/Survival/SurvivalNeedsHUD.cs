@@ -11,6 +11,7 @@ namespace WildFrontier.Survival
         private Text status;
         private Button eatButton;
         private Button drinkButton;
+        private GameObject uiRoot;
 
         public void Initialize(SurvivalNeedsController controller, Transform hudParent)
         {
@@ -19,11 +20,20 @@ namespace WildFrontier.Survival
             inventory = needs != null ? needs.GetComponent<SurvivalInventory>() : null;
             BindEvents();
 
-            status = CreateText(hudParent, "Survival Needs Status",
+            if (uiRoot != null) Destroy(uiRoot);
+            uiRoot = new GameObject("Survival Needs HUD Root", typeof(RectTransform));
+            uiRoot.transform.SetParent(hudParent, false);
+            RectTransform rootRect = uiRoot.GetComponent<RectTransform>();
+            rootRect.anchorMin = Vector2.zero;
+            rootRect.anchorMax = Vector2.one;
+            rootRect.offsetMin = Vector2.zero;
+            rootRect.offsetMax = Vector2.zero;
+
+            status = CreateText(uiRoot.transform, "Survival Needs Status",
                 new Vector2(0.99f, 0.93f), new Vector2(0.99f, 0.93f),
                 new Vector2(390f, 70f), 17, TextAnchor.MiddleRight);
-            eatButton = CreateButton(hudParent, "MANGER", new Vector2(0.91f, 0.85f));
-            drinkButton = CreateButton(hudParent, "BOIRE", new Vector2(0.91f, 0.78f));
+            eatButton = CreateButton(uiRoot.transform, "MANGER", new Vector2(0.91f, 0.85f));
+            drinkButton = CreateButton(uiRoot.transform, "BOIRE", new Vector2(0.91f, 0.78f));
             eatButton.onClick.AddListener(EatBestAvailableFood);
             drinkButton.onClick.AddListener(Drink);
             Refresh();
