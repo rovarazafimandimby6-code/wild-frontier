@@ -8,13 +8,16 @@ namespace WildFrontier.Animation
         [SerializeField, Min(0f)] private float walkBobHeight = 0.012f;
         [SerializeField, Min(0f)] private float runBobHeight = 0.024f;
         [SerializeField, Min(0f)] private float leanAngle = 5f;
-        [SerializeField, Min(0.1f)] private float animationSpeed = 8f;
+        [SerializeField, Range(1.8f, 3.8f)] private float strideLength = 2.75f;
+        [SerializeField, Min(0.05f)] private float movementSmoothing = 0.12f;
 
         private Vector3 baseLocalPosition;
         private Quaternion baseLocalRotation;
         private Vector3 lastPosition;
         private float phase;
         private float bobVelocity;
+        private float movementBlend;
+        private float movementBlendVelocity;
 
         public void Initialize(Transform visual)
         {
@@ -51,20 +54,28 @@ namespace WildFrontier.Animation
 
             float speed = horizontalVelocity.magnitude;
             float normalizedSpeed = Mathf.Clamp01(speed / 5.2f);
+            movementBlend = Mathf.SmoothDamp(movementBlend, normalizedSpeed,
+                ref movementBlendVelocity, movementSmoothing);
 
-            if (speed > 0.12f)
-                phase += Time.deltaTime * animationSpeed * Mathf.Lerp(0.65f, 1.45f, normalizedSpeed);
-            else
-                phase = Mathf.Lerp(phase, 0f, Time.deltaTime * 5f);
+            // Use the same speed-to-stride relationship as the limb animator.
+            // This keeps torso bob in step with the feet instead of running on
+            // an unrelated fixed-frequency oscillator.
+            if (speed > 0.08f)
+            {
+                float effectiveStride = Mathf.Lerp(strideLength * 1.12f,
+                    strideLength * 0.88f, normalizedSpeed);
+                phase += Time.deltaTime * speed / Mathf.Max(1.4f, effectiveStride) * Mathf.PI * 2f;
+            }
 
-            float bobAmount = Mathf.Lerp(walkBobHeight, runBobHeight, normalizedSpeed);
-            float bob = speed > 0.12f ? Mathf.Abs(Mathf.Sin(phase * 2f)) * bobAmount : 0f;
+            float bobAmount = Mathf.Lerp(walkBobHeight, runBobHeight, movementBlend);
+            float bob = Mathf.Abs(Mathf.Sin(phase * 2f)) * bobAmount * movementBlend;
             float smoothedBob = Mathf.SmoothDamp(visualRoot.localPosition.y - baseLocalPosition.y,
                 bob, ref bobVelocity, 0.08f);
             visualRoot.localPosition = baseLocalPosition + Vector3.up * smoothedBob;
 
-            float sideLean = Mathf.Clamp(Vector3.Dot(transform.InverseTransformDirection(horizontalVelocity) * 1.5f, Vector3.right), -leanAngle, leanAngle);
-            float forwardLean = -normalizedSpeed * leanAngle;
+            Vector3 localVelocity = transform.InverseTransformDirection(horizontalVelocity);
+            float sideLean = Mathf.Clamp(localVelocity.x * 1.35f, -leanAngle, leanAngle);
+            float forwardLean = -Mathf.Clamp(localVelocity.z / 5.2f, 0f, 1f) * leanAngle;
             Quaternion desiredRotation = baseLocalRotation * Quaternion.Euler(forwardLean, 0f, -sideLean);
             visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, desiredRotation,
                 1f - Mathf.Exp(-10f * Time.deltaTime));
