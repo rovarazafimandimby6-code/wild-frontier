@@ -8,6 +8,8 @@ namespace WildFrontier.Survival
         [SerializeField, Min(1f)] private float placementDistance = 2.2f;
         [SerializeField] private LayerMask groundMask = ~0;
         private GameObject deployedTent;
+        private Material tentCanvasMaterial;
+        private Material tentPoleMaterial;
         private const string TentPlacedKey = "WildFrontier.V1.TentPlaced";
         private const string TentXKey = "WildFrontier.V1.TentX";
         private const string TentYKey = "WildFrontier.V1.TentY";
@@ -43,7 +45,8 @@ namespace WildFrontier.Survival
                 return false;
             }
 
-            Vector3 forward = transform.forward;
+            Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
             Vector3 origin = transform.position + forward * placementDistance + Vector3.up * 2f;
             if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 5f, groundMask,
                 QueryTriggerInteraction.Ignore))
@@ -82,6 +85,7 @@ namespace WildFrontier.Survival
 
             Destroy(deployedTent);
             deployedTent = null;
+            ReleaseTentMaterials();
             PlayerPrefs.DeleteKey(TentPlacedKey);
             PlayerPrefs.DeleteKey(TentXKey);
             PlayerPrefs.DeleteKey(TentYKey);
@@ -90,6 +94,16 @@ namespace WildFrontier.Survival
             PlayerPrefs.Save();
             message = "Tente pliée et rangée dans le sac.";
             return true;
+        }
+
+        private void OnDestroy() { ReleaseTentMaterials(); }
+
+        private void ReleaseTentMaterials()
+        {
+            if (tentCanvasMaterial != null) Destroy(tentCanvasMaterial);
+            if (tentPoleMaterial != null) Destroy(tentPoleMaterial);
+            tentCanvasMaterial = null;
+            tentPoleMaterial = null;
         }
 
         private void RestoreDeployedTent()
@@ -136,8 +150,11 @@ namespace WildFrontier.Survival
             GameObject root = new GameObject("Portable Survival Tent");
             root.transform.SetPositionAndRotation(position, rotation);
 
-            Material canvas = CreateMaterial(new Color(0.31f, 0.34f, 0.24f));
-            Material poles = CreateMaterial(new Color(0.19f, 0.15f, 0.11f));
+            ReleaseTentMaterials();
+            tentCanvasMaterial = CreateMaterial(new Color(0.31f, 0.34f, 0.24f));
+            tentPoleMaterial = CreateMaterial(new Color(0.19f, 0.15f, 0.11f));
+            Material canvas = tentCanvasMaterial;
+            Material poles = tentPoleMaterial;
             CreatePart(root.transform, "Tent Canopy", PrimitiveType.Cube,
                 new Vector3(0f, 0.9f, 0f), new Vector3(2.4f, 0.12f, 2.8f), canvas);
             CreatePart(root.transform, "Tent Ridge", PrimitiveType.Cylinder,
@@ -177,6 +194,8 @@ namespace WildFrontier.Survival
         {
             Shader shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null) return null;
             Material material = new Material(shader);
             material.color = color;
             return material;
