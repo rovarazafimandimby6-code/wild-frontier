@@ -73,7 +73,7 @@ namespace WildFrontier.Exploration
             for (int i = 0; i < missions.Length; i++)
             {
                 Mission mission = missions[i];
-                summary += "\\n" + (mission.IsComplete ? "[TERMINÉ] " : "[EN COURS] ")
+                summary += "\n" + (mission.IsComplete ? "[TERMINÉ] " : "[EN COURS] ")
                     + mission.title + " : " + mission.progress + "/" + mission.target;
             }
             return summary;
