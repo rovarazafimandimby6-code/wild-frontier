@@ -12,6 +12,7 @@ namespace WildFrontier.Exploration
     [RequireComponent(typeof(Collider))]
     public sealed class ExpeditionSupplyCache : MonoBehaviour
     {
+        public static event Action<SurvivalInventory.Item, int> ItemsRecovered;
         [Serializable]
         public sealed class LootEntry
         {
@@ -98,6 +99,7 @@ namespace WildFrontier.Exploration
                     continue;
 
                 recovered += remaining[i];
+                ItemsRecovered?.Invoke(loot[i].item, remaining[i]);
                 remaining[i] = 0;
                 SaveEntry(i);
             }
