@@ -72,6 +72,9 @@ namespace WildFrontier.World
             clues.Add(new StoryClue("lake_coordinates", "Le dernier relevé",
                 "Sous les débris du pont, tu trouves une carte annotée. Les coordonnées pointent vers le refuge central. Au dos : « Le danger n'est pas arrivé ici. Il était déjà parmi nous. »",
                 new Vector3(-220f, 0f, -225f), 12f));
+            clues.Add(new StoryClue("refuge_source", "La voix du refuge",
+                "Le poste du refuge s'allume sans alimentation. L'enregistrement démarre avec ta propre voix : « Si tu écoutes ceci, ne laisse personne ouvrir la porte du sous-sol. » Tu n'as jamais enregistré ce message. Le dossier suivant est verrouillé.",
+                Vector3.zero, 9f));
         }
 
         private void LoadJournal()
@@ -99,6 +102,7 @@ namespace WildFrontier.World
 
             eventPanel = CreatePanel(parent, "Story Event Panel", new Vector2(0.5f, 0.36f),
                 new Vector2(900f, 220f), new Color(0.018f, 0.025f, 0.03f, 0.96f));
+            eventPanel.GetComponent<Image>().raycastTarget = false;
             eventText = CreateText(eventPanel.transform, "Story Event Text", 24, new Vector2(0.5f, 0.5f),
                 new Vector2(840f, 190f), TextAnchor.MiddleCenter, new Color(0.91f, 0.89f, 0.81f));
             eventPanel.SetActive(false);
@@ -170,6 +174,8 @@ namespace WildFrontier.World
             for (int i = 0; i < clues.Count; i++)
             {
                 StoryClue clue = clues[i];
+                if (i == clues.Count - 1 && discoveredCount < clues.Count - 1)
+                    continue;
                 string key = SavePrefix + clue.id;
                 if (PlayerPrefs.GetInt(key, 0) == 1)
                     continue;
@@ -208,8 +214,10 @@ namespace WildFrontier.World
             else if (discoveredCount < clues.Count)
                 objectiveText.text = "ENQUÊTE  •  " + discoveredCount + " / " + clues.Count
                     + " indices retrouvés  •  Consulte le carnet";
+            else if (discoveredCount < clues.Count)
+                objectiveText.text = "RETOUR AU REFUGE  •  La dernière fréquence attend sous le poste radio";
             else
-                objectiveText.text = "CHAPITRE I TERMINÉ  •  Le signal vient du refuge...";
+                objectiveText.text = "CHAPITRE I TERMINÉ  •  Le sous-sol doit rester fermé...";
         }
 
         private void ToggleJournal()
