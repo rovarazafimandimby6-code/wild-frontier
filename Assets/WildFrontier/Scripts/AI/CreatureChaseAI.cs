@@ -22,11 +22,25 @@ namespace WildFrontier.AI
         private NavMeshAgent agent;
         private State state;
         private float nextAttackTime;
+        private float nextDestinationUpdate;
+        private Vector3 lastDestination;
+        private bool hasDestination;
 
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
-            agent.stoppingDistance = Mathf.Max(0.1f, attackRange * 0.8f);
+            SanitizeSettings();
+            if (agent != null) agent.stoppingDistance = Mathf.Max(0.1f, attackRange * 0.8f);
+        }
+
+        private void OnValidate() { SanitizeSettings(); }
+
+        private void SanitizeSettings()
+        {
+            detectionRange = IsFinite(detectionRange) ? Mathf.Clamp(detectionRange, 1f, 80f) : 13f;
+            attackRange = IsFinite(attackRange) ? Mathf.Clamp(attackRange, 0.2f, 5f) : 1.7f;
+            damage = IsFinite(damage) ? Mathf.Clamp(damage, 0f, 200f) : 12f;
+            attackCooldown = IsFinite(attackCooldown) ? Mathf.Clamp(attackCooldown, 0.2f, 10f) : 1.4f;
         }
 
         private void Update()
@@ -34,7 +48,7 @@ namespace WildFrontier.AI
             if (target == null || (targetHealth != null && !targetHealth.IsAlive))
             {
                 SetState(State.Idle);
-                if (agent.isOnNavMesh) agent.ResetPath();
+                if (agent != null && agent.isOnNavMesh && agent.hasPath) agent.ResetPath();
                 return;
             }
 
@@ -56,7 +70,15 @@ namespace WildFrontier.AI
             else
             {
                 SetState(State.Chase);
-                if (agent.isOnNavMesh) agent.SetDestination(target.position);
+                if (agent != null && agent.isOnNavMesh &&
+                    (Time.time >= nextDestinationUpdate || !hasDestination ||
+                     (target.position - lastDestination).sqrMagnitude >= 0.16f))
+                {
+                    agent.SetDestination(target.position);
+                    lastDestination = target.position;
+                    hasDestination = true;
+                    nextDestinationUpdate = Time.time + 0.2f;
+                }
             }
         }
 
@@ -73,7 +95,8 @@ namespace WildFrontier.AI
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.001f) return;
             Quaternion desired = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.Slerp(transform.rotation, desired, 10f * Time.deltaTime);
+            float turnBlend = 1f - Mathf.Exp(-10f * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, desired, turnBlend);
         }
 
         private void SetState(State next)
@@ -91,6 +114,13 @@ namespace WildFrontier.AI
         {
             target = newTarget;
             targetHealth = health;
+            hasDestination = false;
+            nextDestinationUpdate = 0f;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
     }
 }
