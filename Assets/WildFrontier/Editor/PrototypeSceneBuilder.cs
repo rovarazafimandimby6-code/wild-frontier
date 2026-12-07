@@ -2903,6 +2903,10 @@ namespace WildFrontier.EditorTools
                 WildFrontier.Survival.SurvivalInventory.Item.MedicalHerb, 4, herb);
             CreateSurvivalPickup("water_desert_01", "Réserve d'eau du désert", new Vector3(82f, 0f, 107f),
                 WildFrontier.Survival.SurvivalInventory.Item.Water, 3, water);
+            CreateSurvivalPickup("dirty_water_river_01", "Eau brute de la rivière", new Vector3(52f, 0f, -53f),
+                WildFrontier.Survival.SurvivalInventory.Item.DirtyWater, 3, water);
+            CreateSurvivalPickup("dirty_water_marsh_01", "Eau stagnante du marais", new Vector3(-132f, 0f, 44f),
+                WildFrontier.Survival.SurvivalInventory.Item.DirtyWater, 2, water);
             CreateSurvivalPickup("cloth_ruins_01", "Tissus récupérables des ruines", new Vector3(-48f, 0f, -9f),
                 WildFrontier.Survival.SurvivalInventory.Item.Cloth, 2, cloth);
             CreateSurvivalPickup("herb_forest_01", "Plantes médicinales de la forêt", new Vector3(-112f, 0f, 86f),
