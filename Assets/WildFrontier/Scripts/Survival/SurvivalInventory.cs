@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using WildFrontier.Combat;
 
@@ -14,8 +15,17 @@ namespace WildFrontier.Survival
         public float CurrentWeight { get; private set; }
         public bool CanCraftBandage => Count(Item.Cloth) >= 1 && Count(Item.MedicalHerb) >= 2;
         public bool CanUseBandage => Count(Item.Bandage) > 0;
+        public event Action InventoryChanged;
 
-        private void Awake() { RecalculateWeight(); }
+        private void Awake() { SanitizeSettings(); RecalculateWeight(); }
+
+        private void OnValidate() { SanitizeSettings(); }
+
+        private void SanitizeSettings()
+        {
+            maximumWeight = !float.IsNaN(maximumWeight) && !float.IsInfinity(maximumWeight)
+                ? Mathf.Clamp(maximumWeight, 4f, 250f) : 24f;
+        }
 
         public int Count(Item item) => Mathf.Clamp(PlayerPrefs.GetInt(Prefix + item, 0), 0, 999);
 
@@ -39,7 +49,12 @@ namespace WildFrontier.Survival
                 return false;
             }
 
-            amount = Mathf.Clamp(amount, 1, 99);
+            if (amount <= 0)
+            {
+                message = "Quantité invalide.";
+                return false;
+            }
+            amount = Mathf.Min(amount, 99);
             int availableCapacity = 999 - Count(item);
             amount = Mathf.Min(amount, availableCapacity);
             if (amount <= 0)
@@ -59,6 +74,7 @@ namespace WildFrontier.Survival
             PlayerPrefs.SetInt(Prefix + item, Count(item) + amount);
             PlayerPrefs.Save();
             RecalculateWeight();
+            InventoryChanged?.Invoke();
             message = "+" + amount + " " + ItemLabel(item) + " récupéré(s).";
             return true;
         }
@@ -71,7 +87,12 @@ namespace WildFrontier.Survival
                 return false;
             }
 
-            amount = Mathf.Clamp(amount, 1, 99);
+            if (amount <= 0)
+            {
+                message = "Quantité invalide.";
+                return false;
+            }
+            amount = Mathf.Min(amount, 99);
             int available = Count(item);
             if (available < amount)
             {
@@ -81,6 +102,7 @@ namespace WildFrontier.Survival
             PlayerPrefs.SetInt(Prefix + item, available - amount);
             PlayerPrefs.Save();
             RecalculateWeight();
+            InventoryChanged?.Invoke();
             message = ItemLabel(item) + " utilisé(s).";
             return true;
         }
@@ -102,6 +124,7 @@ namespace WildFrontier.Survival
             PlayerPrefs.SetInt(Prefix + Item.Bandage, Count(Item.Bandage) + 1);
             PlayerPrefs.Save();
             RecalculateWeight();
+            InventoryChanged?.Invoke();
             message = "Bandage fabriqué : 1 tissu et 2 herbes consommés.";
             return true;
         }
