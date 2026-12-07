@@ -126,6 +126,17 @@ namespace WildFrontier.Combat
 
             if (selectedEnemy == null) return true;
             HealthComponent targetHealth = selectedEnemy.GetComponent<HealthComponent>();
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+            {
+                NetworkBasicEnemyCombat networkEnemy =
+                    selectedEnemy.GetComponent<NetworkBasicEnemyCombat>();
+                if (networkEnemy != null && networkEnemy.IsSpawned)
+                    networkEnemy.RequestMeleeDamage(finalDamage);
+
+                // Local-only scene enemies must not be mutated by a multiplayer client.
+                return true;
+            }
+
             if (targetHealth != null && targetHealth.IsAlive)
             {
                 targetHealth.ApplyDamage(finalDamage);
