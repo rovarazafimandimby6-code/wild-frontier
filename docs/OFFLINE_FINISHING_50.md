@@ -64,3 +64,60 @@ Ce registre est le plan de fermeture de la version hors ligne. Un lot n'est déc
 
 ## Critère de fermeture
 La version hors ligne n'est pas déclarée finalisée tant que les 50 lots ne sont pas vérifiés, que le projet ne compile pas sous la version Unity cible et qu'un APK Android réel n'a pas passé les tests de lancement, sauvegarde, reprise et session prolongée. Le multijoueur reste reporté jusque-là.
+
+
+## Série de 50 retouches techniques enregistrées sur `dev`
+
+Ces 50 retouches ont été écrites dans le dépôt et réparties en 10 commits successifs. Elles constituent du durcissement de code, pas la validation fonctionnelle des 50 lots ci-dessus. Contrôle statique effectué : les 10 fichiers modifiés ont des délimiteurs équilibrés. **Compilation Unity, tests Play Mode et test APK restent à faire.**
+
+1. Assainissement de l'intervalle de sauvegarde locale contre NaN/Infinity.
+2. Assainissement du seuil de déplacement avant sauvegarde.
+3. Vérification de la santé maximale avant restauration.
+4. Restauration de l'état activé/désactivé initial du CharacterController.
+5. Vérification de l'angle vertical avant écriture de la position.
+6. Ajout d'un contrôle numérique commun pour les coordonnées et paramètres de sauvegarde.
+7. Protection des réglages de sauvegarde lors de l'édition dans Unity.
+8. Protection du compteur d'objectifs contre les entrées nulles.
+9. Génération d'un identifiant de mission de secours.
+10. Génération d'un titre de mission de secours.
+11. Ignorer les missions nulles lors de la création du résumé.
+12. Refuser les quantités de récupération nulles ou négatives.
+13. Ignorer les objectifs invalides pendant la progression.
+14. Recherche d'identifiant de mission sans déréférencer une entrée nulle.
+15. Nettoyage de l'identifiant d'un dépôt lors de sa configuration.
+16. Nettoyage du nom affiché du dépôt.
+17. Ignorer les entrées de butin nulles ou avec enum invalide.
+18. Réparer les quantités de butin absentes d'une cache déjà générée.
+19. Neutraliser les entrées de butin invalides pendant la génération.
+20. Validation centralisée de la configuration des caches.
+21. Protection du compteur de contribution contre les valeurs négatives.
+22. Bornage du total affiché dans la réserve de la forteresse.
+23. Dimension minimale du déclencheur du dépôt.
+24. Bornage des quantités stockées par ressource.
+25. Protection du total de contribution contre le dépassement d'entier.
+26. Validation des distances et durées du feu de camp.
+27. Plafond de combustible pour éviter une réserve infinie.
+28. Refus de traiter l'eau avec un état de combustible invalide.
+29. Coût de combustible explicite pour cuire un repas.
+30. Déduction du combustible uniquement après cuisson réussie.
+31. Persistance locale de l'emplacement de la tente déployée.
+32. Restauration de la tente au redémarrage hors ligne.
+33. Validation des coordonnées sauvegardées de la tente.
+34. Suppression propre des données de tente lors du rangement.
+35. Normalisation des seuils de blessure.
+36. Cohérence entre seuil critique et seuil blessé.
+37. Protection du calcul de ratio de santé contre les valeurs non finies.
+38. Bornage de la vitesse, accélération et rotation de navigation.
+39. Vérification de l'agent avant mise à jour de poursuite.
+40. Réinitialisation de la destination lorsque la cible sort de portée.
+41. Enregistrement de la destination uniquement si SetDestination réussit.
+42. Nettoyage du chemin de navigation à la désactivation.
+43. Garde contre un agent de navigation désactivé.
+44. Validation des paramètres du déplacement du joueur.
+45. Bornage des multiplicateurs de progression d'endurance.
+46. Repli de direction lorsque la caméra pointe verticalement.
+47. Réduction des valeurs non valides dans les réglages de déplacement.
+48. Adaptation du taux d'images pour les appareils Android à mémoire modeste.
+49. Abaissement de la qualité lorsque Android signale une mémoire faible.
+50. Désabonnement propre de l'événement mémoire faible à la désactivation.
+
