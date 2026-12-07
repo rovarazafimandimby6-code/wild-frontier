@@ -52,6 +52,8 @@ namespace WildFrontier.World
                 totalXP > 1000000000 - experienceReward ? 1000000000 : totalXP + experienceReward);
             PlayerPrefs.Save();
             reward = experienceReward;
+            if (FrontierCharacterProgression.Instance != null)
+                FrontierCharacterProgression.Instance.AddExperience(experienceReward);
             return true;
         }
     }
