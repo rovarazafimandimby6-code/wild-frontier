@@ -28,6 +28,7 @@ namespace WildFrontier.InputSystem
                     (sprintHeld || (sprintWhileJoystickHeld && movementJoystick.IsPressed));
                 playerMotor.SetMoveInput(movement);
                 playerMotor.SetSprint(sprint);
+                WildFrontier.World.RideableTransportController.CurrentMountedVehicle?.SetDriveInput(movement);
             }
 
             if (lookArea != null && cameraRig != null)
@@ -38,6 +39,7 @@ namespace WildFrontier.InputSystem
         {
             playerMotor?.SetMoveInput(Vector2.zero);
             playerMotor?.SetSprint(false);
+            WildFrontier.World.RideableTransportController.CurrentMountedVehicle?.SetDriveInput(Vector2.zero);
             sprintHeld = false;
             cameraRig?.SetLookInput(Vector2.zero);
         }
