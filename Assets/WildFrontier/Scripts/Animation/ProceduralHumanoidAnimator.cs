@@ -6,9 +6,6 @@ namespace WildFrontier.Animation
     {
         [SerializeField, Min(0f)] private float walkSwingAngle = 24f;
         [SerializeField, Min(0f)] private float runSwingAngle = 38f;
-        [SerializeField, Min(0.1f)] private float walkFrequency = 7f;
-        [SerializeField, Min(0.1f)] private float runFrequency = 10f;
-
         private CharacterController controller;
         private Transform leftArm;
         private Transform rightArm;
@@ -33,6 +30,7 @@ namespace WildFrontier.Animation
         private float rightFootOffset;
         private float leftFootOffsetVelocity;
         private float rightFootOffsetVelocity;
+        private readonly RaycastHit[] footProbeHits = new RaycastHit[8];
 
         public void Initialize(Transform leftArmPivot, Transform rightArmPivot,
             Transform leftLegPivot, Transform rightLegPivot)
@@ -128,11 +126,34 @@ namespace WildFrontier.Animation
             // and the character's upper body from being mistaken for the ground.
             Vector3 bootBottom = leg.TransformPoint(new Vector3(0f, -0.39f, 0f));
             Vector3 origin = bootBottom + Vector3.up * footProbeHeight;
-            if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit,
-                footProbeDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            int hitCount = Physics.RaycastNonAlloc(origin, Vector3.down, footProbeHits,
+                footProbeDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+            // Ignore this actor's own CharacterController and visual colliders.
+            // RaycastNonAlloc avoids per-frame garbage from RaycastAll.
+            float nearestDistance = float.MaxValue;
+            int nearestIndex = -1;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider candidate = footProbeHits[i].collider;
+                if (candidate == null || candidate.transform == transform ||
+                    candidate.transform.IsChildOf(transform))
+                    continue;
+
+                if (footProbeHits[i].normal.y < 0.45f)
+                    continue;
+
+                if (footProbeHits[i].distance < nearestDistance)
+                {
+                    nearestDistance = footProbeHits[i].distance;
+                    nearestIndex = i;
+                }
+            }
+
+            if (nearestIndex < 0)
                 return 0f;
 
-            float desiredBottom = hit.point.y + footClearance;
+            float desiredBottom = footProbeHits[nearestIndex].point.y + footClearance;
             float correction = desiredBottom - bootBottom.y;
             return Mathf.Clamp(correction, -maxFootAdjustment, maxFootAdjustment);
         }
