@@ -188,6 +188,9 @@ namespace WildFrontier.World
                 PlayerPrefs.Save();
                 discoveredCount++;
                 journalEntries.Add(clue.title + "\n" + clue.body);
+                FrontierCharacterProgression progression = player.GetComponent<FrontierCharacterProgression>();
+                if (progression != null)
+                    progression.AddExperience(65);
                 ShowStoryEvent(clue);
                 RefreshObjective();
                 return;
