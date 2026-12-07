@@ -31,6 +31,15 @@ namespace WildFrontier.Exploration
         private SurvivalInventory nearbyInventory;
         private const string Prefix = "WildFrontier.ExpeditionCache.";
 
+        public void Configure(string uniqueSiteId, string label, LootEntry[] entries)
+        {
+            siteId = uniqueSiteId;
+            displayName = label;
+            loot = entries ?? new LootEntry[0];
+            remaining = null;
+            EnsureState();
+        }
+
         public bool IsDepleted
         {
             get
