@@ -72,6 +72,21 @@ La branche contient maintenant les briques locales suivantes :
 
 **Limites :** ce système est encore local à un appareil et ne représente pas encore une expédition de bataillon synchronisée entre joueurs. Il n'y a pas encore de gestion d'équipe, de trajet planifié, de dépôt collectif ni d'interface tactile de fouille ou d'affichage visuel des objectifs. Ces éléments devront être reliés au serveur autoritaire avant le multijoueur. La génération de scène, les collisions et l'interaction doivent être testées dans Unity et sur Android.
 
+## Clôture de la version hors-ligne avant le multijoueur
+
+La version hors-ligne est le jalon prioritaire. Elle doit être jouable sans compte ni connexion réseau et conserver localement la progression du personnage. Le périmètre de validation avant toute intégration réseau est :
+
+- Démarrage direct de la scène jouable et commandes tactiles Android.
+- Déplacement, caméra, collisions, combat, dégâts, mort et réapparition.
+- Faim, soif, fatigue, blessures, soins, abris, feu, cuisine, eau potable et vêtements.
+- Inventaire, collecte, artisanat, expéditions, dépôts, progression RPG et activités du monde.
+- Sauvegarde/reprise après fermeture et mise en arrière-plan, y compris dans les secteurs éloignés.
+- Vérification de la carte complète, des limites physiques, des interactions et des performances sur appareil Android.
+
+**Correction enregistrée :** la sauvegarde de position acceptait auparavant seulement les coordonnées à ±200 m alors que le terrain généré mesure 600 × 600 m. La limite de position sûre est maintenant portée à ±298 m, à l'intérieur des murs de bordure placés à ±301 m. Cette correction est enregistrée dans `LocalGameSaveManager.cs`, mais elle doit encore être vérifiée dans Unity et sur Android.
+
+Le multijoueur ne commence qu'après validation de cette liste. Les données locales devront ensuite être migrées vers un modèle de sauvegarde serveur autoritaire, sans rendre la connexion obligatoire pour le mode hors-ligne.
+
 ## État réel actuel
 
-La branche `dev` contient un prototype Unity essentiellement local/hors ligne. Le multijoueur, le serveur persistant et la synchronisation décrits ci-dessus sont des objectifs de développement, pas des fonctionnalités déjà validées. Aucun APK multijoueur fonctionnel n'est confirmé à ce stade.
+La branche `dev` contient un prototype Unity essentiellement local/hors ligne. Plusieurs systèmes de survie, d'exploration, de progression et de sauvegarde locale sont présents dans le code, mais leur intégration complète, leur équilibre et leur fonctionnement en jeu restent à tester. Le multijoueur, le serveur persistant et la synchronisation sont des objectifs ultérieurs, pas des fonctionnalités validées. Aucun APK final hors-ligne ou multijoueur n'est confirmé à ce stade.
