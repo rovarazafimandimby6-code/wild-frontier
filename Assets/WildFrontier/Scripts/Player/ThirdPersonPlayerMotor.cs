@@ -110,6 +110,16 @@ namespace WildFrontier.Player
         }
         public void SetSprint(bool pressed) => sprintRequested = pressed;
 
+        /// <summary>Spends stamina for actions such as dodging.</summary>
+        public bool TryConsumeStamina(float amount)
+        {
+            if (!IsFinite(amount) || amount <= 0f || currentStamina < amount) return false;
+            currentStamina = Mathf.Max(0f, currentStamina - amount);
+            lastSprintTime = Time.time;
+            if (currentStamina <= 0.01f) exhausted = true;
+            return true;
+        }
+
         private void Update()
         {
             bool movingWithIntent = moveInput.sqrMagnitude > 0.04f;
