@@ -63,9 +63,10 @@ La branche contient maintenant les briques locales suivantes :
 - Chaque cache possède une table de butin dédiée : ressources de survie, nourriture, médicaments, matériaux, pièces mécaniques, semences, données et artefacts.
 - Le contenu est généré lors de la première fouille puis conservé localement par identifiant de site. Un joueur peut revenir après avoir libéré de la place dans son sac pour récupérer le butin restant.
 - La fouille prototype se déclenche avec la touche E à proximité. Les quantités sont soumises au poids et à la capacité de l'inventaire.
-- De nouveaux types d'objets ont été ajoutés à l'inventaire : artefact ancien, données de recherche, pièces mécaniques, semences et médicaments.
+- Un suivi local de six objectifs de récupération est attaché au joueur : conserves, médicaments, pièces mécaniques, artefacts, données de recherche et semences. Les quantités récupérées depuis les caches font progresser les objectifs et leur état est sauvegardé.
+- De nouveaux types d'objets ont été ajoutés à l'inventaire : artefact ancien, données de recherche, pièces mécaniques, semences et médicaments. Les retours d'inventaire affichent maintenant les bons noms pour ces objets.
 
-**Limites :** ce système est encore local à un appareil et ne représente pas encore une expédition de bataillon synchronisée entre joueurs. Il n'y a pas encore de gestion d'équipe, de trajet planifié, de dépôt collectif ni d'interface tactile de fouille. Ces éléments devront être reliés au serveur autoritaire avant le multijoueur. La génération de scène, les collisions et l'interaction doivent être testées dans Unity et sur Android.
+**Limites :** ce système est encore local à un appareil et ne représente pas encore une expédition de bataillon synchronisée entre joueurs. Il n'y a pas encore de gestion d'équipe, de trajet planifié, de dépôt collectif ni d'interface tactile de fouille ou d'affichage visuel des objectifs. Ces éléments devront être reliés au serveur autoritaire avant le multijoueur. La génération de scène, les collisions et l'interaction doivent être testées dans Unity et sur Android.
 
 ## État réel actuel
 
