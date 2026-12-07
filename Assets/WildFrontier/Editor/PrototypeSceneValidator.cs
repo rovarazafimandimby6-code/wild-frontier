@@ -82,6 +82,7 @@ namespace WildFrontier.EditorTools
                 RequireComponent<WildFrontier.World.LocalGameSaveManager>(player, ref errors);
                 RequireComponent<WildFrontier.World.FrontierAtmosphereController>(player, ref errors);
                 RequireComponent<WildFrontier.World.FrontierCharacterProgression>(player, ref errors);
+                RequireComponent<WildFrontier.World.FrontierFactionReputation>(player, ref errors);
             }
 
             if (enemies < 5) { Debug.LogWarning("Wild Frontier validation: fewer than five enemy actors found."); warnings++; }
