@@ -79,7 +79,7 @@ namespace WildFrontier.Survival
                 return false;
 
             hunger = Mathf.Min(100f, hunger + 38f);
-            criticalTimer = 0f;
+            if (!IsCritical) criticalTimer = 0f;
             Save();
             NeedsChanged?.Invoke();
             message = "Vous mangez une ration. La faim diminue.";
@@ -98,7 +98,7 @@ namespace WildFrontier.Survival
                 return false;
 
             thirst = Mathf.Min(100f, thirst + 48f);
-            criticalTimer = 0f;
+            if (!IsCritical) criticalTimer = 0f;
             Save();
             NeedsChanged?.Invoke();
             message = "Vous buvez de l'eau. La déshydratation diminue.";
