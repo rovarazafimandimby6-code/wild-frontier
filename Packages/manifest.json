@@ -5,9 +5,9 @@
     "com.unity.modules.physics": "1.0.0",
     "com.unity.ugui": "1.0.0",
     "com.unity.netcode.gameobjects": "1.8.1",
-    "com.unity.transport": "2.2.1",
-    "com.unity.services.core": "1.12.0",
-    "com.unity.services.authentication": "3.2.0",
+    "com.unity.transport": "1.4.1",
+    "com.unity.services.core": "1.12.5",
+    "com.unity.services.authentication": "2.7.4",
     "com.unity.services.relay": "1.1.1"
   }
 }
