@@ -9,12 +9,13 @@ namespace WildFrontier.Survival
         [SerializeField] private SurvivalInventory.Item item;
         [SerializeField, Min(1)] private int amount = 1;
         [SerializeField] private string displayName = "Provisions";
-        private string SaveKey => "WildFrontier.V1.Survival.Pickup." + pickupId;
+        private string SaveKey => "WildFrontier.V1.Survival.Pickup." + pickupId.Trim();
+        private bool hasPersistentId => !string.IsNullOrWhiteSpace(pickupId);
 
         public void Configure(string id, string title, SurvivalInventory.Item pickupItem, int quantity)
         {
-            pickupId = id;
-            displayName = title;
+            pickupId = string.IsNullOrWhiteSpace(id) ? string.Empty : id.Trim();
+            displayName = string.IsNullOrWhiteSpace(title) ? "Provisions" : title.Trim();
             item = pickupItem;
             amount = Mathf.Clamp(quantity, 1, 99);
             SphereCollider trigger = GetComponent<SphereCollider>();
@@ -24,7 +25,8 @@ namespace WildFrontier.Survival
 
         private void Start()
         {
-            if (!string.IsNullOrEmpty(pickupId) && PlayerPrefs.GetInt(SaveKey, 0) == 1)
+            amount = Mathf.Clamp(amount, 1, 99);
+            if (hasPersistentId && PlayerPrefs.GetInt(SaveKey, 0) == 1)
                 gameObject.SetActive(false);
         }
 
@@ -36,8 +38,11 @@ namespace WildFrontier.Survival
 
             if (inventory.TryAdd(item, amount, out string message))
             {
-                PlayerPrefs.SetInt(SaveKey, 1);
-                PlayerPrefs.Save();
+                if (hasPersistentId)
+                {
+                    PlayerPrefs.SetInt(SaveKey, 1);
+                    PlayerPrefs.Save();
+                }
                 Debug.Log(displayName + " : " + message);
                 gameObject.SetActive(false);
             }
