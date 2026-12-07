@@ -20,6 +20,15 @@ namespace WildFrontier.Combat
             CurrentHealth = maxHealth;
         }
 
+        private void Start()
+        {
+            // Apply the survivor's Endurance bonus after every component has completed Awake.
+            WildFrontier.Progression.SurvivorProgression progression =
+                GetComponent<WildFrontier.Progression.SurvivorProgression>();
+            if (progression != null && progression.MaxHealthBonus > 0f)
+                SetMaxHealth(maxHealth + progression.MaxHealthBonus);
+        }
+
         public void SetMaxHealth(float value)
         {
             if (!IsFinite(value)) return;
