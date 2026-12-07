@@ -20,6 +20,16 @@ namespace WildFrontier.Survival
         {
             health = GetComponent<HealthComponent>();
             motor = GetComponent<ThirdPersonPlayerMotor>();
+            SanitizeSettings();
+        }
+
+        private void OnValidate() { SanitizeSettings(); }
+        private void SanitizeSettings()
+        {
+            criticalHealthThreshold = Mathf.Clamp(criticalHealthThreshold, 0.1f, 0.8f);
+            woundedHealthThreshold = Mathf.Clamp(woundedHealthThreshold, criticalHealthThreshold, 0.95f);
+            woundedSpeedMultiplier = Mathf.Clamp(woundedSpeedMultiplier, 0.65f, 1f);
+            criticalSpeedMultiplier = Mathf.Clamp(criticalSpeedMultiplier, 0.5f, woundedSpeedMultiplier);
         }
 
         private void OnEnable()
@@ -44,7 +54,9 @@ namespace WildFrontier.Survival
         private void Refresh(float current, float maximum)
         {
             if (motor == null) return;
-            float ratio = maximum > 0f ? Mathf.Clamp01(current / maximum) : 0f;
+            if (float.IsNaN(current) || float.IsInfinity(current)) current = 0f;
+            if (float.IsNaN(maximum) || float.IsInfinity(maximum) || maximum <= 0f) maximum = 1f;
+            float ratio = Mathf.Clamp01(current / maximum);
             float multiplier = ratio <= criticalHealthThreshold
                 ? criticalSpeedMultiplier
                 : ratio <= woundedHealthThreshold
