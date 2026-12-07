@@ -79,8 +79,12 @@ namespace WildFrontier.Combat
             HealthComponent targetHealth = selectedEnemy.GetComponent<HealthComponent>();
             if (targetHealth != null && targetHealth.IsAlive)
             {
-                targetHealth.ApplyDamage(damage);
-                selectedEnemy.ReactToHit(transform.position, damage);
+                WildFrontier.World.FrontierCharacterProgression progression =
+                    GetComponent<WildFrontier.World.FrontierCharacterProgression>();
+                float finalDamage = damage * (progression != null
+                    ? progression.MeleeDamageMultiplier : 1f);
+                targetHealth.ApplyDamage(finalDamage);
+                selectedEnemy.ReactToHit(transform.position, finalDamage);
             }
 
             return true;
