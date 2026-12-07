@@ -19,6 +19,7 @@ namespace WildFrontier.UI
         private string waypointName;
         private bool hasWaypoint;
         private readonly Text[] regionLabels = new Text[5];
+        private readonly GameObject[] destinationPins = new GameObject[6];
         private readonly Vector3[] regionCenters =
         {
             new Vector3(-215f, 0f, 205f), new Vector3(220f, 0f, 215f),
@@ -107,12 +108,12 @@ namespace WildFrontier.UI
             DrawRoute(new Vector2(-15f, -5f), new Vector2(116f, 112f));
             DrawRoute(new Vector2(62f, -124f), new Vector2(205f, -218f));
 
-            DrawDestination("REFUGE", 0f, 0f, new Color(0.94f, 0.83f, 0.40f), true);
-            DrawDestination("STATION FORESTIÈRE", -224f, 214f, new Color(0.55f, 0.85f, 0.55f), false);
-            DrawDestination("AÉROPORT", 220f, 228f, new Color(0.78f, 0.78f, 0.72f), false);
-            DrawDestination("CANYON", 246f, -226f, new Color(0.92f, 0.58f, 0.32f), false);
-            DrawDestination("LAC", -220f, -225f, new Color(0.35f, 0.72f, 0.90f), false);
-            DrawDestination("FORTERESSE", 0f, 38f, new Color(0.90f, 0.35f, 0.25f), false);
+            DrawDestination(0, "REFUGE", 0f, 0f, new Color(0.94f, 0.83f, 0.40f), true);
+            DrawDestination(1, "STATION FORESTIÈRE", -224f, 214f, new Color(0.55f, 0.85f, 0.55f), false);
+            DrawDestination(2, "AÉROPORT", 220f, 228f, new Color(0.78f, 0.78f, 0.72f), false);
+            DrawDestination(3, "CANYON", 246f, -226f, new Color(0.92f, 0.58f, 0.32f), false);
+            DrawDestination(4, "LAC", -220f, -225f, new Color(0.35f, 0.72f, 0.90f), false);
+            DrawDestination(5, "FORTERESSE", 0f, 38f, new Color(0.90f, 0.35f, 0.25f), false);
 
             GameObject marker = new GameObject("Live Player Position", typeof(RectTransform),
                 typeof(CanvasRenderer), typeof(Image));
@@ -164,6 +165,19 @@ namespace WildFrontier.UI
                     regionLabels[i].text = PlayerPrefs.GetInt(key, i == 2 ? 1 : 0) == 1
                         ? regionNames[i] : "ZONE INCONNUE";
             }
+            RefreshDestinationPins();
+        }
+
+        private void RefreshDestinationPins()
+        {
+            for (int i = 0; i < destinationPins.Length; i++)
+            {
+                if (destinationPins[i] == null) continue;
+                int region = i == 1 ? 0 : i == 2 ? 1 : i == 3 ? 3 : i == 4 ? 4 : 2;
+                bool discovered = i == 0 || i == 5 ||
+                    PlayerPrefs.GetInt("WF_MAP_DISCOVERED_" + region, region == 2 ? 1 : 0) == 1;
+                destinationPins[i].SetActive(discovered);
+            }
         }
 
         private void DrawRoute(Vector2 from, Vector2 to)
@@ -183,7 +197,7 @@ namespace WildFrontier.UI
             image.raycastTarget = false;
         }
 
-        private void DrawDestination(string label, float x, float z, Color color, bool knownInitially)
+        private void DrawDestination(int index, string label, float x, float z, Color color, bool knownInitially)
         {
             GameObject pin = new GameObject("Map Destination - " + label,
                 typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
@@ -200,23 +214,11 @@ namespace WildFrontier.UI
             MakeText(pin.transform, "◆", 17, new Vector2(0.5f, 0.5f),
                 new Vector2(30f, 30f), TextAnchor.MiddleCenter, Color.white);
             pin.name = "Map Destination - " + label;
-            pin.SetActive(knownInitially || label == "REFUGE" ||
-                PlayerPrefs.GetInt("WF_MAP_DISCOVERED_" + RegionFor(destination), 0) == 1);
+            destinationPins[index] = pin;
+            pin.SetActive(knownInitially || label == "REFUGE");
         }
 
         private static bool largePin(string label) { return label == "REFUGE"; }
-
-        private int RegionFor(Vector3 position)
-        {
-            int nearest = 2;
-            float best = float.MaxValue;
-            for (int i = 0; i < regionCenters.Length; i++)
-            {
-                float distance = (regionCenters[i] - position).sqrMagnitude;
-                if (distance < best) { best = distance; nearest = i; }
-            }
-            return nearest;
-        }
 
         private void SetWaypoint(string label, Vector3 destination)
         {
