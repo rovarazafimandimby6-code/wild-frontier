@@ -1,17 +1,20 @@
 using Unity.Netcode;
 using UnityEngine;
 using WildFrontier.Combat;
+using WildFrontier.Survival;
 
 namespace WildFrontier.Networking
 {
     /// <summary>
-    /// Bridges the existing offline-compatible controller and health to the NGO player object.
+    /// Bridges the existing offline-compatible controller and survival state to NGO player objects.
     /// </summary>
     public sealed class NetworkLocalPlayerBridge : MonoBehaviour
     {
         private NetworkObject localPlayerObject;
         private NetworkPlayerVitals localVitals;
+        private NetworkPlayerNeeds localNeeds;
         private HealthComponent localHealth;
+        private SurvivalNeedsController localNeedsController;
         private float retryTimer;
         private bool applyingReplicatedHealth;
 
@@ -28,7 +31,7 @@ namespace WildFrontier.Networking
                 retryTimer = 0.25f;
                 localPlayerObject = manager.LocalClient.PlayerObject;
                 if (localPlayerObject != null)
-                    BindLocalVitals();
+                    BindLocalState();
             }
 
             if (localPlayerObject == null || !localPlayerObject.IsSpawned)
@@ -37,15 +40,25 @@ namespace WildFrontier.Networking
             localPlayerObject.transform.SetPositionAndRotation(transform.position, transform.rotation);
         }
 
-        private void BindLocalVitals()
+        private void BindLocalState()
         {
             localVitals = localPlayerObject.GetComponent<NetworkPlayerVitals>();
+            localNeeds = localPlayerObject.GetComponent<NetworkPlayerNeeds>();
             localHealth = GetComponent<HealthComponent>();
-            if (localVitals == null || localHealth == null) return;
+            localNeedsController = GetComponent<SurvivalNeedsController>();
 
-            localVitals.HealthReplicated += ApplyReplicatedHealth;
-            localHealth.HealthChanged += OnLocalHealthChanged;
-            localVitals.ReportOwnerHealth(localHealth.CurrentHealth);
+            if (localVitals != null && localHealth != null)
+            {
+                localVitals.HealthReplicated += ApplyReplicatedHealth;
+                localHealth.HealthChanged += OnLocalHealthChanged;
+                localVitals.ReportOwnerHealth(localHealth.CurrentHealth);
+            }
+
+            if (localNeeds != null && localNeedsController != null)
+            {
+                localNeedsController.NeedsChanged += OnLocalNeedsChanged;
+                localNeeds.ReportOwnerNeeds(localNeedsController.Hunger, localNeedsController.Thirst);
+            }
         }
 
         private void OnLocalHealthChanged(float current, float maximum)
@@ -62,17 +75,26 @@ namespace WildFrontier.Networking
             applyingReplicatedHealth = false;
         }
 
-        private void UnbindLocalVitals()
+        private void OnLocalNeedsChanged()
+        {
+            if (localNeeds == null || localNeedsController == null) return;
+            localNeeds.ReportOwnerNeeds(localNeedsController.Hunger, localNeedsController.Thirst);
+        }
+
+        private void UnbindLocalState()
         {
             if (localVitals != null) localVitals.HealthReplicated -= ApplyReplicatedHealth;
             if (localHealth != null) localHealth.HealthChanged -= OnLocalHealthChanged;
+            if (localNeedsController != null) localNeedsController.NeedsChanged -= OnLocalNeedsChanged;
             localVitals = null;
+            localNeeds = null;
             localHealth = null;
+            localNeedsController = null;
         }
 
         private void OnDisable()
         {
-            UnbindLocalVitals();
+            UnbindLocalState();
             localPlayerObject = null;
             retryTimer = 0f;
         }
