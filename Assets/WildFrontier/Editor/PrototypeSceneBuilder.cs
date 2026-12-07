@@ -22,6 +22,7 @@ namespace WildFrontier.EditorTools
         public static void Build()
         {
             ClearSharedMaterials();
+            CreateNetworkPlayerPrefab();
             EnsureFolder("Assets/WildFrontier", "Scenes");
             EnsureFolder(SceneFolder, "Generated");
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -781,7 +782,43 @@ namespace WildFrontier.EditorTools
             player.AddComponent<WildFrontier.World.FortressQuestManager>();
             player.AddComponent<WildFrontier.World.FortressDefenseManager>();
             player.AddComponent<WildFrontier.World.LocalGameSaveManager>();
+            player.AddComponent<WildFrontier.Networking.NetworkSessionController>();
+            player.AddComponent<WildFrontier.Networking.NetworkLocalPlayerBridge>();
             return player;
+        }
+
+        private static void CreateNetworkPlayerPrefab()
+        {
+            const string resourcesFolder = "Assets/Resources";
+            const string prefabPath = resourcesFolder + "/WildFrontierNetworkPlayer.prefab";
+            if (!AssetDatabase.IsValidFolder(resourcesFolder))
+                AssetDatabase.CreateFolder("Assets", "Resources");
+
+            GameObject avatar = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            avatar.name = "Wild Frontier Network Player";
+            avatar.transform.localScale = new Vector3(0.72f, 1f, 0.72f);
+            Collider capsuleCollider = avatar.GetComponent<Collider>();
+            if (capsuleCollider != null) Object.DestroyImmediate(capsuleCollider);
+
+            Renderer bodyRenderer = avatar.GetComponent<Renderer>();
+            Material bodyMaterial = CreateEnemyMaterial(new Color(0.16f, 0.42f, 0.36f));
+            bodyRenderer.sharedMaterial = bodyMaterial;
+
+            GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            head.name = "Remote Survivor Head";
+            head.transform.SetParent(avatar.transform, false);
+            head.transform.localPosition = new Vector3(0f, 0.78f, 0f);
+            head.transform.localScale = new Vector3(0.48f, 0.48f, 0.48f);
+            Renderer headRenderer = head.GetComponent<Renderer>();
+            headRenderer.sharedMaterial = CreateEnemyMaterial(new Color(0.67f, 0.48f, 0.35f));
+            Collider headCollider = head.GetComponent<Collider>();
+            if (headCollider != null) Object.DestroyImmediate(headCollider);
+
+            avatar.AddComponent<Unity.Netcode.NetworkObject>();
+            avatar.AddComponent<WildFrontier.Networking.ClientNetworkTransform>();
+            avatar.AddComponent<WildFrontier.Networking.NetworkPlayerAvatar>();
+            PrefabUtility.SaveAsPrefabAsset(avatar, prefabPath);
+            Object.DestroyImmediate(avatar);
         }
 
         private static void CreateCompanions(Transform player)
