@@ -230,7 +230,7 @@ namespace WildFrontier.Exploration
                 loot[i].minimum = Mathf.Clamp(loot[i].minimum, 0, 99);
                 loot[i].maximum = Mathf.Clamp(loot[i].maximum, loot[i].minimum, 99);
                 if (string.IsNullOrWhiteSpace(loot[i].id))
-                    loot[i].id = "item_" + loot[i].item + "_" + i;
+                    loot[i].id = "item_" + loot[i].item;
                 else
                     loot[i].id = loot[i].id.Trim();
                 for (int previous = 0; previous < i; previous++)
