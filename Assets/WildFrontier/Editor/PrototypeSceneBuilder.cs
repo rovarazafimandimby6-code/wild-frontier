@@ -947,6 +947,44 @@ namespace WildFrontier.EditorTools
                 fragment.transform.localRotation = Quaternion.Euler(0f, 0f, (i % 2 == 0) ? 12f : -12f);
             }
 
+            // New exploration rewards: a cave relic, a hamlet memorial and a waterfall marker.
+            relic = new GameObject("MYSTERY - Hidden Cave Echo Stone");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(-159.5f, 0f, -158f);
+            CreateBodyPart("Echo Stone Pedestal", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(0f, 0.22f, 0f), new Vector3(0.8f, 0.22f, 0.8f), ancientStone);
+            CreateBodyPart("Echo Stone Core", PrimitiveType.Sphere, relic.transform,
+                new Vector3(0f, 1.1f, 0f), new Vector3(0.62f, 0.92f, 0.62f), coldGlass);
+            CreateBodyPart("Echo Stone Crown", PrimitiveType.Cube, relic.transform,
+                new Vector3(0f, 1.85f, 0f), new Vector3(0.9f, 0.16f, 0.9f), fadedBrass);
+
+            relic = new GameObject("MYSTERY - Remote Hamlet Memorial");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(166f, 0f, 104f);
+            CreateBodyPart("Hamlet Memorial Plinth", PrimitiveType.Cube, relic.transform,
+                new Vector3(0f, 0.3f, 0f), new Vector3(1.8f, 0.6f, 1.5f), wornStone);
+            CreateBodyPart("Hamlet Memorial Stone", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(0f, 1.35f, 0f), new Vector3(0.38f, 1.05f, 0.38f), ancientStone);
+            CreateBodyPart("Hamlet Memorial Emblem", PrimitiveType.Sphere, relic.transform,
+                new Vector3(0f, 2.2f, 0f), new Vector3(0.42f, 0.42f, 0.42f), fadedBrass);
+
+            relic = new GameObject("MYSTERY - Waterfall Listening Marker");
+            relic.transform.SetParent(root, false);
+            relic.transform.position = new Vector3(70f, 0f, 67f);
+            CreateBodyPart("Waterfall Marker Base", PrimitiveType.Cylinder, relic.transform,
+                new Vector3(0f, 0.18f, 0f), new Vector3(0.65f, 0.18f, 0.65f), ancientStone);
+            CreateBodyPart("Waterfall Marker Upright", PrimitiveType.Cube, relic.transform,
+                new Vector3(0f, 1.15f, 0f), new Vector3(0.24f, 1.9f, 0.24f), wornStone);
+            CreateBodyPart("Waterfall Marker Crystal", PrimitiveType.Sphere, relic.transform,
+                new Vector3(0f, 2.25f, 0f), new Vector3(0.38f, 0.38f, 0.38f), coldGlass);
+
+            ConfigureMysteryArtifact("MYSTERY - Hidden Cave Echo Stone", "Pierre des échos",
+                "Une pierre translucide pulse faiblement au fond de la grotte. Les parois semblent lui répondre.", 70);
+            ConfigureMysteryArtifact("MYSTERY - Remote Hamlet Memorial", "Mémorial du village oublié",
+                "Ce mémorial porte les traces d'une communauté disparue. Une date est encore lisible.", 60);
+            ConfigureMysteryArtifact("MYSTERY - Waterfall Listening Marker", "Balise de la cascade",
+                "Un cristal est enchâssé dans la pierre près de la chute. Le grondement de l'eau change à son approche.", 65);
+
             ConfigureMysteryArtifact("MYSTERY - Roadside Broken Sentinel", "Sentinelle brisée",
                 "Une borne ancienne domine l'ancienne route. Ses marques ne ressemblent à aucune écriture connue.", 20);
             ConfigureMysteryArtifact("MYSTERY - Forest Whisper Circle", "Cercle des murmures",
