@@ -28,6 +28,7 @@ namespace WildFrontier.Player
         private Vector2 moveInput;
         private bool sprintRequested;
         private bool exhausted;
+        private bool isSprinting;
         private float currentStamina;
         private float lastSprintTime = -100f;
         private float verticalVelocity;
@@ -42,6 +43,7 @@ namespace WildFrontier.Player
         public float CurrentStamina => currentStamina;
         public float MaximumStamina => maximumStamina;
         public bool IsExhausted => exhausted;
+        public bool IsSprinting => isSprinting;
 
         public void SetSurvivalSpeedMultiplier(float multiplier)
         {
@@ -93,6 +95,7 @@ namespace WildFrontier.Player
         {
             bool movingWithIntent = moveInput.sqrMagnitude > 0.04f;
             bool sprinting = sprintRequested && movingWithIntent && !exhausted && currentStamina > 0.01f;
+            isSprinting = sprinting;
             if (sprinting)
             {
                 currentStamina = Mathf.Max(0f, currentStamina - sprintStaminaDrain * Time.deltaTime);
@@ -152,6 +155,7 @@ namespace WildFrontier.Player
         {
             moveInput = Vector2.zero;
             sprintRequested = false;
+            isSprinting = false;
             horizontalVelocity = Vector3.zero;
             verticalVelocity = -2.2f;
         }
