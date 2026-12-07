@@ -9,6 +9,8 @@
 - The scene builder generates a Resources network-player prefab with the existing survival-character visual, NetworkObject and owner-authoritative ClientNetworkTransform.
 - Each local offline-compatible player controller is bridged to its own network player object. Other participants receive the moving remote avatar.
 - The network session is limited to eight participants.
+- Opening the pause menu online does not set the global time scale to zero; it only clears the local movement input so the shared simulation can continue.
+- If a joining client loses its host connection, the network manager shuts down and the saved solo position/rotation/health are restored.
 - Local offline position/health saving is suppressed while a network session is active. Leaving the session restores the in-memory solo position, rotation and living health captured before connecting, without overwriting the solo save.
 
 ## Unity Dashboard setup required
@@ -28,7 +30,7 @@ This is a host-client Relay layer for small co-op sessions, not a dedicated serv
 
 Currently replicated:
 - Session creation/join via Relay join code.
-- Player avatar position and rotation.
+- Player avatar position and rotation (owner-authoritative; not yet protected by server-side movement validation).
 
 Not yet replicated or server-authoritative:
 - Player health, injuries, stamina, hunger, thirst and inventory.
