@@ -8,6 +8,23 @@ namespace WildFrontier.Survival
         [SerializeField, Min(1f)] private float placementDistance = 2.2f;
         [SerializeField] private LayerMask groundMask = ~0;
         private GameObject deployedTent;
+        private const string TentPlacedKey = "WildFrontier.V1.TentPlaced";
+        private const string TentXKey = "WildFrontier.V1.TentX";
+        private const string TentYKey = "WildFrontier.V1.TentY";
+        private const string TentZKey = "WildFrontier.V1.TentZ";
+        private const string TentYawKey = "WildFrontier.V1.TentYaw";
+
+        private void Awake()
+        {
+            SanitizeSettings();
+            RestoreDeployedTent();
+        }
+        private void OnValidate() { SanitizeSettings(); }
+        private void SanitizeSettings()
+        {
+            placementDistance = float.IsNaN(placementDistance) || float.IsInfinity(placementDistance)
+                ? 2.2f : Mathf.Clamp(placementDistance, 1f, 6f);
+        }
 
         public bool HasDeployedTent => deployedTent != null;
 
@@ -44,7 +61,9 @@ namespace WildFrontier.Survival
             if (!inventory.TryConsume(SurvivalInventory.Item.Tent, 1, out message))
                 return false;
 
-            deployedTent = BuildTent(hit.point, Quaternion.LookRotation(forward, Vector3.up));
+            Quaternion rotation = Quaternion.LookRotation(forward, Vector3.up);
+            deployedTent = BuildTent(hit.point, rotation);
+            SaveDeployedTent(hit.point, rotation.eulerAngles.y);
             message = "Tente installée. Elle offre un repos limité, pas une protection absolue.";
             return true;
         }
@@ -63,9 +82,54 @@ namespace WildFrontier.Survival
 
             Destroy(deployedTent);
             deployedTent = null;
+            PlayerPrefs.DeleteKey(TentPlacedKey);
+            PlayerPrefs.DeleteKey(TentXKey);
+            PlayerPrefs.DeleteKey(TentYKey);
+            PlayerPrefs.DeleteKey(TentZKey);
+            PlayerPrefs.DeleteKey(TentYawKey);
+            PlayerPrefs.Save();
             message = "Tente pliée et rangée dans le sac.";
             return true;
         }
+
+        private void RestoreDeployedTent()
+        {
+            if (PlayerPrefs.GetInt(TentPlacedKey, 0) != 1) return;
+            Vector3 position = new Vector3(PlayerPrefs.GetFloat(TentXKey, float.NaN),
+                PlayerPrefs.GetFloat(TentYKey, float.NaN), PlayerPrefs.GetFloat(TentZKey, float.NaN));
+            float yaw = PlayerPrefs.GetFloat(TentYawKey, float.NaN);
+            if (!IsFinite(position.x) || !IsFinite(position.y) || !IsFinite(position.z) ||
+                !IsFinite(yaw) || Mathf.Abs(position.x) > 298f || Mathf.Abs(position.z) > 298f ||
+                position.y < -5f || position.y > 100f)
+            {
+                ClearTentSave();
+                return;
+            }
+            deployedTent = BuildTent(position, Quaternion.Euler(0f, yaw, 0f));
+        }
+
+        private static void SaveDeployedTent(Vector3 position, float yaw)
+        {
+            if (!IsFinite(yaw)) return;
+            PlayerPrefs.SetFloat(TentXKey, position.x);
+            PlayerPrefs.SetFloat(TentYKey, position.y);
+            PlayerPrefs.SetFloat(TentZKey, position.z);
+            PlayerPrefs.SetFloat(TentYawKey, yaw);
+            PlayerPrefs.SetInt(TentPlacedKey, 1);
+            PlayerPrefs.Save();
+        }
+
+        private static void ClearTentSave()
+        {
+            PlayerPrefs.DeleteKey(TentPlacedKey);
+            PlayerPrefs.DeleteKey(TentXKey);
+            PlayerPrefs.DeleteKey(TentYKey);
+            PlayerPrefs.DeleteKey(TentZKey);
+            PlayerPrefs.DeleteKey(TentYawKey);
+            PlayerPrefs.Save();
+        }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         private GameObject BuildTent(Vector3 position, Quaternion rotation)
         {
