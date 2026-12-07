@@ -30,6 +30,12 @@ namespace WildFrontier.World
         private Text rewardToastText;
         private Coroutine rewardToastRoutine;
 
+        private void OnValidate()
+        {
+            interactionRange = Mathf.Clamp(interactionRange, 1f, 12f);
+            scanInterval = Mathf.Clamp(scanInterval, 0.05f, 1f);
+        }
+
         private void Start()
         {
             Canvas canvas = FindObjectOfType<Canvas>();
@@ -43,6 +49,12 @@ namespace WildFrontier.World
             CreateInterface(canvas.transform);
             CreateQuestStatus(canvas.transform);
             CreateRewardToast(canvas.transform);
+        }
+
+        private void Awake()
+        {
+            interactionRange = Mathf.Clamp(interactionRange, 1f, 12f);
+            scanInterval = Mathf.Clamp(scanInterval, 0.05f, 1f);
         }
 
         private void Update()
