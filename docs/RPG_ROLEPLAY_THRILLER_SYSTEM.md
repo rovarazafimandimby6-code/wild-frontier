@@ -1,43 +1,38 @@
-# RPG, roleplay and thriller narrative
+# WILD FRONTIER — RPG / RP et événements du monde partagé
 
-## Chapter I — Frequency 17.04
+## Principe
 
-The first offline story chapter is built around six exploration clues and a final return to the central refuge. The player investigates a strange radio signal through the forest station, abandoned airport, remote hamlet, hidden cave, waterfall and flooded valley. The last recording at the refuge creates a cliffhanger for the next chapter.
+La progression est libre et individuelle dans un monde multijoueur partagé. Aucun chapitre, campagne solo ou ordre de missions ne dirige l'ensemble des joueurs. Chacun choisit ses activités et peut rejoindre d'autres joueurs à tout moment.
 
-Clue discoveries are saved locally. The field journal can be opened at any time and pauses gameplay. The current objective updates as evidence is found.
+## Progression RPG
 
-## Roleplay characters
+La progression peut inclure :
+- compétences liées aux métiers, à l'exploration, à la survie et au combat ;
+- réputation auprès de groupes et de factions ;
+- spécialisations et équipements ;
+- propriétés, commerce et artisanat ;
+- récompenses attribuées et vérifiées par le serveur.
 
-Remote hamlet residents now have witness dialogue with different accounts of the night the settlement was abandoned. The remote ranger has a radio-operator background and points the player toward the unknown 17.04 frequency. Existing merchants, guards and residents keep their established dialogue and delivery roles.
+Les données persistantes multijoueurs doivent être enregistrées côté serveur. Les valeurs stockées localement dans le prototype ne constituent pas une source de vérité en ligne.
 
-## Character RPG progression
+## Activités et événements
 
-- XP and levels are saved locally.
-- Each level grants one talent point.
-- Story clues award 65 XP each.
-- Mystery artifacts award their configured XP.
-- Successful supply deliveries award 50 XP.
-- Four attributes can be increased up to rank 10:
-  - Endurance: increases stamina capacity, reduces sprint drain and improves stamina recovery.
-  - Combat: increases melee damage.
-  - Survival: reduces incoming damage.
-  - Exploration: increases story clue detection radius.
+- Missions facultatives et répétables, réalisables seul ou en groupe.
+- Contrats de joueurs, livraisons, collecte, chasse et artisanat.
+- Défense de lieux, conflits de factions et événements communautaires.
+- Mystères environnementaux et zones inquiétantes que les joueurs découvrent librement.
+- Événements d'horreur et de thriller déclenchés par le monde, une zone ou des conditions partagées.
 
-## Thriller presentation
+Ces contenus ne doivent pas imposer un parcours commun, bloquer les joueurs dans une cinématique ou modifier arbitrairement la progression des personnes qui n'y participent pas.
 
-Discoveries show a field-report panel and a short, restrained tension overlay. The tone is suspense and psychological thriller: strange recordings, abandoned evidence, contradictory witness accounts and a cliffhanger. There are no graphic scenes or forced jump scares.
+## Règles multijoueurs
 
-## Current limits
+- Le serveur valide les récompenses, inventaires, échanges, réputations et résultats.
+- Les événements globaux ont un état partagé et cohérent pour tous les joueurs concernés.
+- Les activités personnelles restent indépendantes et ne verrouillent pas le monde.
+- Les interactions doivent gérer la déconnexion, la reconnexion et les joueurs absents.
+- Les PNJ peuvent proposer des activités, mais ne remplacent pas les interactions entre joueurs.
 
-This is the first narrative/RPG implementation, not a complete branching RPG. Dialogue choices, reputation/faction consequences, cinematic cutscenes, voice acting, enemy horror behaviors, and the next story chapter are not implemented yet. The UI and balancing still require Unity editor and low-end Android runtime validation.
+## État technique
 
-## Chapter I branching decision
-
-At the final refuge recording, the player must choose one of two permanent outcomes:
-
-- Keep the recording secret: +15 Refuge reputation and -5 Survivor reputation.
-- Reveal the recording: +15 Survivor reputation, -5 Refuge reputation and +5 Explorer reputation.
-
-The choice is saved locally and cannot be repeated. The field journal records the decision and faction standings. The remote ranger and village witnesses change their dialogue based on the player's decision. This is the first persistent narrative branch; later chapters can use the saved decision as a story condition.
-
-The talent panel now shows each attribute's current rank (0–10), disables unavailable upgrades and displays the available point count.
+Le système narratif linéaire par chapitres a été retiré de la scène générée. Le prototype actuel reste local/hors ligne ; les systèmes RPG et événements devront être adaptés à une autorité serveur avant d'être considérés comme multijoueurs.
