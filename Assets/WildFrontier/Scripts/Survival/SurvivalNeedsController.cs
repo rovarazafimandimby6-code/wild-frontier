@@ -22,6 +22,8 @@ namespace WildFrontier.Survival
         private float criticalTimer;
         private float saveTimer;
         private float notifyTimer;
+        private float lastNotifiedHunger;
+        private float lastNotifiedThirst;
 
         public float Hunger => hunger;
         public float Thirst => thirst;
@@ -34,6 +36,8 @@ namespace WildFrontier.Survival
             hunger = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "Hunger", hunger), 0f, 100f);
             thirst = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "Thirst", thirst), 0f, 100f);
             Sanitize();
+            lastNotifiedHunger = hunger;
+            lastNotifiedThirst = thirst;
         }
 
         private void Update()
@@ -65,9 +69,12 @@ namespace WildFrontier.Survival
             saveTimer += delta;
             notifyTimer += delta;
             if (notifyTimer >= 1f &&
-                (Mathf.Abs(oldHunger - hunger) > 0.001f || Mathf.Abs(oldThirst - thirst) > 0.001f))
+                (Mathf.Abs(lastNotifiedHunger - hunger) > 0.001f ||
+                 Mathf.Abs(lastNotifiedThirst - thirst) > 0.001f))
             {
                 notifyTimer = 0f;
+                lastNotifiedHunger = hunger;
+                lastNotifiedThirst = thirst;
                 NeedsChanged?.Invoke();
             }
             if (saveTimer >= 10f)
