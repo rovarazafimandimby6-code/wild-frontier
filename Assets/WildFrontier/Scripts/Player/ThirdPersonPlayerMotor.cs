@@ -53,17 +53,22 @@ namespace WildFrontier.Player
         {
             controller = GetComponent<CharacterController>();
             maximumStamina = Mathf.Max(10f, maximumStamina);
-            WildFrontier.World.FrontierCharacterProgression progression =
-                GetComponent<WildFrontier.World.FrontierCharacterProgression>();
-            if (progression != null)
-            {
-                maximumStamina *= progression.StaminaCapacityMultiplier;
-                sprintStaminaDrain *= progression.StaminaDrainMultiplier;
-                staminaRecovery *= progression.StaminaRecoveryMultiplier;
-            }
             currentStamina = maximumStamina;
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
+        }
+
+        private void Start()
+        {
+            WildFrontier.World.FrontierCharacterProgression progression =
+                GetComponent<WildFrontier.World.FrontierCharacterProgression>();
+            if (progression == null)
+                return;
+
+            maximumStamina *= progression.StaminaCapacityMultiplier;
+            sprintStaminaDrain *= progression.StaminaDrainMultiplier;
+            staminaRecovery *= progression.StaminaRecoveryMultiplier;
+            currentStamina = maximumStamina;
         }
 
         // UI joysticks and other input adapters can call this method.
