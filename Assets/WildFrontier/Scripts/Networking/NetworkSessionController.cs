@@ -101,7 +101,7 @@ namespace WildFrontier.Networking
                 await InitializeServices();
                 JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(sanitizedCode);
                 EnsureNetworkManager();
-                transport.SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, RelayConnectionType));
+                transport.SetRelayServerData(new RelayServerData(allocation, RelayConnectionType));
                 if (!networkManager.StartClient())
                     throw new InvalidOperationException("La connexion au serveur a échoué.");
                 JoinCode = sanitizedCode;
