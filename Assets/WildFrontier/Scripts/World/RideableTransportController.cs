@@ -99,7 +99,7 @@ namespace WildFrontier.World
             }
 
             if (player == null) return;
-            UpdateRideButton(Vector3.Distance(player.position, transform.position) <= interactionRange);
+            UpdateRideButton(CurrentMountedVehicle == null && GetNearestAvailable(player.position) == this);
             AnimateWheels();
             AnimateHorse();
         }
@@ -187,6 +187,25 @@ namespace WildFrontier.World
             text.raycastTarget = false;
             rideButtonText = text;
             buttonObject.SetActive(false);
+        }
+
+        private static RideableTransportController GetNearestAvailable(Vector3 position)
+        {
+            RideableTransportController nearest = null;
+            float bestDistance = float.PositiveInfinity;
+            for (int i = ActiveTransports.Count - 1; i >= 0; i--)
+            {
+                RideableTransportController candidate = ActiveTransports[i];
+                if (candidate == null || !candidate.isActiveAndEnabled || candidate.mounted) continue;
+                float distance = (position - candidate.transform.position).sqrMagnitude;
+                float range = Mathf.Max(1f, candidate.interactionRange);
+                if (distance <= range * range && distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    nearest = candidate;
+                }
+            }
+            return nearest;
         }
 
         private void UpdateRideButton(bool visible)
