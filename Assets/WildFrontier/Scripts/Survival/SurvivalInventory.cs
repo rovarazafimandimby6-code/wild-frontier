@@ -7,7 +7,7 @@ namespace WildFrontier.Survival
     /// <summary>Small offline survival inventory with a strict carried-weight limit.</summary>
     public sealed class SurvivalInventory : MonoBehaviour
     {
-        public enum Item { Ration, Water, Cloth, MedicalHerb, Bandage, CannedFood, DriedMeat, Fruit, CookedMeal, Leather, Tent, Firewood, RawMeat, RawFish, DirtyWater }
+        public enum Item { Ration, Water, Cloth, MedicalHerb, Bandage, CannedFood, DriedMeat, Fruit, CookedMeal, Leather, Tent, Firewood, RawMeat, RawFish, DirtyWater, WarmJacket, RainCoat, TrailBoots }
 
         [SerializeField, Min(4f)] private float maximumWeight = 24f;
         private const string Prefix = "WildFrontier.V1.Survival.";
@@ -50,6 +50,9 @@ namespace WildFrontier.Survival
                 case Item.RawMeat: return 0.55f;
                 case Item.RawFish: return 0.45f;
                 case Item.DirtyWater: return 1.5f;
+                case Item.WarmJacket: return 1.4f;
+                case Item.RainCoat: return 1.1f;
+                case Item.TrailBoots: return 1.6f;
                 default: return 1f;
             }
         }
@@ -203,13 +206,16 @@ namespace WildFrontier.Survival
                 + " | Bois " + Count(Item.Firewood)
                 + " | Viande crue " + Count(Item.RawMeat)
                 + " | Poisson cru " + Count(Item.RawFish)
-                + " | Eau non potable " + Count(Item.DirtyWater);
+                + " | Eau non potable " + Count(Item.DirtyWater)
+                + " | Vestes " + Count(Item.WarmJacket)
+                + " | Imperméables " + Count(Item.RainCoat)
+                + " | Bottes " + Count(Item.TrailBoots);
         }
 
         private void RecalculateWeight()
         {
             CurrentWeight = 0f;
-            for (int i = 0; i <= (int)Item.DirtyWater; i++)
+            for (int i = 0; i <= (int)Item.TrailBoots; i++)
             {
                 Item item = (Item)i;
                 CurrentWeight += Count(item) * WeightOf(item);
@@ -222,7 +228,8 @@ namespace WildFrontier.Survival
                 item == Item.MedicalHerb || item == Item.Bandage || item == Item.CannedFood ||
                 item == Item.DriedMeat || item == Item.Fruit || item == Item.CookedMeal ||
                 item == Item.Leather || item == Item.Tent || item == Item.Firewood ||
-                item == Item.RawMeat || item == Item.RawFish || item == Item.DirtyWater;
+                item == Item.RawMeat || item == Item.RawFish || item == Item.DirtyWater ||
+                item == Item.WarmJacket || item == Item.RainCoat || item == Item.TrailBoots;
         }
 
         private static string ItemLabel(Item item)
@@ -243,7 +250,10 @@ namespace WildFrontier.Survival
                 case Item.Firewood: return "bois de chauffage";
                 case Item.RawMeat: return "viande crue";
                 case Item.RawFish: return "poisson cru";
-                default: return "eau non potable";
+                case Item.DirtyWater: return "eau non potable";
+                case Item.WarmJacket: return "veste chaude";
+                case Item.RainCoat: return "imperméable";
+                default: return "bottes de randonnée";
             }
         }
     }
