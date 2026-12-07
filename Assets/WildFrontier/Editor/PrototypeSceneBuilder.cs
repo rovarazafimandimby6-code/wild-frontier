@@ -804,6 +804,31 @@ namespace WildFrontier.EditorTools
             for (int i = 0; i < colliders.Length; i++)
                 Object.DestroyImmediate(colliders[i]);
 
+            // Prefab materials must be persistent assets; transient editor materials
+            // would otherwise be lost when the scene builder clears its material cache.
+            Renderer[] renderers = avatar.GetComponentsInChildren<Renderer>(true);
+            System.Collections.Generic.HashSet<Material> savedMaterials =
+                new System.Collections.Generic.HashSet<Material>();
+            int materialIndex = 0;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Material material = renderers[i].sharedMaterial;
+                if (material == null || savedMaterials.Contains(material)) continue;
+                savedMaterials.Add(material);
+                string materialPath = resourcesFolder + "/WF_NetworkAvatar_Material_" +
+                    materialIndex.ToString("00") + ".mat";
+                Material existing = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+                if (existing == null)
+                    AssetDatabase.CreateAsset(material, materialPath);
+                else
+                {
+                    renderers[i].sharedMaterial = existing;
+                    Object.DestroyImmediate(material);
+                }
+                materialIndex++;
+            }
+            SharedMaterials.Clear();
+
             avatar.AddComponent<Unity.Netcode.NetworkObject>();
             avatar.AddComponent<WildFrontier.Networking.ClientNetworkTransform>();
             avatar.AddComponent<WildFrontier.Networking.NetworkPlayerAvatar>();
