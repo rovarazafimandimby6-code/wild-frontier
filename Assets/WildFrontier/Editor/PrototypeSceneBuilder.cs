@@ -2887,6 +2887,10 @@ namespace WildFrontier.EditorTools
             Material water = CreateEnemyMaterial(new Color(0.12f, 0.42f, 0.62f));
             Material cloth = CreateEnemyMaterial(new Color(0.62f, 0.60f, 0.48f));
             Material herb = CreateEnemyMaterial(new Color(0.22f, 0.48f, 0.20f));
+            Material food = CreateEnemyMaterial(new Color(0.72f, 0.55f, 0.24f));
+            Material tent = CreateEnemyMaterial(new Color(0.30f, 0.36f, 0.22f));
+            Material leather = CreateEnemyMaterial(new Color(0.34f, 0.20f, 0.12f));
+            Material firewood = CreateEnemyMaterial(new Color(0.28f, 0.17f, 0.09f));
 
             CreateSurvivalPickup("ration_forest_01", "Rations de patrouille", new Vector3(-89f, 0f, 69f),
                 WildFrontier.Survival.SurvivalInventory.Item.Ration, 3, ration);
@@ -2910,6 +2914,18 @@ namespace WildFrontier.EditorTools
                 WildFrontier.Survival.SurvivalInventory.Item.MedicalHerb, 4, herb);
             CreateSurvivalPickup("cloth_ranger_01", "Tissu du poste forestier", new Vector3(-267f, 0f, 263f),
                 WildFrontier.Survival.SurvivalInventory.Item.Cloth, 3, cloth);
+            CreateSurvivalPickup("canned_village_01", "Conserves du village", new Vector3(166f, 0f, 99f),
+                WildFrontier.Survival.SurvivalInventory.Item.CannedFood, 3, food);
+            CreateSurvivalPickup("dried_meat_hunt_01", "Viande séchée de chasse", new Vector3(-101f, 0f, 78f),
+                WildFrontier.Survival.SurvivalInventory.Item.DriedMeat, 3, food);
+            CreateSurvivalPickup("fruit_waterfall_01", "Fruits sauvages", new Vector3(94f, 0f, 59f),
+                WildFrontier.Survival.SurvivalInventory.Item.Fruit, 4, food);
+            CreateSurvivalPickup("tent_ranger_01", "Tente pliée du poste forestier", new Vector3(-259f, 0f, 254f),
+                WildFrontier.Survival.SurvivalInventory.Item.Tent, 1, tent);
+            CreateSurvivalPickup("leather_hunt_01", "Cuir récupérable", new Vector3(-107f, 0f, 72f),
+                WildFrontier.Survival.SurvivalInventory.Item.Leather, 3, leather);
+            CreateSurvivalPickup("firewood_hamlet_01", "Bois de chauffage", new Vector3(178f, 0f, 111f),
+                WildFrontier.Survival.SurvivalInventory.Item.Firewood, 4, firewood);
         }
 
         private static void CreateSurvivalPickup(string id, string title, Vector3 position,
