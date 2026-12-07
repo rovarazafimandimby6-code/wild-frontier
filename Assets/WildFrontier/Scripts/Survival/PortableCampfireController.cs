@@ -165,15 +165,25 @@ namespace WildFrontier.Survival
                 message = "Aucun foyer à récupérer.";
                 return false;
             }
+            SurvivalInventory inventory = GetComponent<SurvivalInventory>();
+            if (inventory == null)
+            {
+                message = "Inventaire indisponible : le foyer reste installé.";
+                return false;
+            }
+            if (!inventory.TryAdd(SurvivalInventory.Item.Firewood, 1, out message))
+            {
+                message = "Libérez une place dans votre sac avant de récupérer le foyer. " + message;
+                return false;
+            }
+
             fuelSeconds = 0f;
             if (flames != null) flames.Stop();
             Destroy(campfire);
             campfire = null;
             fireLight = null;
             flames = null;
-            SurvivalInventory inventory = GetComponent<SurvivalInventory>();
-            if (inventory != null) inventory.TryAdd(SurvivalInventory.Item.Firewood, 1, out string ignored);
-            message = "Foyer éteint et démonté. Une partie du bois a été récupérée.";
+            message = "Foyer démonté. Le bois récupérable a été rangé dans le sac.";
             return true;
         }
 
