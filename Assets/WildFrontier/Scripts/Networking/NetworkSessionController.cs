@@ -1,0 +1,202 @@
+using System;
+using System.Threading.Tasks;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Networking.Transport.Relay;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
+using UnityEngine;
+
+namespace WildFrontier.Networking
+{
+    /// <summary>
+    /// Relay-backed online session entry point. The solo game does not initialize
+    /// Unity Services or create a NetworkManager unless the player chooses online play.
+    /// </summary>
+    public sealed class NetworkSessionController : MonoBehaviour
+    {
+        private const int MaximumPlayers = 8;
+        private const string RelayConnectionType = "dtls";
+
+        public static NetworkSessionController Instance { get; private set; }
+        public event Action<string> StatusChanged;
+
+        public string JoinCode { get; private set; } = string.Empty;
+        public bool IsBusy { get; private set; }
+
+        private NetworkManager networkManager;
+        private UnityTransport transport;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            UnsubscribeNetworkEvents();
+        }
+
+        public async void StartHostSession()
+        {
+            if (IsBusy || IsSessionActive()) return;
+            IsBusy = true;
+            SetStatus("Initialisation des services en ligne…");
+            try
+            {
+                await InitializeServices();
+                Allocation allocation = await RelayService.Instance.CreateAllocationAsync(MaximumPlayers - 1);
+                JoinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+                EnsureNetworkManager();
+                transport.SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, RelayConnectionType));
+                if (!networkManager.StartHost())
+                    throw new InvalidOperationException("Le démarrage de l'hôte a échoué.");
+                SubscribeNetworkEvents();
+                SetStatus("Partie créée. Code d'invitation : " + JoinCode);
+            }
+            catch (Exception exception)
+            {
+                JoinCode = string.Empty;
+                SetStatus("Connexion impossible : " + exception.Message);
+                ShutdownNetwork();
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        public async void JoinSession(string joinCode)
+        {
+            if (IsBusy || IsSessionActive()) return;
+            string sanitizedCode = string.IsNullOrWhiteSpace(joinCode)
+                ? string.Empty : joinCode.Trim().Replace(" ", string.Empty).ToUpperInvariant();
+            if (sanitizedCode.Length < 4 || sanitizedCode.Length > 16)
+            {
+                SetStatus("Saisissez un code d'invitation valide.");
+                return;
+            }
+
+            IsBusy = true;
+            SetStatus("Recherche de la partie…");
+            try
+            {
+                await InitializeServices();
+                JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(sanitizedCode);
+                EnsureNetworkManager();
+                transport.SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, RelayConnectionType));
+                if (!networkManager.StartClient())
+                    throw new InvalidOperationException("La connexion au serveur a échoué.");
+                JoinCode = sanitizedCode;
+                SubscribeNetworkEvents();
+                SetStatus("Connexion à la partie…");
+            }
+            catch (Exception exception)
+            {
+                JoinCode = string.Empty;
+                SetStatus("Impossible de rejoindre : " + exception.Message);
+                ShutdownNetwork();
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        public void LeaveSession()
+        {
+            ShutdownNetwork();
+            JoinCode = string.Empty;
+            SetStatus("Vous avez quitté la partie. Le mode solo reste disponible.");
+        }
+
+        private async Task InitializeServices()
+        {
+            if (UnityServices.State != ServicesInitializationState.Initialized)
+                await UnityServices.InitializeAsync();
+
+            if (!AuthenticationService.Instance.IsSignedIn)
+                await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+
+        private void EnsureNetworkManager()
+        {
+            if (networkManager != null) return;
+
+            GameObject prefab = Resources.Load<GameObject>("WildFrontierNetworkPlayer");
+            if (prefab == null)
+                throw new InvalidOperationException(
+                    "Prefab réseau absent. Lancez Wild Frontier > Build First Playable Test Scene dans Unity.");
+
+            GameObject root = new GameObject("Wild Frontier Network Session");
+            DontDestroyOnLoad(root);
+            transport = root.AddComponent<UnityTransport>();
+            networkManager = root.AddComponent<NetworkManager>();
+            networkManager.NetworkConfig.NetworkTransport = transport;
+            networkManager.NetworkConfig.PlayerPrefab = prefab;
+            networkManager.NetworkConfig.MaxConnectedClients = MaximumPlayers;
+            networkManager.NetworkConfig.EnableSceneManagement = false;
+            networkManager.LogLevel = LogLevel.Normal;
+        }
+
+        private void SubscribeNetworkEvents()
+        {
+            if (networkManager == null) return;
+            UnsubscribeNetworkEvents();
+            networkManager.OnClientConnectedCallback += OnClientConnected;
+            networkManager.OnClientDisconnectCallback += OnClientDisconnected;
+        }
+
+        private void UnsubscribeNetworkEvents()
+        {
+            if (networkManager == null) return;
+            networkManager.OnClientConnectedCallback -= OnClientConnected;
+            networkManager.OnClientDisconnectCallback -= OnClientDisconnected;
+        }
+
+        private void OnClientConnected(ulong clientId)
+        {
+            if (networkManager == null) return;
+            SetStatus("Joueurs connectés : " + networkManager.ConnectedClientsIds.Count +
+                "/" + MaximumPlayers + (string.IsNullOrEmpty(JoinCode) ? "" : "  •  Code : " + JoinCode));
+        }
+
+        private void OnClientDisconnected(ulong clientId)
+        {
+            if (networkManager == null) return;
+            SetStatus("Un joueur a quitté la partie. Joueurs restants : " +
+                networkManager.ConnectedClientsIds.Count + "/" + MaximumPlayers);
+        }
+
+        private bool IsSessionActive()
+        {
+            return networkManager != null && networkManager.IsListening;
+        }
+
+        private void ShutdownNetwork()
+        {
+            UnsubscribeNetworkEvents();
+            if (networkManager != null)
+            {
+                if (networkManager.IsListening) networkManager.Shutdown();
+                Destroy(networkManager.gameObject);
+            }
+            networkManager = null;
+            transport = null;
+        }
+
+        private void SetStatus(string value)
+        {
+            StatusChanged?.Invoke(value);
+            Debug.Log("[Wild Frontier Online] " + value);
+        }
+    }
+}
