@@ -30,6 +30,11 @@ namespace WildFrontier.Exploration
         private bool generated;
         private bool playerNearby;
         private SurvivalInventory nearbyInventory;
+        private readonly System.Collections.Generic.HashSet<Collider> playerColliders = new System.Collections.Generic.HashSet<Collider>();
+        public static ExpeditionSupplyCache NearbyCache { get; private set; }
+        public static event Action<ExpeditionSupplyCache> NearbyCacheChanged;
+        public string DisplayName => displayName;
+        public bool IsPlayerNearby => playerNearby;
         private const string Prefix = "WildFrontier.ExpeditionCache.";
 
         public void Configure(string uniqueSiteId, string label, LootEntry[] entries)
@@ -72,16 +77,50 @@ namespace WildFrontier.Exploration
         {
             SurvivalInventory inventory = other.GetComponentInParent<SurvivalInventory>();
             if (inventory == null) return;
+            if (nearbyInventory != null && nearbyInventory != inventory) return;
+
             nearbyInventory = inventory;
-            playerNearby = true;
+            playerColliders.Add(other);
+            playerNearby = playerColliders.Count > 0;
+            if (playerNearby && NearbyCache != this)
+            {
+                NearbyCache = this;
+                NearbyCacheChanged?.Invoke(this);
+            }
         }
 
         private void OnTriggerExit(Collider other)
         {
             if (nearbyInventory == null) return;
             if (other.GetComponentInParent<SurvivalInventory>() != nearbyInventory) return;
+            playerColliders.Remove(other);
+            if (playerColliders.Count > 0) return;
+
             playerNearby = false;
             nearbyInventory = null;
+            if (NearbyCache == this)
+            {
+                NearbyCache = null;
+                NearbyCacheChanged?.Invoke(null);
+            }
+        }
+
+        private void OnDisable()
+        {
+            playerColliders.Clear();
+            playerNearby = false;
+            nearbyInventory = null;
+            if (NearbyCache == this)
+            {
+                NearbyCache = null;
+                NearbyCacheChanged?.Invoke(null);
+            }
+        }
+
+        public bool SearchNearby()
+        {
+            if (!playerNearby || nearbyInventory == null) return false;
+            return SearchAndRecover(nearbyInventory);
         }
 
         public bool SearchAndRecover(SurvivalInventory inventory)
