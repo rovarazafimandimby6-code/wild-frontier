@@ -42,6 +42,17 @@ namespace WildFrontier.Survival
             }
 
             int previous = PlayerPrefs.GetInt(isOuterwear ? OuterwearKey : BootsKey, -1);
+            if (isOuterwear && previous != -1 && previous != (int)SurvivalInventory.Item.WarmJacket &&
+                previous != (int)SurvivalInventory.Item.RainCoat)
+            {
+                previous = -1;
+                PlayerPrefs.SetInt(OuterwearKey, -1);
+            }
+            if (isBoots && previous != 0 && previous != 1)
+            {
+                previous = 0;
+                PlayerPrefs.SetInt(BootsKey, 0);
+            }
             if (isBoots && previous == 1 || isOuterwear && previous == (int)item)
             {
                 message = "Cet équipement est déjà porté.";
@@ -59,13 +70,6 @@ namespace WildFrontier.Survival
                     return false;
                 }
             }
-            else if (isBoots && previous == 1)
-            {
-                inventory.TryAdd(item, 1, out string ignored);
-                message = "Ces bottes sont déjà équipées.";
-                return false;
-            }
-
             PlayerPrefs.SetInt(isOuterwear ? OuterwearKey : BootsKey,
                 isBoots ? 1 : (int)item);
             PlayerPrefs.Save();
