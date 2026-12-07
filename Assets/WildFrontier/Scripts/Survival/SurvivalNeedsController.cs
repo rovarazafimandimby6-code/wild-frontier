@@ -45,8 +45,6 @@ namespace WildFrontier.Survival
             float delta = Time.deltaTime;
             if (delta <= 0f) return;
 
-            float oldHunger = hunger;
-            float oldThirst = thirst;
             hunger = Mathf.Max(0f, hunger - hungerLossPerMinute * delta / 60f);
             thirst = Mathf.Max(0f, thirst - thirstLossPerMinute * delta / 60f);
 
@@ -68,14 +66,16 @@ namespace WildFrontier.Survival
 
             saveTimer += delta;
             notifyTimer += delta;
-            if (notifyTimer >= 1f &&
-                (Mathf.Abs(lastNotifiedHunger - hunger) > 0.001f ||
-                 Mathf.Abs(lastNotifiedThirst - thirst) > 0.001f))
+            if (notifyTimer >= 1f)
             {
                 notifyTimer = 0f;
-                lastNotifiedHunger = hunger;
-                lastNotifiedThirst = thirst;
-                NeedsChanged?.Invoke();
+                if (Mathf.Abs(lastNotifiedHunger - hunger) > 0.001f ||
+                    Mathf.Abs(lastNotifiedThirst - thirst) > 0.001f)
+                {
+                    lastNotifiedHunger = hunger;
+                    lastNotifiedThirst = thirst;
+                    NeedsChanged?.Invoke();
+                }
             }
             if (saveTimer >= 10f)
             {
