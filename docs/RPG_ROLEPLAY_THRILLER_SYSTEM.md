@@ -30,3 +30,14 @@ Discoveries show a field-report panel and a short, restrained tension overlay. T
 ## Current limits
 
 This is the first narrative/RPG implementation, not a complete branching RPG. Dialogue choices, reputation/faction consequences, cinematic cutscenes, voice acting, enemy horror behaviors, and the next story chapter are not implemented yet. The UI and balancing still require Unity editor and low-end Android runtime validation.
+
+## Chapter I branching decision
+
+At the final refuge recording, the player must choose one of two permanent outcomes:
+
+- Keep the recording secret: +15 Refuge reputation and -5 Survivor reputation.
+- Reveal the recording: +15 Survivor reputation, -5 Refuge reputation and +5 Explorer reputation.
+
+The choice is saved locally and cannot be repeated. The field journal records the decision and faction standings. The remote ranger and village witnesses change their dialogue based on the player's decision. This is the first persistent narrative branch; later chapters can use the saved decision as a story condition.
+
+The talent panel now shows each attribute's current rank (0–10), disables unavailable upgrades and displays the available point count.
