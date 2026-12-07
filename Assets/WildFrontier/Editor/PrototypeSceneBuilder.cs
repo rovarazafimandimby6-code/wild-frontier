@@ -764,6 +764,7 @@ namespace WildFrontier.EditorTools
             player.AddComponent<WildFrontier.Survival.PlayerInjuryController>();
             player.AddComponent<WildFrontier.Survival.SurvivalConditionController>();
             player.AddComponent<WildFrontier.Survival.PortableTentController>();
+            player.AddComponent<WildFrontier.Survival.PortableCampfireController>();
             player.AddComponent<WildFrontier.Survival.SurvivalInventory>();
             player.AddComponent<WildFrontier.Survival.SurvivalNeedsController>();
             player.AddComponent<WildFrontier.Options.GameOptionsController>();
