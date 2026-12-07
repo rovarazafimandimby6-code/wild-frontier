@@ -35,6 +35,9 @@ namespace WildFrontier.World
         private GameObject eventPanel;
         private GameObject journalPanel;
         private Image tensionOverlay;
+        private Button protectSecretButton;
+        private Button revealTruthButton;
+        private bool awaitingDecision;
         private float scanTimer;
         private float eventTimer;
         private float tensionTimer;
@@ -49,6 +52,9 @@ namespace WildFrontier.World
             LoadJournal();
             BuildInterface(hudParent);
             RefreshObjective();
+            FrontierFactionReputation reputation = player.GetComponent<FrontierFactionReputation>();
+            if (discoveredCount == clues.Count && reputation != null && !reputation.HasChosenChapterOne)
+                ShowFinalDecision();
         }
 
         private void BuildStory()
@@ -101,10 +107,17 @@ namespace WildFrontier.World
                 new Vector2(700f, 54f), TextAnchor.MiddleCenter, new Color(0.91f, 0.84f, 0.63f));
 
             eventPanel = CreatePanel(parent, "Story Event Panel", new Vector2(0.5f, 0.36f),
-                new Vector2(900f, 220f), new Color(0.018f, 0.025f, 0.03f, 0.96f));
-            eventPanel.GetComponent<Image>().raycastTarget = false;
-            eventText = CreateText(eventPanel.transform, "Story Event Text", 24, new Vector2(0.5f, 0.5f),
-                new Vector2(840f, 190f), TextAnchor.MiddleCenter, new Color(0.91f, 0.89f, 0.81f));
+                new Vector2(960f, 290f), new Color(0.018f, 0.025f, 0.03f, 0.97f));
+            eventText = CreateText(eventPanel.transform, "Story Event Text", 22, new Vector2(0.5f, 0.63f),
+                new Vector2(900f, 180f), TextAnchor.MiddleCenter, new Color(0.91f, 0.89f, 0.81f));
+            protectSecretButton = CreateButton(eventPanel.transform, "GARDER LE SECRET",
+                new Vector2(0.28f, 0.13f), new Vector2(350f, 54f), new Color(0.20f, 0.25f, 0.20f, 1f));
+            revealTruthButton = CreateButton(eventPanel.transform, "RÉVÉLER LA VÉRITÉ",
+                new Vector2(0.72f, 0.13f), new Vector2(350f, 54f), new Color(0.34f, 0.17f, 0.13f, 1f));
+            protectSecretButton.onClick.AddListener(() => ResolveChapterOneDecision(true));
+            revealTruthButton.onClick.AddListener(() => ResolveChapterOneDecision(false));
+            protectSecretButton.gameObject.SetActive(false);
+            revealTruthButton.gameObject.SetActive(false);
             eventPanel.SetActive(false);
 
             journalPanel = CreatePanel(parent, "Field Journal Panel", new Vector2(0.5f, 0.5f),
@@ -144,7 +157,7 @@ namespace WildFrontier.World
                 ScanForClues();
             }
 
-            if (eventTimer > 0f)
+            if (!awaitingDecision && eventTimer > 0f)
             {
                 eventTimer -= Time.unscaledDeltaTime;
                 if (eventTimer <= 0f && eventPanel.activeSelf)
@@ -191,7 +204,6 @@ namespace WildFrontier.World
                 PlayerPrefs.Save();
                 discoveredCount++;
                 journalEntries.Add(clue.title + "\n" + clue.body);
-                FrontierCharacterProgression progression = player.GetComponent<FrontierCharacterProgression>();
                 if (progression != null)
                     progression.AddExperience(65);
                 ShowStoryEvent(clue);
@@ -207,8 +219,63 @@ namespace WildFrontier.World
             eventText.text = "DOSSIER DÉCOUVERT  •  " + clue.title.ToUpperInvariant()
                 + "\n\n" + clue.body + "\n\n[ Le carnet a été mis à jour ]";
             eventPanel.SetActive(true);
-            eventTimer = 9f;
+            awaitingDecision = clue.id == "refuge_source";
+            if (protectSecretButton != null) protectSecretButton.gameObject.SetActive(awaitingDecision);
+            if (revealTruthButton != null) revealTruthButton.gameObject.SetActive(awaitingDecision);
+            eventTimer = awaitingDecision ? 0f : 9f;
             tensionTimer = 6f;
+        }
+
+        private void ShowFinalDecision()
+        {
+            if (eventPanel == null || eventText == null)
+                return;
+            eventText.text = "DOSSIER FINAL  •  LE REFUGE\n\n"
+                + "Tu détiens une preuve qui peut protéger la garnison, mais condamner les survivants au silence. "
+                + "La révéler pourrait sauver d'autres personnes, mais déstabiliser le refuge. "
+                + "Cette décision modifiera durablement tes relations avec les factions.";
+            awaitingDecision = true;
+            eventTimer = 0f;
+            protectSecretButton.gameObject.SetActive(true);
+            revealTruthButton.gameObject.SetActive(true);
+            eventPanel.SetActive(true);
+            tensionTimer = 7f;
+        }
+
+        private void ResolveChapterOneDecision(bool protectRefuge)
+        {
+            FrontierFactionReputation reputation = player != null
+                ? player.GetComponent<FrontierFactionReputation>() : null;
+            if (reputation == null || !reputation.ApplyChapterOneDecision(protectRefuge))
+                return;
+
+            awaitingDecision = false;
+            protectSecretButton.gameObject.SetActive(false);
+            revealTruthButton.gameObject.SetActive(false);
+            string decision = protectRefuge
+                ? "Tu gardes l'enregistrement secret. Le refuge te fait davantage confiance, mais les survivants ignorent la vérité."
+                : "Tu transmets l'enregistrement. Les survivants te soutiennent, mais la garnison doute de toi.";
+            eventText.text = "CHOIX ENREGISTRÉ\n\n" + decision
+                + "\n\n" + reputation.GetSummary()
+                + "\n\nLa suite de l'histoire dépendra de cette décision.";
+            journalEntries.Add("DÉCISION : " + decision);
+            eventTimer = 14f;
+            RefreshObjective();
+            RefreshJournalText();
+        }
+
+        private void RefreshJournalText()
+        {
+            if (journalText == null)
+                return;
+            FrontierFactionReputation reputation = player != null
+                ? player.GetComponent<FrontierFactionReputation>() : null;
+            journalText.text = "INDICES : " + discoveredCount + " / " + clues.Count + "\n";
+            if (reputation != null)
+                journalText.text += reputation.GetSummary() + "\n";
+            journalText.text += "\n";
+            for (int i = 0; i < journalEntries.Count; i++)
+                journalText.text += "────────────────────────\n" + journalEntries[i] + "\n\n";
         }
 
         private void RefreshObjective()
@@ -217,13 +284,19 @@ namespace WildFrontier.World
                 return;
             if (discoveredCount == 0)
                 objectiveText.text = "OBJECTIF  •  Enquête sur les signaux radio près du refuge";
-            else if (discoveredCount < clues.Count)
+            else if (discoveredCount < clues.Count - 1)
                 objectiveText.text = "ENQUÊTE  •  " + discoveredCount + " / " + clues.Count
                     + " indices retrouvés  •  Consulte le carnet";
             else if (discoveredCount < clues.Count)
                 objectiveText.text = "RETOUR AU REFUGE  •  La dernière fréquence attend sous le poste radio";
             else
-                objectiveText.text = "CHAPITRE I TERMINÉ  •  Le sous-sol doit rester fermé...";
+            {
+                FrontierFactionReputation reputation = player != null
+                    ? player.GetComponent<FrontierFactionReputation>() : null;
+                objectiveText.text = reputation != null && !reputation.HasChosenChapterOne
+                    ? "DÉCISION  •  Choisis le sort de l'enregistrement 17.04"
+                    : "CHAPITRE I TERMINÉ  •  Le sous-sol doit rester fermé...";
+            }
         }
 
         private void ToggleJournal()
@@ -238,11 +311,7 @@ namespace WildFrontier.World
                 if (journalEntries.Count == 0)
                     journalText.text = "Aucune note pour le moment. Explore les lieux abandonnés et écoute les indices.";
                 else
-                {
-                    journalText.text = "INDICES : " + discoveredCount + " / " + clues.Count + "\n\n";
-                    for (int i = 0; i < journalEntries.Count; i++)
-                        journalText.text += "────────────────────────\n" + journalEntries[i] + "\n\n";
-                }
+                    RefreshJournalText();
             }
             Time.timeScale = journalOpen ? 0f : 1f;
         }
