@@ -1,42 +1,43 @@
 # WILD FRONTIER
 
-Jeu d'action-survie en 3D stylisée dans une version fictive de Madagascar, mêlant forteresses, exploration et créatures. La V1 est solo et hors ligne ; le multijoueur est volontairement reporté.
+WILD FRONTIER est conçu comme un jeu 3D **multijoueur open world RPG / RP**, dans un univers fictif inspiré de Madagascar. Le cœur du jeu est un monde partagé où les joueurs peuvent explorer librement, se rencontrer, coopérer, commercer, construire leur réputation et participer à des événements vivants.
 
-## État du prototype
+## Direction du jeu
 
-La branche `dev` contient maintenant une première tranche jouable générée dans Unity :
-- environnement de 300 × 300 m, forteresse, tours, porte, barricades, postes extérieurs et chemins ;
-- exploration de forêt, désert, rivière/cascade, aéroport abandonné, ruines et lieux malagasy ;
-- combat à la troisième personne, ennemis à rôles distincts, vagues de siège et défense automatisée ;
-- trois compagnons, ordres tactiles, rappel automatique et réanimation du joueur par le gardien ;
-- PNJ, gardes, évacuation pendant les sièges, marchand et ingénieur ;
-- caches persistantes, artefacts, inventaire de survie, bandages et sauvegarde locale ;
-- réglages de difficulté/sensibilité et profil de performance Android ;
-- génération automatique de la scène avant le build Android et outil de validation dans l'éditeur.
+- Monde persistant partagé et synchronisation des joueurs en temps réel.
+- Liberté de progression : aucun chapitre ni campagne solo obligatoire.
+- Activités libres et répétables : exploration, métiers, collecte, artisanat, commerce, défense, courses et coopération.
+- Événements dynamiques, mystères et zones dangereuses intégrés au monde, sans imposer une histoire linéaire.
+- Montures et transports prévus : chevaux, charrettes, voitures et motos.
+- Sauvegarde persistante des personnages, inventaires, propriétés et états du monde côté serveur.
 
-**État réel :** le code et les outils de préparation sont présents sur `dev`, mais la compilation Unity, la génération de l'APK et le test sur téléphone restent à effectuer. Ce n'est pas encore une V1 validée.
+## État technique vérifié sur la branche `dev`
+
+La branche contient un prototype Unity local avec notamment :
+- une zone de test, une forteresse et plusieurs environnements ;
+- déplacement à la troisième personne et contrôles tactiles ;
+- combat, créatures, compagnons, PNJ et interactions ;
+- inventaire de survie, carte, transports expérimentaux et systèmes de progression locaux.
+
+**Limite importante :** le dépôt ne contient pas encore de système multijoueur opérationnel ni de serveur persistant vérifié. Le prototype actuel reste local/hors ligne. La compilation Unity, la génération de l'APK et les tests sur téléphone restent à effectuer. Les fonctionnalités listées comme direction du jeu ne doivent pas être considérées comme déjà implémentées.
+
+## Priorités de développement
+
+1. Stabiliser le prototype Unity et les contrôles Android.
+2. Mettre en place l'identité joueur, les sessions et la connexion réseau.
+3. Construire la synchronisation autoritaire des joueurs et des interactions.
+4. Ajouter la persistance serveur des personnages et du monde.
+5. Adapter les activités, PNJ, économie, factions et événements au fonctionnement partagé.
+6. Valider les performances et la stabilité sur Android.
 
 ## Ouvrir le projet
 
-1. Installer **Unity 2022.3.20f1** avec le module **Android Build Support**, Android SDK & NDK Tools et OpenJDK via Unity Hub.
-2. Cloner ce dépôt ou télécharger la branche `dev`.
-3. Dans Unity Hub, choisir **Add project from disk** et sélectionner le dossier du dépôt.
-4. Laisser Unity importer les assets et installer le package uGUI.
-5. Dans Unity, utiliser le menu **Wild Frontier → Build First Playable Test Scene**.
-6. Lancer **Wild Frontier → Validate First Playable Scene** et corriger toute erreur.
-7. Ouvrir `Assets/WildFrontier/Scenes/Prototype_Area.unity`, puis lancer Play.
-8. Pour le build cloud, suivre `docs/ANDROID_CLOUD_BUILD.md` ; la scène est aussi régénérée automatiquement avant un build Android.
+1. Installer Unity 2022.3.20f1 avec Android Build Support, Android SDK & NDK Tools et OpenJDK via Unity Hub.
+2. Cloner le dépôt et sélectionner la branche `dev`.
+3. Ajouter le dossier du dépôt dans Unity Hub.
+4. Laisser Unity importer les assets et installer les packages.
+5. Utiliser le menu **Wild Frontier → Build First Playable Test Scene**.
+6. Utiliser **Wild Frontier → Validate First Playable Scene** et corriger les erreurs.
+7. Ouvrir `Assets/WildFrontier/Scenes/Prototype_Area.unity` et lancer Play.
 
-## Commandes du prototype
-
-- Joystick à gauche : déplacement relatif à la caméra.
-- Glissement sur la partie droite : rotation de la caméra.
-- Bouton Sprint : courir tant qu'il est maintenu.
-
-## Prochaine étape
-
-Compiler et tester la scène de déplacement, corriger les problèmes constatés, puis construire le premier environnement jouable compact autour de Tana. Les ennemis et compagnons du prototype actif utilisent des CharacterController et ne nécessitent pas de NavMesh. Deux scripts de navigation NavMesh optionnels sont conservés séparément et ne sont pas utilisés par le générateur de scène.
-
-## Périmètre V1
-
-Voir [docs/V1_SCOPE.md](docs/V1_SCOPE.md), [docs/MOBILE_CONTROLS_SETUP.md](docs/MOBILE_CONTROLS_SETUP.md) et [docs/AI_AND_COMBAT_SETUP.md](docs/AI_AND_COMBAT_SETUP.md).
+Voir `docs/V1_SCOPE.md` pour le périmètre multijoueur cible.
