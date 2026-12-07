@@ -12,6 +12,7 @@ namespace WildFrontier.Survival
         private Button tentButton;
         private Button fireButton;
         private Button boilButton;
+        private Button cookButton;
         private Text status;
         private float refreshTimer;
 
@@ -27,10 +28,12 @@ namespace WildFrontier.Survival
             tentButton = CreateButton(hudParent, "TENTE", new Vector2(0.70f, 0.74f));
             fireButton = CreateButton(hudParent, "FEU", new Vector2(0.70f, 0.67f));
             boilButton = CreateButton(hudParent, "PURIFIER", new Vector2(0.70f, 0.60f));
-            status = CreateText(hudParent, new Vector2(0.70f, 0.53f));
+            cookButton = CreateButton(hudParent, "CUISINER", new Vector2(0.70f, 0.53f));
+            status = CreateText(hudParent, new Vector2(0.70f, 0.46f));
             tentButton.onClick.AddListener(ToggleTent);
             fireButton.onClick.AddListener(UseFire);
             boilButton.onClick.AddListener(BoilWater);
+            cookButton.onClick.AddListener(CookFood);
             Refresh();
         }
 
@@ -98,6 +101,17 @@ namespace WildFrontier.Survival
             Refresh();
         }
 
+        private void CookFood()
+        {
+            if (campfire == null || inventory == null) return;
+            SurvivalInventory.Item rawFood = inventory.Count(SurvivalInventory.Item.RawMeat) > 0
+                ? SurvivalInventory.Item.RawMeat
+                : SurvivalInventory.Item.RawFish;
+            campfire.TryCook(rawFood, out string message);
+            SetMessage(message);
+            Refresh();
+        }
+
         private void SetMessage(string message)
         {
             if (status != null) status.text = message;
@@ -106,7 +120,8 @@ namespace WildFrontier.Survival
 
         private void Refresh()
         {
-            if (inventory == null || tentButton == null || fireButton == null || boilButton == null)
+            if (inventory == null || tentButton == null || fireButton == null ||
+                boilButton == null || cookButton == null)
                 return;
 
             bool tentDeployed = tent != null && tent.HasDeployedTent;
@@ -122,6 +137,9 @@ namespace WildFrontier.Survival
 
             boilButton.gameObject.SetActive(campfire != null && campfire.IsBurning &&
                 inventory.Count(SurvivalInventory.Item.DirtyWater) > 0);
+            cookButton.gameObject.SetActive(campfire != null && campfire.IsBurning &&
+                (inventory.Count(SurvivalInventory.Item.RawMeat) > 0 ||
+                 inventory.Count(SurvivalInventory.Item.RawFish) > 0));
         }
 
         private static void SetButtonLabel(Button button, string value)
