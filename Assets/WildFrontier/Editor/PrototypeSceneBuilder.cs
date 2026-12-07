@@ -3918,6 +3918,30 @@ namespace WildFrontier.EditorTools
                     transformForWorld(), new Vector3(-255f + i * 12f, 2.4f, -196f),
                     new Vector3(0.35f, 2.4f, 0.35f), forest);
 
+            // Secondary trails create alternate approaches instead of four isolated spokes.
+            CreateRoadSegment("Forest Station - Northern Ridge Trail",
+                new Vector3(-224f, 0.04f, 214f), new Vector3(-264f, 0.04f, 264f), 2.5f, road);
+            CreateRoadSegment("Airport - Eastern Service Track",
+                new Vector3(220f, 0.04f, 228f), new Vector3(274f, 0.04f, 164f), 2.7f, road);
+            CreateRoadSegment("Canyon - Southern Switchback",
+                new Vector3(246f, 0.04f, -226f), new Vector3(168f, 0.04f, -274f), 2.6f, road);
+            CreateRoadSegment("Flooded Valley - Western Shore Track",
+                new Vector3(-220f, 0.04f, -225f), new Vector3(-274f, 0.04f, -154f), 2.4f, road);
+            CreateRoadSegment("Central Cross-Country Track",
+                new Vector3(-92f, 0.04f, 18f), new Vector3(104f, 0.04f, -42f), 2.2f, road);
+            CreateRoadSegment("Northern Forest Connector",
+                new Vector3(-112f, 0.04f, 118f), new Vector3(62f, 0.04f, 148f), 2.0f, road);
+
+            // Small abandoned field stations reward exploration away from the main routes.
+            CreateBlock("Northern Trail Ranger Shelter", new Vector3(-267f, 1.25f, 263f),
+                new Vector3(7f, 2.5f, 6f), concrete);
+            CreateBlock("Eastern Service Checkpoint", new Vector3(274f, 1.4f, 163f),
+                new Vector3(8f, 2.8f, 6f), rust);
+            CreateBlock("Southern Canyon Supply Ruin", new Vector3(165f, 1.2f, -275f),
+                new Vector3(9f, 2.4f, 7f), concrete);
+            CreateBlock("Western Shore Watch Post", new Vector3(-275f, 1.5f, -153f),
+                new Vector3(7f, 3f, 7f), rust);
+
             // Sparse landmark beacons make distant destinations readable from ridgelines.
             Vector3[] beaconPositions =
             {
