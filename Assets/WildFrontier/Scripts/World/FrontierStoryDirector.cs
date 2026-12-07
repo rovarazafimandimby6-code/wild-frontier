@@ -311,8 +311,13 @@ namespace WildFrontier.World
             journalOpen = !journalOpen;
             if (journalPanel != null)
                 journalPanel.SetActive(journalOpen);
-            if (eventPanel != null && journalOpen)
-                eventPanel.SetActive(false);
+            if (eventPanel != null)
+            {
+                if (journalOpen)
+                    eventPanel.SetActive(false);
+                else if (awaitingDecision)
+                    eventPanel.SetActive(true);
+            }
             if (journalText != null)
             {
                 if (journalEntries.Count == 0)
