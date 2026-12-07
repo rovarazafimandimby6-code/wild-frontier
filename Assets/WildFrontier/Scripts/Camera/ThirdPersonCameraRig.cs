@@ -17,6 +17,7 @@ namespace WildFrontier.CameraSystem
         private float yaw;
         private float pitch = 12f;
         private Vector2 lookInput;
+        private readonly RaycastHit[] collisionHits = new RaycastHit[8];
 
         private void Awake()
         {
@@ -28,7 +29,7 @@ namespace WildFrontier.CameraSystem
         public void SetSensitivity(float value) => sensitivity = Mathf.Clamp(value, 0.06f, 0.22f);
 
         // Receives the pointer displacement accumulated during the current frame.
-        public void SetLookInput(Vector2 value) => lookInput = value;
+        public void SetLookInput(Vector2 value) => lookInput = Vector2.ClampMagnitude(value, 160f);
 
         private void LateUpdate()
         {
@@ -43,11 +44,31 @@ namespace WildFrontier.CameraSystem
             Vector3 desiredPosition = pivot - rotation * Vector3.forward * distance;
             Vector3 toCamera = desiredPosition - pivot;
 
-            bool obstructed = Physics.SphereCast(pivot, collisionRadius, toCamera.normalized,
-                out RaycastHit hit, distance, collisionMask, QueryTriggerInteraction.Ignore);
+            int hitCount = Physics.SphereCastNonAlloc(pivot, collisionRadius,
+                toCamera.normalized, collisionHits, distance, collisionMask,
+                QueryTriggerInteraction.Ignore);
+            float nearestDistance = distance;
+            bool obstructed = false;
+
+            // The cast starts near the player's body. Ignore all colliders belonging
+            // to the followed actor so the camera does not collide with its own rig.
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider candidate = collisionHits[i].collider;
+                if (candidate == null || candidate.transform == target ||
+                    candidate.transform.IsChildOf(target))
+                    continue;
+
+                if (collisionHits[i].distance < nearestDistance)
+                {
+                    nearestDistance = collisionHits[i].distance;
+                    obstructed = true;
+                }
+            }
+
             if (obstructed)
             {
-                float allowedDistance = Mathf.Max(0.35f, hit.distance - collisionRadius);
+                float allowedDistance = Mathf.Max(0.35f, nearestDistance - collisionRadius);
                 desiredPosition = pivot + toCamera.normalized * allowedDistance;
                 // Move inward immediately so smoothing never leaves the camera inside a wall.
                 transform.position = desiredPosition;
