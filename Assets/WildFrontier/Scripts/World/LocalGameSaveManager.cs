@@ -190,18 +190,20 @@ namespace WildFrontier.World
             Vector3 position = transform.position;
             if (!IsSafePosition(position)) return;
 
-            PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
+            float yaw = transform.eulerAngles.y;
+            if (!IsFinite(yaw)) return;
+
+            // Validate the complete snapshot before touching the last known-good save.
             PlayerPrefs.SetFloat(XKey, position.x);
             PlayerPrefs.SetFloat(YKey, position.y);
             PlayerPrefs.SetFloat(ZKey, position.z);
-            float yaw = transform.eulerAngles.y;
-            if (!IsFinite(yaw)) return;
             PlayerPrefs.SetFloat(YawKey, yaw);
+            PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
             PlayerPrefs.SetInt(HasPositionKey, 1);
             PlayerPrefs.Save();
 
             lastSavedPosition = position;
-            lastSavedYaw = transform.eulerAngles.y;
+            lastSavedYaw = yaw;
             hasSavedPosition = true;
         }
 
