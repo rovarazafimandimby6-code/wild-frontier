@@ -15,6 +15,7 @@ namespace WildFrontier.Survival
         private Button cookButton;
         private Text status;
         private float refreshTimer;
+        private GameObject uiRoot;
 
         public void Initialize(SurvivalInventory source, PortableTentController tentController,
             PortableCampfireController campfireController, Transform hudParent)
@@ -25,11 +26,20 @@ namespace WildFrontier.Survival
             campfire = campfireController;
             if (inventory != null) inventory.InventoryChanged += Refresh;
 
-            tentButton = CreateButton(hudParent, "TENTE", new Vector2(0.70f, 0.74f));
-            fireButton = CreateButton(hudParent, "FEU", new Vector2(0.70f, 0.67f));
-            boilButton = CreateButton(hudParent, "PURIFIER", new Vector2(0.70f, 0.60f));
-            cookButton = CreateButton(hudParent, "CUISINER", new Vector2(0.70f, 0.53f));
-            status = CreateText(hudParent, new Vector2(0.70f, 0.46f));
+            if (uiRoot != null) Destroy(uiRoot);
+            uiRoot = new GameObject("Survival Fieldcraft HUD Root", typeof(RectTransform));
+            uiRoot.transform.SetParent(hudParent, false);
+            RectTransform rootRect = uiRoot.GetComponent<RectTransform>();
+            rootRect.anchorMin = Vector2.zero;
+            rootRect.anchorMax = Vector2.one;
+            rootRect.offsetMin = Vector2.zero;
+            rootRect.offsetMax = Vector2.zero;
+
+            tentButton = CreateButton(uiRoot.transform, "TENTE", new Vector2(0.70f, 0.74f));
+            fireButton = CreateButton(uiRoot.transform, "FEU", new Vector2(0.70f, 0.67f));
+            boilButton = CreateButton(uiRoot.transform, "PURIFIER", new Vector2(0.70f, 0.60f));
+            cookButton = CreateButton(uiRoot.transform, "CUISINER", new Vector2(0.70f, 0.53f));
+            status = CreateText(uiRoot.transform, new Vector2(0.70f, 0.46f));
             tentButton.onClick.AddListener(ToggleTent);
             fireButton.onClick.AddListener(UseFire);
             boilButton.onClick.AddListener(BoilWater);
