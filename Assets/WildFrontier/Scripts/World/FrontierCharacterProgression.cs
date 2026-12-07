@@ -28,6 +28,12 @@ namespace WildFrontier.World
         public int Level { get { return level; } }
         public int Experience { get { return experience; } }
         public int SkillPoints { get { return skillPoints; } }
+        public float StaminaCapacityMultiplier { get { return 1f + endurance * 0.04f; } }
+        public float StaminaDrainMultiplier { get { return Mathf.Clamp(1f - endurance * 0.025f, 0.75f, 1f); } }
+        public float StaminaRecoveryMultiplier { get { return 1f + endurance * 0.02f; } }
+        public float MeleeDamageMultiplier { get { return 1f + combat * 0.04f; } }
+        public float DamageTakenMultiplier { get { return Mathf.Clamp(1f - survival * 0.025f, 0.75f, 1f); } }
+        public float ExplorationRadiusBonus { get { return exploration * 0.75f; } }
 
         private const string Prefix = "WildFrontier.V1.RPG.";
 
