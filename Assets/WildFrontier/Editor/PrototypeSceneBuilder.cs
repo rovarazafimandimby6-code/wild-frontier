@@ -3762,6 +3762,10 @@ namespace WildFrontier.EditorTools
                 gameplayRoot.AddComponent<WildFrontier.UI.WorldMapController>();
             worldMap.Initialize(hudRoot, player.transform);
 
+            WildFrontier.World.FrontierCharacterProgression progression =
+                player.AddComponent<WildFrontier.World.FrontierCharacterProgression>();
+            progression.Initialize(hudRoot);
+
             WildFrontier.World.FrontierStoryDirector storyDirector =
                 gameplayRoot.AddComponent<WildFrontier.World.FrontierStoryDirector>();
             storyDirector.Initialize(hudRoot, player.transform);
