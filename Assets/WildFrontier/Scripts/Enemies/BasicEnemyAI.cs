@@ -943,6 +943,12 @@ namespace WildFrontier.Enemies
             controller.enabled = false;
             foreach (Collider item in GetComponentsInChildren<Collider>())
                 item.enabled = false;
+
+            // A spawned network enemy is despawned by its server-side network wrapper.
+            NetworkBasicEnemyCombat networkCombat = GetComponent<NetworkBasicEnemyCombat>();
+            if (networkCombat != null && networkCombat.IsSpawned)
+                return;
+
             Destroy(gameObject, 2f);
         }
 
