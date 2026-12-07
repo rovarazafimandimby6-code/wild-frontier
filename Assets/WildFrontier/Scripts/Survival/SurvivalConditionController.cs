@@ -16,14 +16,17 @@ namespace WildFrontier.Survival
         [SerializeField, Min(0f)] private float shelterRecoveryPerMinute = 8f;
         [SerializeField, Range(0f, 1f)] private float tiredSpeedPenalty = 0.12f;
         [SerializeField, Range(0f, 1f)] private float exhaustedSpeedPenalty = 0.28f;
+        [SerializeField, Range(0.5f, 1f)] private float trailBootsFatigueMultiplier = 0.88f;
 
         private const string SaveKey = "WildFrontier.V1.Condition.Fatigue";
         private ThirdPersonPlayerMotor motor;
         private bool resting;
+        private bool trailBootsEquipped;
         private float saveTimer;
 
         public float Fatigue => fatigue;
         public bool IsExhausted => fatigue >= 90f;
+        public bool IsResting => resting;
 
         private void Awake()
         {
@@ -41,7 +44,8 @@ namespace WildFrontier.Survival
             if (resting)
                 fatigue = Mathf.Max(0f, fatigue - shelterRecoveryPerMinute * delta / 60f);
             else if (moving)
-                fatigue = Mathf.Min(100f, fatigue + movementFatiguePerMinute * delta / 60f);
+                fatigue = Mathf.Min(100f, fatigue + movementFatiguePerMinute *
+                    (trailBootsEquipped ? trailBootsFatigueMultiplier : 1f) * delta / 60f);
             else
                 fatigue = Mathf.Max(0f, fatigue - idleRecoveryPerMinute * delta / 60f);
 
@@ -60,6 +64,11 @@ namespace WildFrontier.Survival
             resting = value;
             if (value && motor != null)
                 motor.SetMoveInput(Vector2.zero);
+        }
+
+        public void SetTrailBootsEquipped(bool value)
+        {
+            trailBootsEquipped = value;
         }
 
         private void RefreshMovement()
