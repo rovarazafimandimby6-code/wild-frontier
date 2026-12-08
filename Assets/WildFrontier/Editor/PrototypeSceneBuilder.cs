@@ -54,6 +54,7 @@ namespace WildFrontier.EditorTools
             CreateInnerCitadelAndFortressDistricts();
             CreateFortressFoothillRiceTerraces();
             CreateFortressGarrisonAndWaterworks();
+            CreateFortressPerimeterPatrolAndMedicalQuarter();
             Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
             WildFrontier.World.FrontierAtmosphereController atmosphere =
@@ -3613,6 +3614,103 @@ namespace WildFrontier.EditorTools
         private static Material compactEarthMaterial()
         {
             return CreateEnemyMaterial(new Color(0.31f, 0.23f, 0.16f));
+        }
+
+        private static void CreateFortressPerimeterPatrolAndMedicalQuarter()
+        {
+            Material laterite = CreateEnemyMaterial(new Color(0.46f, 0.24f, 0.15f));
+            Material stone = CreateEnemyMaterial(new Color(0.49f, 0.47f, 0.41f));
+            Material timber = CreateEnemyMaterial(new Color(0.22f, 0.14f, 0.085f));
+            Material roof = CreateEnemyMaterial(new Color(0.35f, 0.14f, 0.11f));
+            Material iron = CreateEnemyMaterial(new Color(0.16f, 0.18f, 0.17f));
+            Transform world = transformForWorld();
+
+            // A dedicated medical quarter sits behind the garrison yard, away from the main gate.
+            CreateBlock("Fortress Medical Quarter Yard", new Vector3(-70f, 0.04f, 28f),
+                new Vector3(26f, 0.08f, 22f), laterite);
+            CreateHighlandHouse("Fortress Medical Ward A", new Vector3(-77f, 0f, 33f),
+                stone, roof, timber);
+            CreateHighlandHouse("Fortress Medical Ward B", new Vector3(-63f, 0f, 33f),
+                laterite, roof, timber);
+            CreateBlock("Medical Quarter Covered Triage Veranda",
+                new Vector3(-70f, 2.55f, 22f), new Vector3(22f, 0.22f, 4.5f), timber);
+            for (int post = 0; post < 6; post++)
+            {
+                float x = -80f + post * 4f;
+                CreateBodyPart("Medical Veranda Support Post", PrimitiveType.Cylinder,
+                    world, new Vector3(x, 1.25f, 20f),
+                    new Vector3(0.12f, 1.25f, 0.12f), timber);
+            }
+
+            // Raised patrol walkways link the outer watch positions; stairs are represented
+            // by short ramp segments so the route is visible in the generated blockout.
+            Vector3[] patrolNodes =
+            {
+                new Vector3(-82f, 0f, 8f), new Vector3(-54f, 0f, 8f),
+                new Vector3(-25f, 0f, 8f), new Vector3(8f, 0f, 8f),
+                new Vector3(39f, 0f, 8f), new Vector3(67f, 0f, 8f)
+            };
+            for (int i = 0; i < patrolNodes.Length - 1; i++)
+            {
+                Vector3 a = patrolNodes[i] + Vector3.up * 3.1f;
+                Vector3 b = patrolNodes[i + 1] + Vector3.up * 3.1f;
+                CreateRoadSegment("Fortress Outer Patrol Walkway " + i,
+                    a, b, 1.8f, stone);
+                Vector3 mid = (a + b) * 0.5f;
+                CreateBodyPart("Patrol Walkway Timber Handrail", PrimitiveType.Cube,
+                    world, mid + new Vector3(0f, 0.55f, 0.95f),
+                    new Vector3(Vector3.Distance(a, b), 0.12f, 0.12f), timber);
+                CreateBodyPart("Patrol Walkway Timber Handrail", PrimitiveType.Cube,
+                    world, mid + new Vector3(0f, 0.55f, -0.95f),
+                    new Vector3(Vector3.Distance(a, b), 0.12f, 0.12f), timber);
+            }
+
+            // Two secondary checkpoints make the approaches readable and give guards cover.
+            Vector3[] checkpointPositions =
+            {
+                new Vector3(-86f, 0f, -7f), new Vector3(78f, 0f, 12f)
+            };
+            for (int i = 0; i < checkpointPositions.Length; i++)
+            {
+                Vector3 p = checkpointPositions[i];
+                CreateBlock("Fortress Secondary Checkpoint Floor " + i,
+                    p + Vector3.up * 0.08f, new Vector3(12f, 0.16f, 9f), stone);
+                CreateBlock("Fortress Secondary Checkpoint Rear Cover " + i,
+                    p + new Vector3(0f, 1.6f, 4.2f), new Vector3(11f, 3.2f, 0.45f), laterite);
+                CreateBlock("Fortress Secondary Checkpoint Side Cover " + i,
+                    p + new Vector3(-5.2f, 1.2f, 0f), new Vector3(0.45f, 2.4f, 8.5f), laterite);
+                CreateBlock("Fortress Secondary Checkpoint Roof " + i,
+                    p + new Vector3(0f, 3.35f, 0f), new Vector3(12f, 0.3f, 9f), roof);
+                CreateBodyPart("Checkpoint Signal Lantern " + i, PrimitiveType.Sphere,
+                    world, p + new Vector3(0f, 3.8f, -3.2f),
+                    new Vector3(0.35f, 0.35f, 0.35f), iron);
+                CreateBlock("Checkpoint Timber Barrier " + i,
+                    p + new Vector3(0f, 0.85f, -5.8f), new Vector3(9f, 1.7f, 0.35f), timber);
+            }
+
+            // A dry defensive ditch and stone-faced berm slow direct approaches.
+            CreateBlock("Fortress Outer Defensive Ditch",
+                new Vector3(0f, -0.18f, -19f), new Vector3(148f, 0.36f, 4.8f), compactEarthMaterial());
+            CreateBlock("Fortress Outer Defensive Berm",
+                new Vector3(0f, 0.58f, -22.2f), new Vector3(148f, 1.16f, 2.1f), laterite);
+            for (int i = 0; i < 18; i++)
+            {
+                float x = -70f + i * 8.2f;
+                CreateBodyPart("Outer Berm Stone Facing", PrimitiveType.Cube,
+                    world, new Vector3(x, 0.62f, -23.3f),
+                    new Vector3(2.4f, 1.05f, 0.35f), stone);
+            }
+
+            // Protected ammunition and repair-material lockers sit near, but not inside, the gate.
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 p = new Vector3(-42f + i * 5.2f, 0.8f, -7f);
+                CreateBodyPart("Fortress Guard Supply Locker", PrimitiveType.Cube,
+                    world, p, new Vector3(2.2f, 1.6f, 1.4f), timber);
+                CreateBodyPart("Fortress Locker Iron Band", PrimitiveType.Cube,
+                    world, p + new Vector3(0f, 0f, -0.74f),
+                    new Vector3(2.25f, 0.12f, 0.08f), iron);
+            }
         }
 
         private static void CreateFortressPerimeterWall(string name, Vector3 position, Vector3 scale,
