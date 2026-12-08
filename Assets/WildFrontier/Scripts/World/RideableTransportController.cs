@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using WildFrontier.Player;
+using WildFrontier.Combat;
+using WildFrontier.Survival;
 
 namespace WildFrontier.World
 {
