@@ -32,6 +32,7 @@ namespace WildFrontier.Networking
         private WildFrontier.Survival.SurvivalNeedsController localNeedsController;
         private WildFrontier.Survival.SurvivalConditionController localConditionController;
         private WildFrontier.Survival.SurvivalExposureController localExposureController;
+        private WildFrontier.Survival.SurvivalInventory localInventory;
 
         private void Awake()
         {
@@ -45,6 +46,7 @@ namespace WildFrontier.Networking
             localNeedsController = GetComponent<WildFrontier.Survival.SurvivalNeedsController>();
             localConditionController = GetComponent<WildFrontier.Survival.SurvivalConditionController>();
             localExposureController = GetComponent<WildFrontier.Survival.SurvivalExposureController>();
+            localInventory = GetComponent<WildFrontier.Survival.SurvivalInventory>();
         }
 
         private void OnDestroy()
@@ -216,6 +218,7 @@ namespace WildFrontier.Networking
 
         private void SetLocalSurvivalSessionActive(bool active)
         {
+            if (localInventory != null) localInventory.SetOnlineSessionActive(active);
             if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(active);
             if (localConditionController != null) localConditionController.SetOnlineSessionActive(active);
             if (localExposureController != null) localExposureController.SetOnlineSessionActive(active);
