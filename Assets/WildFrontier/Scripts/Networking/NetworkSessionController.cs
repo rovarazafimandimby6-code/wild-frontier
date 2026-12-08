@@ -53,7 +53,7 @@ namespace WildFrontier.Networking
             {
                 ShutdownNetwork();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
-                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
+                SetLocalSurvivalSessionActive(false);
                 if (localConditionController != null) localConditionController.SetOnlineSessionActive(false);
                 if (localExposureController != null) localExposureController.SetOnlineSessionActive(false);
                 Instance = null;
@@ -73,7 +73,7 @@ namespace WildFrontier.Networking
                 JoinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
                 EnsureNetworkManager();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(true);
-                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(true);
+                SetLocalSurvivalSessionActive(true);
                 if (localConditionController != null) localConditionController.SetOnlineSessionActive(true);
                 if (localExposureController != null) localExposureController.SetOnlineSessionActive(true);
                 transport.SetRelayServerData(new RelayServerData(allocation, RelayConnectionType));
@@ -88,7 +88,7 @@ namespace WildFrontier.Networking
                 SetStatus("Connexion impossible : " + exception.Message);
                 ShutdownNetwork();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
-                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
+                SetLocalSurvivalSessionActive(false);
             }
             finally
             {
@@ -115,7 +115,7 @@ namespace WildFrontier.Networking
                 JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(sanitizedCode);
                 EnsureNetworkManager();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(true);
-                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(true);
+                SetLocalSurvivalSessionActive(true);
                 transport.SetRelayServerData(new RelayServerData(allocation, RelayConnectionType));
                 if (!networkManager.StartClient())
                     throw new InvalidOperationException("La connexion au serveur a échoué.");
@@ -129,7 +129,7 @@ namespace WildFrontier.Networking
                 SetStatus("Impossible de rejoindre : " + exception.Message);
                 ShutdownNetwork();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
-                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
+                SetLocalSurvivalSessionActive(false);
             }
             finally
             {
@@ -141,7 +141,7 @@ namespace WildFrontier.Networking
         {
             ShutdownNetwork();
             if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
-            if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
+            SetLocalSurvivalSessionActive(false);
             JoinCode = string.Empty;
             SetStatus("Vous avez quitté la partie. Le mode solo reste disponible.");
         }
@@ -204,7 +204,7 @@ namespace WildFrontier.Networking
             {
                 ShutdownNetwork();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
-                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
+                SetLocalSurvivalSessionActive(false);
                 JoinCode = string.Empty;
                 SetStatus("Connexion perdue. Votre état solo a été restauré.");
                 return;
@@ -212,6 +212,13 @@ namespace WildFrontier.Networking
 
             SetStatus("Un joueur a quitté la partie. Joueurs restants : " +
                 networkManager.ConnectedClientsIds.Count + "/" + MaximumPlayers);
+        }
+
+        private void SetLocalSurvivalSessionActive(bool active)
+        {
+            if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(active);
+            if (localConditionController != null) localConditionController.SetOnlineSessionActive(active);
+            if (localExposureController != null) localExposureController.SetOnlineSessionActive(active);
         }
 
         private bool IsSessionActive()
