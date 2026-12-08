@@ -71,6 +71,7 @@ namespace WildFrontier.Survival
         private void Update()
         {
             if (!HasContusion) return;
+            bool wasContused = HasContusion;
             float elapsed = Time.deltaTime;
             contusionTimeRemaining = Mathf.Max(0f, contusionTimeRemaining - elapsed);
             contusionSeverity = Mathf.Max(0f, contusionSeverity - contusionRecoveryRate * elapsed);
@@ -81,7 +82,7 @@ namespace WildFrontier.Survival
                 contusionRecoveryRate = 0f;
             }
             RefreshHealthPenalty();
-            InjuryChanged?.Invoke();
+            if (wasContused && !HasContusion) InjuryChanged?.Invoke();
         }
 
         /// <summary>
