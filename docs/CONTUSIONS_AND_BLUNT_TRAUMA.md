@@ -49,3 +49,18 @@ Ordinary creature attacks outside the colossal impact router and environmental i
 ## Tuning
 
 The controller exposes a minimum movement multiplier and maximum duration. Defaults are deliberately moderate so a contusion affects mobility without immobilizing the player. Health-related and contusion penalties combine using the stronger penalty rather than multiplying together.
+
+
+## Natural recovery and field treatment
+
+Contusions now recover gradually instead of disappearing abruptly at the end of a timer. The controller reduces severity over the remaining recovery window, refreshes the movement penalty as it improves, and raises `InjuryChanged` when a contusion is applied, treated, or fully recovered.
+
+The offline `SurvivalInventory` exposes `TryTreatContusion`:
+
+- One medicine item reduces normalized severity by 0.65.
+- One bandage reduces normalized severity by 0.30.
+- Medicine is preferred when both are carried.
+- The selected item is consumed only when a live contusion can actually be treated.
+- Treatment does not restore health points; the separate bandage healing action remains responsible for HP recovery.
+
+`SurvivalInventoryHUD` listens for injury changes and displays the treatment action only while the player has a contusion and carries medicine or a bandage. This is a local/offline inventory workflow; the medical inventory and injury state are not yet server-authoritative or replicated in multiplayer.
