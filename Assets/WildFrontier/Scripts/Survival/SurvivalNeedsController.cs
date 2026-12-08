@@ -127,6 +127,11 @@ namespace WildFrontier.Survival
 
         public bool EatRation(out string message)
         {
+            if (onlineSessionActive || IsOnlineSessionActive())
+            {
+                message = "Les besoins du mode en ligne seront gérés par le serveur.";
+                return false;
+            }
             SurvivalInventory inventory = GetComponent<SurvivalInventory>();
             if (inventory == null || hunger >= 99f)
             {
