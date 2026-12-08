@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using WildFrontier.Combat;
 using WildFrontier.Player;
@@ -26,10 +27,12 @@ namespace WildFrontier.Survival
         private ThirdPersonPlayerMotor motor;
         private float contusionSeverity;
         private float contusionTimeRemaining;
+        private float contusionRecoveryRate;
 
         public bool HasContusion => contusionTimeRemaining > 0f && contusionSeverity > 0f;
         public float ContusionSeverity => contusionSeverity;
         public float ContusionTimeRemaining => contusionTimeRemaining;
+        public event Action InjuryChanged;
 
         private void Awake()
         {
@@ -68,12 +71,17 @@ namespace WildFrontier.Survival
         private void Update()
         {
             if (!HasContusion) return;
-            contusionTimeRemaining = Mathf.Max(0f, contusionTimeRemaining - Time.deltaTime);
-            if (contusionTimeRemaining <= 0f)
+            float elapsed = Time.deltaTime;
+            contusionTimeRemaining = Mathf.Max(0f, contusionTimeRemaining - elapsed);
+            contusionSeverity = Mathf.Max(0f, contusionSeverity - contusionRecoveryRate * elapsed);
+            if (contusionTimeRemaining <= 0f || contusionSeverity <= 0.01f)
             {
                 contusionSeverity = 0f;
-                RefreshHealthPenalty();
+                contusionTimeRemaining = 0f;
+                contusionRecoveryRate = 0f;
             }
+            RefreshHealthPenalty();
+            InjuryChanged?.Invoke();
         }
 
         /// <summary>
@@ -94,7 +102,9 @@ namespace WildFrontier.Survival
             contusionSeverity = Mathf.Max(contusionSeverity, severity);
             contusionTimeRemaining = Mathf.Min(maximumContusionDuration,
                 Mathf.Max(contusionTimeRemaining, durationSeconds));
+            contusionRecoveryRate = contusionSeverity / Mathf.Max(1f, contusionTimeRemaining);
             RefreshHealthPenalty();
+            InjuryChanged?.Invoke();
         }
 
         /// <summary>
@@ -109,8 +119,14 @@ namespace WildFrontier.Survival
             {
                 contusionSeverity = 0f;
                 contusionTimeRemaining = 0f;
+                contusionRecoveryRate = 0f;
+            }
+            else
+            {
+                contusionRecoveryRate = contusionSeverity / Mathf.Max(1f, contusionTimeRemaining);
             }
             RefreshHealthPenalty();
+            InjuryChanged?.Invoke();
         }
 
         private void OnHealthChanged(float current, float maximum)
