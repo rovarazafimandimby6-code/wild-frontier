@@ -4,17 +4,32 @@ using WildFrontier.Player;
 
 namespace WildFrontier.Survival
 {
-    /// <summary>Low health causes a mild movement penalty until the player is treated.</summary>
+    /// <summary>
+    /// Combines health-related wounds with temporary blunt-trauma contusions.
+    /// Damage sources can call ApplyContusion when a fall, collision or creature
+    /// impact produces a non-penetrating injury.
+    /// </summary>
     [RequireComponent(typeof(HealthComponent), typeof(ThirdPersonPlayerMotor))]
     public sealed class PlayerInjuryController : MonoBehaviour
     {
+        [Header("Health-related movement")]
         [SerializeField, Range(0.1f, 0.8f)] private float criticalHealthThreshold = 0.25f;
         [SerializeField, Range(0.3f, 0.95f)] private float woundedHealthThreshold = 0.55f;
         [SerializeField, Range(0.65f, 1f)] private float woundedSpeedMultiplier = 0.92f;
         [SerializeField, Range(0.5f, 0.95f)] private float criticalSpeedMultiplier = 0.82f;
 
+        [Header("Contusions")]
+        [SerializeField, Range(0.5f, 0.95f)] private float minimumContusionSpeedMultiplier = 0.72f;
+        [SerializeField, Min(1f)] private float maximumContusionDuration = 180f;
+
         private HealthComponent health;
         private ThirdPersonPlayerMotor motor;
+        private float contusionSeverity;
+        private float contusionTimeRemaining;
+
+        public bool HasContusion => contusionTimeRemaining > 0f && contusionSeverity > 0f;
+        public float ContusionSeverity => contusionSeverity;
+        public float ContusionTimeRemaining => contusionTimeRemaining;
 
         private void Awake()
         {
@@ -24,17 +39,21 @@ namespace WildFrontier.Survival
         }
 
         private void OnValidate() { SanitizeSettings(); }
+
         private void SanitizeSettings()
         {
             criticalHealthThreshold = Mathf.Clamp(criticalHealthThreshold, 0.1f, 0.8f);
             woundedHealthThreshold = Mathf.Clamp(woundedHealthThreshold, criticalHealthThreshold, 0.95f);
             woundedSpeedMultiplier = Mathf.Clamp(woundedSpeedMultiplier, 0.65f, 1f);
             criticalSpeedMultiplier = Mathf.Clamp(criticalSpeedMultiplier, 0.5f, woundedSpeedMultiplier);
+            minimumContusionSpeedMultiplier = Mathf.Clamp(minimumContusionSpeedMultiplier, 0.5f, 0.95f);
+            maximumContusionDuration = Mathf.Clamp(maximumContusionDuration, 1f, 1800f);
         }
 
         private void OnEnable()
         {
             if (health == null) health = GetComponent<HealthComponent>();
+            if (motor == null) motor = GetComponent<ThirdPersonPlayerMotor>();
             if (health != null) health.HealthChanged += OnHealthChanged;
             Refresh(health != null ? health.CurrentHealth : 0f,
                 health != null ? health.MaxHealth : 1f);
@@ -46,6 +65,54 @@ namespace WildFrontier.Survival
             if (motor != null) motor.SetInjurySpeedMultiplier(1f);
         }
 
+        private void Update()
+        {
+            if (!HasContusion) return;
+            contusionTimeRemaining = Mathf.Max(0f, contusionTimeRemaining - Time.deltaTime);
+            if (contusionTimeRemaining <= 0f)
+            {
+                contusionSeverity = 0f;
+                RefreshHealthPenalty();
+            }
+        }
+
+        /// <summary>
+        /// Applies blunt trauma from a fall, collision or creature impact.
+        /// Severity is normalized from 0 (none) to 1 (severe). Repeated impacts
+        /// extend the recovery window and retain the strongest current severity.
+        /// </summary>
+        public void ApplyContusion(float severity, float durationSeconds)
+        {
+            if (float.IsNaN(severity) || float.IsInfinity(severity) ||
+                float.IsNaN(durationSeconds) || float.IsInfinity(durationSeconds))
+                return;
+
+            severity = Mathf.Clamp01(severity);
+            durationSeconds = Mathf.Clamp(durationSeconds, 1f, maximumContusionDuration);
+            if (severity <= 0f) return;
+
+            contusionSeverity = Mathf.Max(contusionSeverity, severity);
+            contusionTimeRemaining = Mathf.Min(maximumContusionDuration,
+                Mathf.Max(contusionTimeRemaining, durationSeconds));
+            RefreshHealthPenalty();
+        }
+
+        /// <summary>
+        /// Treatment reduces contusion severity. A complete treatment clears it;
+        /// partial treatment eases the movement penalty but does not heal HP.
+        /// </summary>
+        public void TreatContusion(float treatmentStrength)
+        {
+            if (float.IsNaN(treatmentStrength) || float.IsInfinity(treatmentStrength)) return;
+            contusionSeverity = Mathf.Clamp01(contusionSeverity - Mathf.Clamp01(treatmentStrength));
+            if (contusionSeverity <= 0.01f)
+            {
+                contusionSeverity = 0f;
+                contusionTimeRemaining = 0f;
+            }
+            RefreshHealthPenalty();
+        }
+
         private void OnHealthChanged(float current, float maximum)
         {
             Refresh(current, maximum);
@@ -53,16 +120,30 @@ namespace WildFrontier.Survival
 
         private void Refresh(float current, float maximum)
         {
-            if (motor == null) return;
             if (float.IsNaN(current) || float.IsInfinity(current)) current = 0f;
             if (float.IsNaN(maximum) || float.IsInfinity(maximum) || maximum <= 0f) maximum = 1f;
             float ratio = Mathf.Clamp01(current / maximum);
-            float multiplier = ratio <= criticalHealthThreshold
+            float healthMultiplier = ratio <= criticalHealthThreshold
                 ? criticalSpeedMultiplier
                 : ratio <= woundedHealthThreshold
                     ? woundedSpeedMultiplier
                     : 1f;
-            motor.SetInjurySpeedMultiplier(multiplier);
+            ApplyCombinedPenalty(healthMultiplier);
+        }
+
+        private void RefreshHealthPenalty()
+        {
+            if (health == null) return;
+            Refresh(health.CurrentHealth, health.MaxHealth);
+        }
+
+        private void ApplyCombinedPenalty(float healthMultiplier)
+        {
+            if (motor == null) return;
+            float contusionMultiplier = HasContusion
+                ? Mathf.Lerp(1f, minimumContusionSpeedMultiplier, contusionSeverity)
+                : 1f;
+            motor.SetInjurySpeedMultiplier(Mathf.Min(healthMultiplier, contusionMultiplier));
         }
     }
 }
