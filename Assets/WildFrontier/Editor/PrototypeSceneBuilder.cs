@@ -52,6 +52,7 @@ namespace WildFrontier.EditorTools
             CreateFortressWatchtowers();
             CreateGrandFortressOuterWorks();
             CreateInnerCitadelAndFortressDistricts();
+            CreateFortressFoothillRiceTerraces();
             Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
             WildFrontier.World.FrontierAtmosphereController atmosphere =
@@ -3443,6 +3444,71 @@ namespace WildFrontier.EditorTools
                 CreateBlock("Citadel South Parapet Merlon " + i,
                     new Vector3(x, 5.65f, -2f), new Vector3(1.25f, 0.8f, 1.2f), paleStone);
             }
+        }
+
+        private static void CreateFortressFoothillRiceTerraces()
+        {
+            Material redLaterite = CreateEnemyMaterial(new Color(0.51f, 0.27f, 0.16f));
+            Material compactEarth = CreateEnemyMaterial(new Color(0.34f, 0.25f, 0.17f));
+            Material terraceStone = CreateEnemyMaterial(new Color(0.49f, 0.47f, 0.41f));
+            Material paddyWater = CreateEnemyMaterial(new Color(0.12f, 0.31f, 0.29f));
+            Material riceGreen = CreateEnemyMaterial(new Color(0.24f, 0.39f, 0.19f));
+            Material granite = CreateEnemyMaterial(new Color(0.39f, 0.40f, 0.37f));
+            Transform world = transformForWorld();
+
+            // A visible cultivated slope on the east approach gives the fortress a lived-in
+            // highland setting instead of leaving the ramparts isolated on a flat test plane.
+            for (int terrace = 0; terrace < 5; terrace++)
+            {
+                float x = 72f + terrace * 5.4f;
+                float z = 20f + terrace * 1.7f;
+                float width = 24f - terrace * 1.4f;
+                float level = 0.18f + terrace * 0.28f;
+                CreateBodyPart("Fortress Foothill Laterite Terrace " + terrace,
+                    PrimitiveType.Cube, world, new Vector3(x, level, z),
+                    new Vector3(width, 0.38f, 5.8f), redLaterite);
+                CreateBodyPart("Fortress Foothill Rice Water " + terrace,
+                    PrimitiveType.Cube, world, new Vector3(x, level + 0.205f, z),
+                    new Vector3(width - 1.4f, 0.035f, 3.8f), paddyWater);
+                CreateBodyPart("Fortress Foothill Stone Retaining Edge " + terrace,
+                    PrimitiveType.Cube, world, new Vector3(x, level + 0.35f, z - 2.85f),
+                    new Vector3(width + 0.4f, 0.55f, 0.38f), terraceStone);
+                for (int row = 0; row < 5; row++)
+                {
+                    float seedX = x - width * 0.38f + row * (width * 0.19f);
+                    CreateBodyPart("Foothill Rice Seedling " + terrace + " " + row,
+                        PrimitiveType.Capsule, world, new Vector3(seedX, level + 0.55f, z + 0.15f),
+                        new Vector3(0.075f, 0.20f, 0.075f), riceGreen);
+                }
+            }
+
+            // Weathered granite shoulders and red-earth cuts frame the approach road.
+            for (int i = 0; i < 9; i++)
+            {
+                float z = -22f + i * 10.5f;
+                float side = i % 2 == 0 ? -1f : 1f;
+                Vector3 boulderPosition = new Vector3(side * (67f + (i % 3) * 4f),
+                    0.9f + (i % 2) * 0.25f, z);
+                GameObject boulder = CreateBodyPart("Fortress Foothill Granite Outcrop",
+                    PrimitiveType.Sphere, world, boulderPosition,
+                    new Vector3(3.2f + (i % 3), 1.8f + (i % 2) * 0.5f, 2.7f + (i % 2)),
+                    granite);
+                boulder.transform.rotation = Quaternion.Euler(i * 5f, i * 31f, i * 7f);
+                CreateBodyPart("Fortress Foothill Eroded Laterite Cut",
+                    PrimitiveType.Cube, world,
+                    new Vector3(side * (59f + (i % 2) * 2f), 0.12f, z + 3.5f),
+                    new Vector3(3.5f, 0.24f, 6.8f), compactEarth);
+            }
+
+            // Ravinala and shade trees make the cultivated approach readable at ground level.
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 planting = new Vector3(61f + i * 8f, 0f, 82f + (i % 2) * 5f);
+                CreateRavinala("Fortress Foothill Ravinala " + i, planting, riceGreen);
+            }
+            CreateRoadSegment("Fortress Foothill Laterite Track",
+                new Vector3(51f, 0.045f, 13f), new Vector3(91f, 0.045f, 70f),
+                3.6f, redLaterite);
         }
 
         private static void CreateFortressPerimeterWall(string name, Vector3 position, Vector3 scale,
