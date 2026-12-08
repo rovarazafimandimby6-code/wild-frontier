@@ -31,9 +31,18 @@ injuries.TreatContusion(0.4f);
 
 A treatment strength of 1 clears the contusion completely. Partial treatment eases the speed penalty; it does not restore health points.
 
-## Important integration boundary
+## Current impact integrations
 
-This commit adds the injury model and callable API. It does **not** automatically classify every fall, vehicle collision or creature attack as a contusion. Those sources must call `ApplyContusion` after their own impact validation. Bandage/medical-item inventory consumption and multiplayer replication are also separate integration tasks and must not be represented as completed by this controller alone.
+The following validated damage paths now call the controller when it is present:
+
+- Close-range hits from `BasicEnemyAI` apply a moderate contusion after health damage. Ranged enemy attacks do not create contusions.
+- Offline/local-player hits routed by `ColossalSiegeImpactRouter` apply a stronger contusion scaled to the impact damage.
+
+The prototype player is already created with `PlayerInjuryController` by `PrototypeSceneBuilder`.
+
+## Remaining integration boundary
+
+Falls, vehicle collisions, ordinary creature attacks outside the colossal impact router, and environmental impacts are not yet connected. The `NetworkPlayerVitals` branch in the colossal router still applies network health damage without a replicated contusion state. Multiplayer injury replication, medical-item inventory consumption, and treatment UI are separate tasks and must not be represented as completed by this controller alone.
 
 ## Tuning
 
