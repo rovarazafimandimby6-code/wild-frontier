@@ -53,6 +53,7 @@ namespace WildFrontier.EditorTools
             CreateGrandFortressOuterWorks();
             CreateInnerCitadelAndFortressDistricts();
             CreateFortressFoothillRiceTerraces();
+            CreateFortressGarrisonAndWaterworks();
             Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
             WildFrontier.World.FrontierAtmosphereController atmosphere =
@@ -3509,6 +3510,109 @@ namespace WildFrontier.EditorTools
             CreateRoadSegment("Fortress Foothill Laterite Track",
                 new Vector3(51f, 0.045f, 13f), new Vector3(91f, 0.045f, 70f),
                 3.6f, redLaterite);
+        }
+
+        private static void CreateFortressGarrisonAndWaterworks()
+        {
+            Material laterite = CreateEnemyMaterial(new Color(0.47f, 0.24f, 0.15f));
+            Material stone = CreateEnemyMaterial(new Color(0.48f, 0.46f, 0.40f));
+            Material timber = CreateEnemyMaterial(new Color(0.22f, 0.14f, 0.085f));
+            Material roof = CreateEnemyMaterial(new Color(0.34f, 0.13f, 0.10f));
+            Material iron = CreateEnemyMaterial(new Color(0.15f, 0.18f, 0.18f));
+            Transform world = transformForWorld();
+
+            // Garrison yard outside the inner citadel: defenders can muster without blocking
+            // the central courtyard or the two inner gate leaves.
+            CreateBlock("Fortress Garrison Muster Ground",
+                new Vector3(-43f, 0.045f, 31f), new Vector3(23f, 0.09f, 19f), laterite);
+            CreateHighlandHouse("Fortress West Garrison Barracks",
+                new Vector3(-49f, 0f, 34f), laterite, roof, timber);
+            CreateHighlandHouse("Fortress East Garrison Barracks",
+                new Vector3(-36f, 0f, 34f), laterite, roof, timber);
+
+            // Covered stable and hitching rails support the horse/cart logistics already in the prototype.
+            GameObject stable = new GameObject("Fortress Highland Stable");
+            stable.transform.position = new Vector3(43f, 0f, -18f);
+            CreateBodyPart("Stable Laterite Floor", PrimitiveType.Cube, stable.transform,
+                new Vector3(0f, 0.12f, 0f), new Vector3(16f, 0.24f, 9f), stone);
+            CreateBodyPart("Stable Rear Wall", PrimitiveType.Cube, stable.transform,
+                new Vector3(0f, 1.6f, 4.2f), new Vector3(15f, 3.2f, 0.5f), laterite);
+            CreateBodyPart("Stable Left Wall", PrimitiveType.Cube, stable.transform,
+                new Vector3(-7.4f, 1.6f, 0f), new Vector3(0.5f, 3.2f, 8.5f), laterite);
+            CreateBodyPart("Stable Right Wall", PrimitiveType.Cube, stable.transform,
+                new Vector3(7.4f, 1.6f, 0f), new Vector3(0.5f, 3.2f, 8.5f), laterite);
+            CreatePitchedRoof("Stable Timber Roof", stable.transform,
+                new Vector3(0f, 3.5f, 0f), 16.8f, 9.8f, 24f, roof, timber);
+            for (int stall = 0; stall < 3; stall++)
+            {
+                float x = -4.8f + stall * 4.8f;
+                CreateBodyPart("Stable Stall Divider", PrimitiveType.Cube, stable.transform,
+                    new Vector3(x, 1.1f, 0.5f), new Vector3(0.16f, 2.2f, 5.8f), timber);
+                CreateBodyPart("Stable Hitching Rail", PrimitiveType.Cylinder, stable.transform,
+                    new Vector3(x + 1.6f, 0.85f, -2.7f), new Vector3(0.09f, 0.09f, 2.2f), timber);
+            }
+
+            // Protected cistern and rain collection channel make the fortress water system legible.
+            GameObject cistern = new GameObject("Fortress Rainwater Cistern");
+            cistern.transform.position = new Vector3(41f, 0f, 18f);
+            CreateBodyPart("Cistern Stone Base", PrimitiveType.Cylinder, cistern.transform,
+                new Vector3(0f, 0.18f, 0f), new Vector3(3.6f, 0.18f, 3.6f), stone);
+            CreateBodyPart("Cistern Outer Wall", PrimitiveType.Cylinder, cistern.transform,
+                new Vector3(0f, 1.2f, 0f), new Vector3(3.1f, 1.05f, 3.1f), laterite);
+            CreateBodyPart("Cistern Water Surface", PrimitiveType.Cylinder, cistern.transform,
+                new Vector3(0f, 1.48f, 0f), new Vector3(2.65f, 0.06f, 2.65f),
+                CreateEnemyMaterial(new Color(0.08f, 0.27f, 0.30f)));
+            CreateBodyPart("Cistern Timber Cover Beam", PrimitiveType.Cube, cistern.transform,
+                new Vector3(0f, 2.45f, 0f), new Vector3(7.2f, 0.16f, 0.2f), timber);
+            CreateBodyPart("Cistern Iron Pulley", PrimitiveType.Cylinder, cistern.transform,
+                new Vector3(0f, 2.15f, 0f), new Vector3(0.14f, 0.35f, 0.14f), iron);
+
+            // Signal bell tower provides a strong skyline landmark and a visible siege warning point.
+            GameObject signalTower = new GameObject("Fortress Signal Bell Tower");
+            signalTower.transform.position = new Vector3(43f, 0f, 43f);
+            CreateBodyPart("Signal Tower Footing", PrimitiveType.Cube, signalTower.transform,
+                new Vector3(0f, 0.25f, 0f), new Vector3(5.5f, 0.5f, 5.5f), stone);
+            CreateBodyPart("Signal Tower Shaft", PrimitiveType.Cube, signalTower.transform,
+                new Vector3(0f, 4f, 0f), new Vector3(3.2f, 7.5f, 3.2f), laterite);
+            CreateBodyPart("Signal Tower Bell Chamber", PrimitiveType.Cube, signalTower.transform,
+                new Vector3(0f, 8.1f, 0f), new Vector3(4.6f, 1.4f, 4.6f), timber);
+            CreateBodyPart("Signal Tower Roof", PrimitiveType.Cube, signalTower.transform,
+                new Vector3(0f, 9.15f, 0f), new Vector3(5.4f, 0.35f, 5.4f), roof);
+            CreateBodyPart("Signal Bell", PrimitiveType.Sphere, signalTower.transform,
+                new Vector3(0f, 7.95f, -1.2f), new Vector3(0.8f, 0.8f, 0.8f), iron);
+
+            // Defensive earth berms and staggered timber stakes break up a straight enemy run.
+            for (int segment = 0; segment < 6; segment++)
+            {
+                float z = 4f + segment * 7.2f;
+                float x = 58f + (segment % 2) * 2.5f;
+                CreateBlock("Fortress East Approach Earth Berm " + segment,
+                    new Vector3(x, 0.55f, z), new Vector3(3.2f, 1.1f, 5.8f), compactEarthMaterial());
+                for (int stake = 0; stake < 3; stake++)
+                {
+                    CreateBodyPart("Fortress Approach Timber Stake", PrimitiveType.Cube, world,
+                        new Vector3(x - 1.1f + stake * 1.1f, 1.45f, z - 1.6f),
+                        new Vector3(0.18f, 1.7f, 0.18f), timber);
+                }
+            }
+
+            // Store yard for carts, repair timber and expedition loading.
+            CreateBlock("Fortress Logistics Yard",
+                new Vector3(43f, 0.05f, -35f), new Vector3(21f, 0.1f, 12f), laterite);
+            for (int stack = 0; stack < 4; stack++)
+            {
+                Vector3 p = new Vector3(35f + stack * 5.2f, 0.55f, -35f);
+                CreateBodyPart("Fortress Timber Supply Stack", PrimitiveType.Cube, world,
+                    p, new Vector3(3.6f, 0.8f, 1.15f), timber);
+                CreateBodyPart("Fortress Stone Supply Crate", PrimitiveType.Cube, world,
+                    p + new Vector3(0f, 0.95f, 1.7f),
+                    new Vector3(2.1f, 1.8f, 1.8f), stone);
+            }
+        }
+
+        private static Material compactEarthMaterial()
+        {
+            return CreateEnemyMaterial(new Color(0.31f, 0.23f, 0.16f));
         }
 
         private static void CreateFortressPerimeterWall(string name, Vector3 position, Vector3 scale,
