@@ -238,6 +238,8 @@ namespace WildFrontier.Player
             if (dropDistance < minimumFallDistance) return;
 
             float severity = Mathf.InverseLerp(minimumFallDistance, severeFallDistance, dropDistance);
+            float speedSeverity = Mathf.InverseLerp(7f, 18f, peakFallSpeed);
+            severity = Mathf.Clamp01(Mathf.Max(severity, speedSeverity * 0.35f));
             float damage = Mathf.Clamp((dropDistance - minimumFallDistance) * fallDamagePerMeter,
                 0f, maximumFallDamage);
 
