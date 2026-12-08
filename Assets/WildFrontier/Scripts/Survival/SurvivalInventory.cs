@@ -267,6 +267,40 @@ namespace WildFrontier.Survival
             return true;
         }
 
+        /// <summary>Consumes medical supplies to reduce blunt-trauma contusions.</summary>
+        public bool TryTreatContusion(PlayerInjuryController injury, out string message)
+        {
+            if (injury == null || !injury.HasContusion)
+            {
+                message = "Aucune contusion à traiter.";
+                return false;
+            }
+
+            Item treatmentItem;
+            float treatmentStrength;
+            if (Count(Item.Medicine) > 0)
+            {
+                treatmentItem = Item.Medicine;
+                treatmentStrength = 0.65f;
+            }
+            else if (Count(Item.Bandage) > 0)
+            {
+                treatmentItem = Item.Bandage;
+                treatmentStrength = 0.30f;
+            }
+            else
+            {
+                message = "Ressources insuffisantes : médicament ou bandage requis.";
+                return false;
+            }
+
+            if (!TryConsume(treatmentItem, 1, out message)) return false;
+            injury.TreatContusion(treatmentStrength);
+            message = (treatmentItem == Item.Medicine ? "Médicament" : "Bandage") +
+                " utilisé : contusion réduite.";
+            return true;
+        }
+
         public bool TryUseBandage(HealthComponent health, out string message)
         {
             if (health == null || !health.IsAlive)
