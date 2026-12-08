@@ -50,6 +50,23 @@ namespace WildFrontier.World
         public TransportType Type => transportType;
         public bool IsMounted => mounted;
 
+        private void OnValidate()
+        {
+            collisionDamageThreshold = IsFinite(collisionDamageThreshold)
+                ? Mathf.Clamp(collisionDamageThreshold, 0f, 30f) : 4f;
+            collisionDamagePerSpeed = IsFinite(collisionDamagePerSpeed)
+                ? Mathf.Clamp(collisionDamagePerSpeed, 0.1f, 20f) : 3.5f;
+            maximumCollisionDamage = IsFinite(maximumCollisionDamage)
+                ? Mathf.Clamp(maximumCollisionDamage, 0f, 200f) : 45f;
+            collisionCooldown = IsFinite(collisionCooldown)
+                ? Mathf.Clamp(collisionCooldown, 0.1f, 10f) : 1.25f;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
         private void OnEnable()
         {
             if (!ActiveTransports.Contains(this)) ActiveTransports.Add(this);
