@@ -20,11 +20,21 @@ namespace WildFrontier.Player
         [SerializeField, Min(0f)] private float recoveryDelay = 1.1f;
         [SerializeField, Range(0.05f, 0.8f)] private float exhaustionRecoveryThreshold = 0.28f;
 
+        [Header("Fall injuries")]
+        [SerializeField] private bool enableFallInjuries = true;
+        [SerializeField, Min(0.5f)] private float minimumFallDistance = 3f;
+        [SerializeField, Min(1f)] private float severeFallDistance = 9f;
+        [SerializeField, Min(0f)] private float fallDamagePerMeter = 8f;
+        [SerializeField, Min(0f)] private float maximumFallDamage = 70f;
+
         [Header("References")]
         [SerializeField] private Transform cameraTransform;
         [SerializeField] private Animator animator;
 
         private CharacterController controller;
+        private bool trackingFall;
+        private float fallStartHeight;
+        private float peakFallSpeed;
         private Vector2 moveInput;
         private bool sprintRequested;
         private bool exhausted;
@@ -82,6 +92,12 @@ namespace WildFrontier.Player
             sprintStaminaDrain = IsFinite(sprintStaminaDrain) ? Mathf.Clamp(sprintStaminaDrain, 1f, 100f) : 24f;
             staminaRecovery = IsFinite(staminaRecovery) ? Mathf.Clamp(staminaRecovery, 1f, 100f) : 18f;
             recoveryDelay = IsFinite(recoveryDelay) ? Mathf.Clamp(recoveryDelay, 0f, 10f) : 1.1f;
+            minimumFallDistance = IsFinite(minimumFallDistance) ? Mathf.Clamp(minimumFallDistance, 0.5f, 20f) : 3f;
+            severeFallDistance = IsFinite(severeFallDistance)
+                ? Mathf.Clamp(severeFallDistance, minimumFallDistance + 0.5f, 40f)
+                : Mathf.Max(9f, minimumFallDistance + 0.5f);
+            fallDamagePerMeter = IsFinite(fallDamagePerMeter) ? Mathf.Clamp(fallDamagePerMeter, 0f, 30f) : 8f;
+            maximumFallDamage = IsFinite(maximumFallDamage) ? Mathf.Clamp(maximumFallDamage, 0f, 200f) : 70f;
         }
 
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
@@ -166,6 +182,7 @@ namespace WildFrontier.Player
             Vector3 velocity = horizontalVelocity;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
+            UpdateFallTracking();
 
             if (controller.isGrounded && verticalVelocity < 0f)
                 verticalVelocity = -2.2f;
@@ -193,8 +210,56 @@ namespace WildFrontier.Player
             }
         }
 
+        private void UpdateFallTracking()
+        {
+            if (!enableFallInjuries) return;
+
+            if (!controller.isGrounded)
+            {
+                if (!trackingFall)
+                {
+                    trackingFall = true;
+                    fallStartHeight = transform.position.y;
+                    peakFallSpeed = 0f;
+                }
+                peakFallSpeed = Mathf.Max(peakFallSpeed, -verticalVelocity);
+                return;
+            }
+
+            if (trackingFall)
+                ResolveFallImpact(Mathf.Max(0f, fallStartHeight - transform.position.y));
+
+            trackingFall = false;
+            peakFallSpeed = 0f;
+        }
+
+        private void ResolveFallImpact(float dropDistance)
+        {
+            if (dropDistance < minimumFallDistance) return;
+
+            float severity = Mathf.InverseLerp(minimumFallDistance, severeFallDistance, dropDistance);
+            float damage = Mathf.Clamp((dropDistance - minimumFallDistance) * fallDamagePerMeter,
+                0f, maximumFallDamage);
+
+            WildFrontier.Combat.HealthComponent health =
+                GetComponent<WildFrontier.Combat.HealthComponent>();
+            if (health != null && health.IsAlive && damage > 0f)
+                health.ApplyDamage(damage);
+
+            WildFrontier.Survival.PlayerInjuryController injuries =
+                GetComponent<WildFrontier.Survival.PlayerInjuryController>();
+            if (injuries != null)
+            {
+                float contusionSeverity = Mathf.Lerp(0.12f, 0.9f, severity);
+                float recoverySeconds = Mathf.Lerp(15f, 120f, severity);
+                injuries.ApplyContusion(contusionSeverity, recoverySeconds);
+            }
+        }
+
         private void OnDisable()
         {
+            trackingFall = false;
+            peakFallSpeed = 0f;
             moveInput = Vector2.zero;
             sprintRequested = false;
             isSprinting = false;
