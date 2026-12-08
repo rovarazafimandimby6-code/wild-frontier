@@ -54,12 +54,20 @@ namespace WildFrontier.Survival
             if (inventory != null) inventory.InventoryChanged += Refresh;
             if (health != null) health.HealthChanged -= OnHealthChanged;
             if (health != null) health.HealthChanged += OnHealthChanged;
+            if (injuries != null) injuries.InjuryChanged -= OnInjuryChanged;
+            if (injuries != null) injuries.InjuryChanged += OnInjuryChanged;
         }
 
         private void UnbindEvents()
         {
             if (inventory != null) inventory.InventoryChanged -= Refresh;
             if (health != null) health.HealthChanged -= OnHealthChanged;
+            if (injuries != null) injuries.InjuryChanged -= OnInjuryChanged;
+        }
+
+        private void OnInjuryChanged()
+        {
+            Refresh();
         }
 
         private void OnHealthChanged(float current, float maximum)
