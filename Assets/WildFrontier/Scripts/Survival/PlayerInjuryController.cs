@@ -28,6 +28,11 @@ namespace WildFrontier.Survival
         private float contusionSeverity;
         private float contusionTimeRemaining;
         private float contusionRecoveryRate;
+        private float saveTimer;
+
+        private const string SavePrefix = "WildFrontier.V1.Injury.";
+        private const string SeverityKey = SavePrefix + "ContusionSeverity";
+        private const string RemainingKey = SavePrefix + "ContusionTimeRemaining";
 
         public bool HasContusion => contusionTimeRemaining > 0f && contusionSeverity > 0f;
         public float ContusionSeverity => contusionSeverity;
@@ -39,6 +44,7 @@ namespace WildFrontier.Survival
             health = GetComponent<HealthComponent>();
             motor = GetComponent<ThirdPersonPlayerMotor>();
             SanitizeSettings();
+            LoadPersistentContusion();
         }
 
         private void OnValidate() { SanitizeSettings(); }
@@ -64,8 +70,70 @@ namespace WildFrontier.Survival
 
         private void OnDisable()
         {
+            SavePersistentContusion();
             if (health != null) health.HealthChanged -= OnHealthChanged;
             if (motor != null) motor.SetInjurySpeedMultiplier(1f);
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SavePersistentContusion();
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) SavePersistentContusion();
+        }
+
+        private void OnApplicationQuit()
+        {
+            SavePersistentContusion();
+        }
+
+        private void LoadPersistentContusion()
+        {
+            float savedSeverity = PlayerPrefs.GetFloat(SeverityKey, 0f);
+            float savedRemaining = PlayerPrefs.GetFloat(RemainingKey, 0f);
+            if (float.IsNaN(savedSeverity) || float.IsInfinity(savedSeverity) ||
+                float.IsNaN(savedRemaining) || float.IsInfinity(savedRemaining))
+            {
+                ClearPersistentContusion();
+                return;
+            }
+
+            contusionSeverity = Mathf.Clamp01(savedSeverity);
+            contusionTimeRemaining = Mathf.Clamp(savedRemaining, 0f, maximumContusionDuration);
+            if (contusionSeverity <= 0.01f || contusionTimeRemaining <= 0f)
+            {
+                contusionSeverity = 0f;
+                contusionTimeRemaining = 0f;
+                contusionRecoveryRate = 0f;
+                ClearPersistentContusion();
+                return;
+            }
+
+            contusionRecoveryRate = contusionSeverity / Mathf.Max(1f, contusionTimeRemaining);
+        }
+
+        private void SavePersistentContusion()
+        {
+            if (!HasContusion)
+            {
+                ClearPersistentContusion();
+                return;
+            }
+
+            PlayerPrefs.SetFloat(SeverityKey, Mathf.Clamp01(contusionSeverity));
+            PlayerPrefs.SetFloat(RemainingKey,
+                Mathf.Clamp(contusionTimeRemaining, 0f, maximumContusionDuration));
+            PlayerPrefs.Save();
+        }
+
+        private static void ClearPersistentContusion()
+        {
+            PlayerPrefs.DeleteKey(SeverityKey);
+            PlayerPrefs.DeleteKey(RemainingKey);
+            PlayerPrefs.Save();
         }
 
         private void Update()
@@ -82,7 +150,17 @@ namespace WildFrontier.Survival
                 contusionRecoveryRate = 0f;
             }
             RefreshHealthPenalty();
-            if (wasContused && !HasContusion) InjuryChanged?.Invoke();
+            saveTimer += elapsed;
+            if (saveTimer >= 5f)
+            {
+                saveTimer = 0f;
+                SavePersistentContusion();
+            }
+            if (wasContused && !HasContusion)
+            {
+                SavePersistentContusion();
+                InjuryChanged?.Invoke();
+            }
         }
 
         /// <summary>
@@ -105,6 +183,7 @@ namespace WildFrontier.Survival
                 Mathf.Max(contusionTimeRemaining, durationSeconds));
             contusionRecoveryRate = contusionSeverity / Mathf.Max(1f, contusionTimeRemaining);
             RefreshHealthPenalty();
+            SavePersistentContusion();
             InjuryChanged?.Invoke();
         }
 
@@ -127,6 +206,7 @@ namespace WildFrontier.Survival
                 contusionRecoveryRate = contusionSeverity / Mathf.Max(1f, contusionTimeRemaining);
             }
             RefreshHealthPenalty();
+            SavePersistentContusion();
             InjuryChanged?.Invoke();
         }
 
