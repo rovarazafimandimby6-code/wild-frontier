@@ -38,12 +38,13 @@ The following damage paths now call the controller when it is present:
 - Close-range hits from `BasicEnemyAI` apply a moderate contusion after health damage. Ranged enemy attacks do not create contusions.
 - Offline/local-player hits routed by `ColossalSiegeImpactRouter` apply a stronger contusion scaled to the impact damage.
 - `ThirdPersonPlayerMotor` detects a landing after a fall. Drops above the configured minimum apply health damage and a contusion; severity scales with drop distance and peak downward speed. Short steps and ordinary ground movement do not trigger the fall-injury path.
+- `RideableTransportController` applies collision damage to living actors with a `HealthComponent` when relative impact speed exceeds its threshold. Per-victim cooldowns prevent repeated damage every physics frame. Player victims with `PlayerInjuryController` also receive a temporary contusion. The mounted rider is excluded from damage caused by their own vehicle.
 
 The prototype player is already created with `PlayerInjuryController` by `PrototypeSceneBuilder`.
 
 ## Remaining integration boundary
 
-Vehicle collisions, ordinary creature attacks outside the colossal impact router, and environmental impacts are not yet connected. The `NetworkPlayerVitals` branch in the colossal router still applies network health damage without a replicated contusion state. Multiplayer injury replication, medical-item inventory consumption, and treatment UI are separate tasks and must not be represented as completed by this controller alone.
+Ordinary creature attacks outside the colossal impact router and environmental impacts are not yet connected. The `NetworkPlayerVitals` branch in the colossal router still applies network health damage without a replicated contusion state. Multiplayer injury replication, medical-item inventory consumption, and treatment UI are separate tasks and must not be represented as completed by this controller alone.
 
 ## Tuning
 
