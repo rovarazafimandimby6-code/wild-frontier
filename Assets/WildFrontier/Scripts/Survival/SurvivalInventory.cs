@@ -11,6 +11,25 @@ namespace WildFrontier.Survival
 
         [SerializeField, Min(4f)] private float maximumWeight = 24f;
         private const string Prefix = "WildFrontier.V1.Survival.";
+        private bool onlineSessionActive;
+
+        /// <summary>Prevents local PlayerPrefs inventory transactions while online inventory is not server-authoritative.</summary>
+        public void SetOnlineSessionActive(bool active)
+        {
+            onlineSessionActive = active;
+        }
+
+        private bool RejectOnlineMutation(out string message)
+        {
+            if (!onlineSessionActive)
+            {
+                message = string.Empty;
+                return false;
+            }
+
+            message = "Inventaire temporairement verrouillé en ligne : les échanges sécurisés côté serveur ne sont pas encore activés.";
+            return true;
+        }
         private const string BackpackKey = "WildFrontier.V1.Survival.BackpackTier";
         public int BackpackTier => Mathf.Clamp(PlayerPrefs.GetInt(BackpackKey, 0), 0, 3);
         public string BackpackName => BackpackTier == 0 ? "Sacoche" : BackpackTier == 1 ? "Petit sac" : BackpackTier == 2 ? "Sac de randonnée" : "Grand sac d'expédition";
@@ -101,6 +120,7 @@ namespace WildFrontier.Survival
 
         public bool TryAdd(Item item, int amount, out string message)
         {
+            if (RejectOnlineMutation(out message)) return false;
             if (!IsValidItem(item))
             {
                 message = "Objet inconnu : récupération impossible.";
@@ -139,6 +159,7 @@ namespace WildFrontier.Survival
 
         public bool TryConsume(Item item, int amount, out string message)
         {
+            if (RejectOnlineMutation(out message)) return false;
             if (!IsValidItem(item))
             {
                 message = "Objet inconnu : utilisation impossible.";
@@ -168,6 +189,7 @@ namespace WildFrontier.Survival
 
         public bool TryUpgradeBackpack(out string message)
         {
+            if (RejectOnlineMutation(out message)) return false;
             int tier = BackpackTier;
             if (tier >= 3)
             {
@@ -194,6 +216,7 @@ namespace WildFrontier.Survival
 
         public bool TryCraftClothing(Item clothing, out string message)
         {
+            if (RejectOnlineMutation(out message)) return false;
             int clothCost;
             int leatherCost;
             switch (clothing)
@@ -238,6 +261,7 @@ namespace WildFrontier.Survival
 
         public bool TryCraftBandage(out string message)
         {
+            if (RejectOnlineMutation(out message)) return false;
             if (Count(Item.Bandage) >= 999)
             {
                 message = "Vous transportez déjà le maximum de bandages.";
@@ -270,6 +294,7 @@ namespace WildFrontier.Survival
         /// <summary>Consumes medical supplies to reduce blunt-trauma contusions.</summary>
         public bool TryTreatContusion(PlayerInjuryController injury, out string message)
         {
+            if (RejectOnlineMutation(out message)) return false;
             if (injury == null || !injury.HasContusion)
             {
                 message = "Aucune contusion à traiter.";
@@ -303,6 +328,7 @@ namespace WildFrontier.Survival
 
         public bool TryUseBandage(HealthComponent health, out string message)
         {
+            if (RejectOnlineMutation(out message)) return false;
             if (health == null || !health.IsAlive)
             {
                 message = "Impossible de se soigner maintenant.";
