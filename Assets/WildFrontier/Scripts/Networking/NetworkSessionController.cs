@@ -30,6 +30,8 @@ namespace WildFrontier.Networking
         private UnityTransport transport;
         private WildFrontier.World.LocalGameSaveManager localSaveManager;
         private WildFrontier.Survival.SurvivalNeedsController localNeedsController;
+        private WildFrontier.Survival.SurvivalConditionController localConditionController;
+        private WildFrontier.Survival.SurvivalExposureController localExposureController;
 
         private void Awake()
         {
@@ -41,6 +43,8 @@ namespace WildFrontier.Networking
             Instance = this;
             localSaveManager = GetComponent<WildFrontier.World.LocalGameSaveManager>();
             localNeedsController = GetComponent<WildFrontier.Survival.SurvivalNeedsController>();
+            localConditionController = GetComponent<WildFrontier.Survival.SurvivalConditionController>();
+            localExposureController = GetComponent<WildFrontier.Survival.SurvivalExposureController>();
         }
 
         private void OnDestroy()
@@ -50,6 +54,8 @@ namespace WildFrontier.Networking
                 ShutdownNetwork();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
                 if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
+                if (localConditionController != null) localConditionController.SetOnlineSessionActive(false);
+                if (localExposureController != null) localExposureController.SetOnlineSessionActive(false);
                 Instance = null;
             }
             UnsubscribeNetworkEvents();
@@ -68,6 +74,8 @@ namespace WildFrontier.Networking
                 EnsureNetworkManager();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(true);
                 if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(true);
+                if (localConditionController != null) localConditionController.SetOnlineSessionActive(true);
+                if (localExposureController != null) localExposureController.SetOnlineSessionActive(true);
                 transport.SetRelayServerData(new RelayServerData(allocation, RelayConnectionType));
                 if (!networkManager.StartHost())
                     throw new InvalidOperationException("Le démarrage de l'hôte a échoué.");
