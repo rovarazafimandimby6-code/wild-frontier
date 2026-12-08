@@ -121,6 +121,7 @@ namespace WildFrontier.Networking
                 SetStatus("Impossible de rejoindre : " + exception.Message);
                 ShutdownNetwork();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
+                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
             }
             finally
             {
