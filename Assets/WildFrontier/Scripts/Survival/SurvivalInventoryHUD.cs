@@ -9,20 +9,24 @@ namespace WildFrontier.Survival
     {
         [SerializeField] private SurvivalInventory inventory;
         [SerializeField] private HealthComponent health;
+        [SerializeField] private PlayerInjuryController injuries;
         [SerializeField] private Text statusText;
         [SerializeField] private Button craftButton;
         [SerializeField] private Button healButton;
+        [SerializeField] private Button treatInjuryButton;
 
         public void Initialize(SurvivalInventory source, HealthComponent playerHealth)
         {
             UnbindEvents();
             inventory = source;
             health = playerHealth;
+            injuries = health != null ? health.GetComponent<PlayerInjuryController>() : null;
             BindEvents();
             statusText = CreateText("Survival Inventory Status", new Vector2(0.99f, 0.82f),
                 new Vector2(0.99f, 0.82f), new Vector2(360f, 72f), 18);
             craftButton = CreateButton("Craft Bandage", "FABRIQUER", new Vector2(0.88f, 0.75f));
             healButton = CreateButton("Use Bandage", "SOIGNER", new Vector2(0.88f, 0.68f));
+            treatInjuryButton = CreateButton("Treat Contusion", "TRAITER BLESSURE", new Vector2(0.88f, 0.61f));
             Refresh();
         }
 
@@ -35,6 +39,7 @@ namespace WildFrontier.Survival
         {
             if (craftButton != null) craftButton.onClick.AddListener(CraftBandage);
             if (healButton != null) healButton.onClick.AddListener(UseBandage);
+            if (treatInjuryButton != null) treatInjuryButton.onClick.AddListener(TreatContusion);
             Refresh();
         }
 
@@ -79,12 +84,26 @@ namespace WildFrontier.Survival
             Refresh();
         }
 
+        private void TreatContusion()
+        {
+            if (inventory != null)
+            {
+                inventory.TryTreatContusion(injuries, out string message);
+                Debug.Log(message);
+            }
+            Refresh();
+        }
+
         private void Refresh()
         {
             if (inventory == null) return;
             if (statusText != null) statusText.text = inventory.GetSummary();
             if (craftButton != null) craftButton.gameObject.SetActive(inventory.CanCraftBandage);
             if (healButton != null) healButton.gameObject.SetActive(inventory.CanUseBandage);
+            if (treatInjuryButton != null)
+                treatInjuryButton.gameObject.SetActive(injuries != null && injuries.HasContusion &&
+                    (inventory.Count(SurvivalInventory.Item.Medicine) > 0 ||
+                     inventory.Count(SurvivalInventory.Item.Bandage) > 0));
         }
 
         private Text CreateText(string objectName, Vector2 anchorMin, Vector2 anchorMax,
