@@ -25,6 +25,10 @@ namespace WildFrontier.Survival
         private float notifyTimer;
         private float lastNotifiedHunger;
         private float lastNotifiedThirst;
+        private bool onlineSessionActive;
+        private float preOnlineHunger;
+        private float preOnlineThirst;
+        private float preOnlineCriticalTimer;
 
         public float Hunger => hunger;
         public float Thirst => thirst;
@@ -49,6 +53,7 @@ namespace WildFrontier.Survival
 
         private void Update()
         {
+            if (onlineSessionActive || IsOnlineSessionActive()) return;
             float delta = Time.deltaTime;
             if (!IsFinite(delta) || delta <= 0f) return;
             Sanitize();
@@ -92,6 +97,34 @@ namespace WildFrontier.Survival
             }
         }
 
+        /// <summary>Freezes local needs during online play until server-authoritative needs replication is implemented.</summary>
+        public void SetOnlineSessionActive(bool active)
+        {
+            if (active)
+            {
+                if (onlineSessionActive) return;
+                preOnlineHunger = hunger;
+                preOnlineThirst = thirst;
+                preOnlineCriticalTimer = criticalTimer;
+                onlineSessionActive = true;
+                return;
+            }
+            if (!onlineSessionActive) return;
+            onlineSessionActive = false;
+            hunger = Mathf.Clamp(preOnlineHunger, 0f, 100f);
+            thirst = Mathf.Clamp(preOnlineThirst, 0f, 100f);
+            criticalTimer = Mathf.Clamp(preOnlineCriticalTimer, 0f, 3600f);
+            lastNotifiedHunger = hunger;
+            lastNotifiedThirst = thirst;
+            NeedsChanged?.Invoke();
+        }
+
+        private static bool IsOnlineSessionActive()
+        {
+            Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
+            return manager != null && manager.IsListening;
+        }
+
         public bool EatRation(out string message)
         {
             SurvivalInventory inventory = GetComponent<SurvivalInventory>();
@@ -114,6 +147,11 @@ namespace WildFrontier.Survival
 
         public bool EatFood(SurvivalInventory.Item food, out string message)
         {
+            if (onlineSessionActive || IsOnlineSessionActive())
+            {
+                message = "Les besoins du mode en ligne seront gérés par le serveur.";
+                return false;
+            }
             SurvivalInventory inventory = GetComponent<SurvivalInventory>();
             if (inventory == null)
             {
@@ -152,6 +190,11 @@ namespace WildFrontier.Survival
 
         public bool DrinkWater(out string message)
         {
+            if (onlineSessionActive || IsOnlineSessionActive())
+            {
+                message = "Les besoins du mode en ligne seront gérés par le serveur.";
+                return false;
+            }
             SurvivalInventory inventory = GetComponent<SurvivalInventory>();
             if (inventory == null || thirst >= 99f)
             {
@@ -171,6 +214,7 @@ namespace WildFrontier.Survival
 
         public void RestoreNeeds(float hungerAmount, float thirstAmount)
         {
+            if (onlineSessionActive || IsOnlineSessionActive()) return;
             if (!IsFinite(hungerAmount) || !IsFinite(thirstAmount)) return;
             hunger = Mathf.Clamp(hunger + Mathf.Max(0f, hungerAmount), 0f, 100f);
             thirst = Mathf.Clamp(thirst + Mathf.Max(0f, thirstAmount), 0f, 100f);
@@ -201,6 +245,7 @@ namespace WildFrontier.Survival
 
         private void Save()
         {
+            if (onlineSessionActive || IsOnlineSessionActive()) return;
             Sanitize();
             PlayerPrefs.SetFloat(Prefix + "Hunger", hunger);
             PlayerPrefs.SetFloat(Prefix + "Thirst", thirst);
