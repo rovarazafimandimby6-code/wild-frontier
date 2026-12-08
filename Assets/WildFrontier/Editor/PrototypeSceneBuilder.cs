@@ -3254,20 +3254,20 @@ namespace WildFrontier.EditorTools
             Material timber = CreateEnemyMaterial(new Color(0.22f, 0.14f, 0.085f));
 
             // A second defensive ring expands the compact keep into a true fortress district.
-            CreateFortressPerimeterWall("Grand Fortress West Curtain", new Vector3(-48f, 3.2f, 38f), new Vector3(2.8f, 6.4f, 116f), 920f, lateriteStone, cutStone);
-            CreateFortressPerimeterWall("Grand Fortress East Curtain", new Vector3(48f, 3.2f, 38f), new Vector3(2.8f, 6.4f, 116f), 920f, lateriteStone, cutStone);
+            CreateFortressPerimeterWall("Grand Fortress West Curtain", new Vector3(-48f, 3.2f, 19f), new Vector3(2.8f, 6.4f, 154f), 920f, lateriteStone, cutStone);
+            CreateFortressPerimeterWall("Grand Fortress East Curtain", new Vector3(48f, 3.2f, 19f), new Vector3(2.8f, 6.4f, 154f), 920f, lateriteStone, cutStone);
             CreateFortressPerimeterWall("Grand Fortress North Curtain", new Vector3(0f, 3.2f, 96f), new Vector3(98f, 6.4f, 2.8f), 1100f, lateriteStone, cutStone);
-            CreateFortressPerimeterWall("Grand Fortress South Curtain West", new Vector3(-30f, 3.2f, -20f), new Vector3(36f, 6.4f, 2.8f), 720f, lateriteStone, cutStone);
-            CreateFortressPerimeterWall("Grand Fortress South Curtain East", new Vector3(30f, 3.2f, -20f), new Vector3(36f, 6.4f, 2.8f), 720f, lateriteStone, cutStone);
+            CreateFortressPerimeterWall("Grand Fortress South Curtain West", new Vector3(-30f, 3.2f, -58f), new Vector3(36f, 6.4f, 2.8f), 720f, lateriteStone, cutStone);
+            CreateFortressPerimeterWall("Grand Fortress South Curtain East", new Vector3(30f, 3.2f, -58f), new Vector3(36f, 6.4f, 2.8f), 720f, lateriteStone, cutStone);
 
             // Reinforced outer gate leaves are independent, damageable structures.
-            CreateBlock("Grand Fortress Outer Gate Left Leaf", new Vector3(-5.8f, 2.8f, -20f), new Vector3(11.2f, 5.6f, 0.8f), timber);
-            CreateBlock("Grand Fortress Outer Gate Right Leaf", new Vector3(5.8f, 2.8f, -20f), new Vector3(11.2f, 5.6f, 0.8f), timber);
+            CreateBlock("Grand Fortress Outer Gate Left Leaf", new Vector3(-5.8f, 2.8f, -58f), new Vector3(11.2f, 5.6f, 0.8f), timber);
+            CreateBlock("Grand Fortress Outer Gate Right Leaf", new Vector3(5.8f, 2.8f, -58f), new Vector3(11.2f, 5.6f, 0.8f), timber);
             ConfigureFortressStructure("Grand Fortress Outer Gate Left Leaf", "Porte extérieure gauche", 520f);
             ConfigureFortressStructure("Grand Fortress Outer Gate Right Leaf", "Porte extérieure droite", 520f);
-            CreateBlock("Grand Fortress Outer Gate Arch", new Vector3(0f, 6.3f, -20f), new Vector3(25f, 1.4f, 3.8f), cutStone);
+            CreateBlock("Grand Fortress Outer Gate Arch", new Vector3(0f, 6.3f, -58f), new Vector3(25f, 1.4f, 3.8f), cutStone);
             for (int i = -4; i <= 4; i++)
-                CreateBlock("Outer Gate Iron Reinforcement " + i, new Vector3(i * 2.3f, 2.8f, -19.48f), new Vector3(0.12f, 5.4f, 0.12f), darkIron);
+                CreateBlock("Outer Gate Iron Reinforcement " + i, new Vector3(i * 2.3f, 2.8f, -57.48f), new Vector3(0.12f, 5.4f, 0.12f), darkIron);
 
             // Merlons give the full rampart a readable fortified silhouette.
             for (int i = 0; i < 20; i++)
@@ -3277,19 +3277,19 @@ namespace WildFrontier.EditorTools
             }
             for (int i = 0; i < 10; i++)
             {
-                CreateBlock("South Wall Merlon West " + i, new Vector3(-45f + i * 3.35f, 6.75f, -18.4f), new Vector3(1.45f, 1.1f, 1.2f), cutStone);
-                CreateBlock("South Wall Merlon East " + i, new Vector3(14f + i * 3.35f, 6.75f, -18.4f), new Vector3(1.45f, 1.1f, 1.2f), cutStone);
+                CreateBlock("South Wall Merlon West " + i, new Vector3(-45f + i * 3.35f, 6.75f, -56.4f), new Vector3(1.45f, 1.1f, 1.2f), cutStone);
+                CreateBlock("South Wall Merlon East " + i, new Vector3(14f + i * 3.35f, 6.75f, -56.4f), new Vector3(1.45f, 1.1f, 1.2f), cutStone);
             }
             for (int i = 0; i < 23; i++)
             {
-                float z = -15f + i * 4.8f;
+                float z = -55f + i * 6.8f;
                 CreateBlock("West Wall Merlon " + i, new Vector3(-48f, 6.75f, z), new Vector3(1.2f, 1.1f, 1.5f), cutStone);
                 CreateBlock("East Wall Merlon " + i, new Vector3(48f, 6.75f, z), new Vector3(1.2f, 1.1f, 1.5f), cutStone);
             }
 
             Vector3[] bastions =
             {
-                new Vector3(-48f, 0f, -20f), new Vector3(48f, 0f, -20f),
+                new Vector3(-48f, 0f, -58f), new Vector3(48f, 0f, -58f),
                 new Vector3(-48f, 0f, 96f), new Vector3(48f, 0f, 96f),
                 new Vector3(0f, 0f, 96f)
             };
@@ -3308,8 +3308,8 @@ namespace WildFrontier.EditorTools
                 defense.Configure("grand_bastion_" + (i + 1).ToString("00"), "Bastion extérieur " + (i + 1), 780f);
             }
 
-            CreateBlock("West Rampart Walkway", new Vector3(-48f, 6.0f, 38f), new Vector3(3.8f, 0.45f, 112f), cutStone);
-            CreateBlock("East Rampart Walkway", new Vector3(48f, 6.0f, 38f), new Vector3(3.8f, 0.45f, 112f), cutStone);
+            CreateBlock("West Rampart Walkway", new Vector3(-48f, 6.0f, 19f), new Vector3(3.8f, 0.45f, 150f), cutStone);
+            CreateBlock("East Rampart Walkway", new Vector3(48f, 6.0f, 19f), new Vector3(3.8f, 0.45f, 150f), cutStone);
             CreateBlock("North Rampart Walkway", new Vector3(0f, 6.0f, 96f), new Vector3(94f, 0.45f, 3.8f), cutStone);
 
             // A larger command and service quarter gives the inner courtyard a strategic purpose.
