@@ -44,7 +44,7 @@ The prototype player is already created with `PlayerInjuryController` by `Protot
 
 ## Remaining integration boundary
 
-Ordinary creature attacks outside the colossal impact router and environmental impacts are not yet connected. The `NetworkPlayerVitals` branch in the colossal router still applies network health damage without a replicated contusion state. Multiplayer injury replication, medical-item inventory consumption, and treatment UI are separate tasks and must not be represented as completed by this controller alone.
+Ordinary creature attacks outside the colossal impact router and environmental impacts are not yet connected. The `NetworkPlayerVitals` branch in the colossal router still applies network health damage without a replicated contusion state. Vehicle collision handling currently uses local `HealthComponent` damage and is not authoritative or synchronized for network players. Multiplayer vehicle collision authority, injury replication, medical-item inventory consumption, and treatment UI are separate tasks and must not be represented as completed by these local controllers.
 
 ## Tuning
 
