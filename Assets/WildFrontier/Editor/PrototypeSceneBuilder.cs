@@ -3266,6 +3266,7 @@ namespace WildFrontier.EditorTools
             ConfigureFortressStructure("Grand Fortress Outer Gate Left Leaf", "Porte extérieure gauche", 520f);
             ConfigureFortressStructure("Grand Fortress Outer Gate Right Leaf", "Porte extérieure droite", 520f);
             CreateBlock("Grand Fortress Outer Gate Arch", new Vector3(0f, 6.3f, -58f), new Vector3(25f, 1.4f, 3.8f), cutStone);
+            CreateRoadSegment("Grand Fortress Outer Gate Laterite Approach", new Vector3(0f, 0.045f, -57f), new Vector3(0f, 0.045f, -11f), 8f, lateriteStone);
             for (int i = -4; i <= 4; i++)
                 CreateBlock("Outer Gate Iron Reinforcement " + i, new Vector3(i * 2.3f, 2.8f, -57.48f), new Vector3(0.12f, 5.4f, 0.12f), darkIron);
 
