@@ -4,8 +4,8 @@
 
 The Unity Editor menu action `Wild Frontier/Build First Playable Test Scene` now calls two additional world-generation passes from `PrototypeSceneBuilder`:
 
-- `CreateGrandFortressOuterWorks`: adds a second defensive perimeter around the original inner keep, a reinforced outer gate, stone curtain walls with repairable health, parapet merlons, rampart walkways, five bastions, and a larger command/service quarter.
-- `CreateMadagascarHighlandLandscapeExpansion`: adds irrigated rice terraces, laterite embankments and roads, exposed granite boulder fields, highland homesteads with red-brick/tiled-roof silhouettes, ravinala trees, and eroded gullies.
+- `CreateGrandFortressOuterWorks`: adds a second defensive perimeter around the original inner keep, extending south far enough to enclose the Rova and Lake Anosy landmark district, a reinforced outer gate and laterite approach, stone curtain walls with repairable health, parapet merlons, rampart walkways, five bastions, and a larger command/service quarter.
+- `CreateMadagascarHighlandLandscapeExpansion`: adds irrigated rice terraces, laterite embankments and roads, exposed granite boulder fields, highland homesteads with red-brick/tiled-roof silhouettes, ravinala trees, and eroded gullies inspired by Madagascar's central plateau.
 
 ## Gameplay intent
 
