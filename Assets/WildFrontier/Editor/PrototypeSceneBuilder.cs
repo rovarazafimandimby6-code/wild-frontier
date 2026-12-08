@@ -3274,8 +3274,11 @@ namespace WildFrontier.EditorTools
             {
                 float x = -45f + i * 4.75f;
                 CreateBlock("North Wall Merlon " + i, new Vector3(x, 6.75f, 94.4f), new Vector3(1.55f, 1.1f, 1.2f), cutStone);
-                CreateBlock("South Wall Merlon West " + i, new Vector3(-45f + i * 3.55f, 6.75f, -18.4f), new Vector3(1.45f, 1.1f, 1.2f), cutStone);
-                CreateBlock("South Wall Merlon East " + i, new Vector3(12f + i * 1.72f, 6.75f, -18.4f), new Vector3(1.35f, 1.1f, 1.2f), cutStone);
+            }
+            for (int i = 0; i < 10; i++)
+            {
+                CreateBlock("South Wall Merlon West " + i, new Vector3(-45f + i * 3.35f, 6.75f, -18.4f), new Vector3(1.45f, 1.1f, 1.2f), cutStone);
+                CreateBlock("South Wall Merlon East " + i, new Vector3(14f + i * 3.35f, 6.75f, -18.4f), new Vector3(1.45f, 1.1f, 1.2f), cutStone);
             }
             for (int i = 0; i < 23; i++)
             {
