@@ -3350,9 +3350,9 @@ namespace WildFrontier.EditorTools
 
             // A narrow protected entrance remains traversable and can be breached during a siege.
             CreateBlock("Inner Citadel Gate Left Leaf", new Vector3(-4.1f, 2.2f, -3f),
-                new Vector3(7.6f, 4.4f, 0.65f), timber);
+                new Vector3(8.2f, 4.4f, 0.65f), timber);
             CreateBlock("Inner Citadel Gate Right Leaf", new Vector3(4.1f, 2.2f, -3f),
-                new Vector3(7.6f, 4.4f, 0.65f), timber);
+                new Vector3(8.2f, 4.4f, 0.65f), timber);
             ConfigureFortressStructure("Inner Citadel Gate Left Leaf", "Porte de la citadelle gauche", 460f);
             ConfigureFortressStructure("Inner Citadel Gate Right Leaf", "Porte de la citadelle droite", 460f);
             CreateBlock("Inner Citadel Gate Lintel", new Vector3(0f, 4.65f, -3f),
