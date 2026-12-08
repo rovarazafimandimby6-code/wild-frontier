@@ -3377,7 +3377,7 @@ namespace WildFrontier.EditorTools
                 BoxCollider collider = tower.AddComponent<BoxCollider>();
                 collider.center = new Vector3(0f, 2.5f, 0f);
                 collider.size = new Vector3(3.6f, 5f, 3.6f);
-                FortressDefenseStructure defense = tower.AddComponent<FortressDefenseStructure>();
+                WildFrontier.World.FortressDefenseStructure defense = tower.AddComponent<WildFrontier.World.FortressDefenseStructure>();
                 defense.Configure("inner_citadel_tower_" + (i + 1).ToString("00"),
                     "Tour de la citadelle " + (i + 1), 540f);
             }
