@@ -785,7 +785,22 @@ namespace WildFrontier.Enemies
             HealthComponent playerHealth = target.GetComponent<HealthComponent>();
             if (playerHealth == null) playerHealth = target.GetComponentInParent<HealthComponent>();
             if (playerHealth != null)
+            {
                 playerHealth.ApplyDamage(adjustedDamage);
+
+                // A close-range blow can cause blunt trauma as well as HP loss.
+                // Ranged attacks are deliberately excluded from contusion handling.
+                WildFrontier.Survival.PlayerInjuryController injuries =
+                    target.GetComponent<WildFrontier.Survival.PlayerInjuryController>();
+                if (injuries == null)
+                    injuries = target.GetComponentInParent<WildFrontier.Survival.PlayerInjuryController>();
+                if (injuries != null)
+                {
+                    float severity = Mathf.Clamp(adjustedDamage / 55f, 0.08f, 0.5f);
+                    float recoverySeconds = Mathf.Lerp(12f, 60f, severity);
+                    injuries.ApplyContusion(severity, recoverySeconds);
+                }
+            }
         }
 
         private bool HasClearShot()
