@@ -64,3 +64,7 @@ The offline `SurvivalInventory` exposes `TryTreatContusion`:
 - Treatment does not restore health points; the separate bandage healing action remains responsible for HP recovery.
 
 `SurvivalInventoryHUD` listens for injury changes and displays the treatment action only while the player has a contusion and carries medicine or a bandage. This is a local/offline inventory workflow; the medical inventory and injury state are not yet server-authoritative or replicated in multiplayer.
+
+## Persistence across local sessions
+
+The offline injury controller now saves the active contusion severity and remaining recovery duration to `PlayerPrefs`. It writes periodically while a contusion is active and also saves on treatment, recovery completion, app pause/focus loss, component disable, and application quit. On the next local session it restores the remaining injury and recalculates its gradual recovery rate. Invalid or expired saved values are discarded. This remains single-device local persistence: it is not a cloud save, character-slot system, or multiplayer-authoritative injury record.
