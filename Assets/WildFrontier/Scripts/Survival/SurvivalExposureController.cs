@@ -20,6 +20,8 @@ namespace WildFrontier.Survival
         private HealthComponent health;
         private bool sheltered;
         private float saveTimer;
+        private bool onlineSessionActive;
+        private float preOnlineWetness;
 
         public float Wetness => wetness;
         public bool IsAtRisk => wetness >= dangerThreshold;
@@ -56,6 +58,7 @@ namespace WildFrontier.Survival
 
         private void Update()
         {
+            if (onlineSessionActive || IsOnlineSessionActive()) return;
             float delta = Time.deltaTime;
             if (!IsFinite(delta) || delta <= 0f) return;
             wetness = IsFinite(wetness) ? Mathf.Clamp(wetness, 0f, 100f) : 0f;
@@ -91,6 +94,28 @@ namespace WildFrontier.Survival
             }
         }
 
+        /// <summary>Freezes local wetness and exposure damage while online survival authority is pending.</summary>
+        public void SetOnlineSessionActive(bool active)
+        {
+            if (active)
+            {
+                if (onlineSessionActive) return;
+                preOnlineWetness = wetness;
+                onlineSessionActive = true;
+                return;
+            }
+            if (!onlineSessionActive) return;
+            onlineSessionActive = false;
+            wetness = Mathf.Clamp(preOnlineWetness, 0f, 100f);
+            ExposureChanged?.Invoke();
+        }
+
+        private static bool IsOnlineSessionActive()
+        {
+            Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
+            return manager != null && manager.IsListening;
+        }
+
         public void SetRainProtection(float value)
         {
             rainProtection = IsFinite(value) ? Mathf.Clamp(value, 0f, 0.9f) : 0f;
@@ -124,6 +149,7 @@ namespace WildFrontier.Survival
 
         private void SaveWetness()
         {
+            if (onlineSessionActive || IsOnlineSessionActive()) return;
             if (!IsFinite(wetness)) wetness = 0f;
             wetness = Mathf.Clamp(wetness, 0f, 100f);
             PlayerPrefs.SetFloat(SaveKey, wetness);
