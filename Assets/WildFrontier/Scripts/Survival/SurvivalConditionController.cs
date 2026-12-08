@@ -24,6 +24,8 @@ namespace WildFrontier.Survival
         private bool resting;
         private bool trailBootsEquipped;
         private float saveTimer;
+        private bool onlineSessionActive;
+        private float preOnlineFatigue;
 
         public float Fatigue => fatigue;
         public bool IsExhausted => fatigue >= 90f;
@@ -67,6 +69,7 @@ namespace WildFrontier.Survival
 
         private void Update()
         {
+            if (onlineSessionActive || IsOnlineSessionActive()) return;
             float delta = Time.deltaTime;
             if (delta <= 0f) return;
 
@@ -88,6 +91,28 @@ namespace WildFrontier.Survival
                 saveTimer = 0f;
                 Save();
             }
+        }
+
+        /// <summary>Freezes the local fatigue simulation while online survival authority is pending.</summary>
+        public void SetOnlineSessionActive(bool active)
+        {
+            if (active)
+            {
+                if (onlineSessionActive) return;
+                preOnlineFatigue = fatigue;
+                onlineSessionActive = true;
+                return;
+            }
+            if (!onlineSessionActive) return;
+            onlineSessionActive = false;
+            fatigue = Mathf.Clamp(preOnlineFatigue, 0f, 100f);
+            RefreshMovement();
+        }
+
+        private static bool IsOnlineSessionActive()
+        {
+            Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
+            return manager != null && manager.IsListening;
         }
 
         /// <summary>Called by a future validated campfire/shelter interaction.</summary>
@@ -116,6 +141,7 @@ namespace WildFrontier.Survival
 
         private void Save()
         {
+            if (onlineSessionActive || IsOnlineSessionActive()) return;
             PlayerPrefs.SetFloat(SaveKey, SafeRange(fatigue, 0f, 100f, 0f));
             PlayerPrefs.Save();
         }
