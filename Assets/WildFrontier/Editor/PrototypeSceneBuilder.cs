@@ -51,6 +51,7 @@ namespace WildFrontier.EditorTools
             CreateFortressApproachBarricades();
             CreateFortressWatchtowers();
             CreateGrandFortressOuterWorks();
+            CreateInnerCitadelAndFortressDistricts();
             Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
             WildFrontier.World.FrontierAtmosphereController atmosphere =
@@ -3321,6 +3322,127 @@ namespace WildFrontier.EditorTools
             CreateBlock("Fortress Infirmary", new Vector3(-25f, 1.7f, 73f), new Vector3(10f, 3.4f, 7f), cutStone);
             CreateBlock("Fortress Workshop", new Vector3(25f, 1.7f, 73f), new Vector3(10f, 3.4f, 7f), lateriteStone);
             CreateBlock("Fortress Water Reservoir", new Vector3(0f, 1.1f, 52f), new Vector3(9f, 2.2f, 7f), CreateEnemyMaterial(new Color(0.24f, 0.31f, 0.30f)));
+        }
+
+        private static void CreateInnerCitadelAndFortressDistricts()
+        {
+            Material laterite = CreateEnemyMaterial(new Color(0.43f, 0.24f, 0.16f));
+            Material paleStone = CreateEnemyMaterial(new Color(0.58f, 0.54f, 0.46f));
+            Material darkStone = CreateEnemyMaterial(new Color(0.25f, 0.27f, 0.25f));
+            Material timber = CreateEnemyMaterial(new Color(0.23f, 0.14f, 0.085f));
+            Material roof = CreateEnemyMaterial(new Color(0.36f, 0.13f, 0.10f));
+            Material metal = CreateEnemyMaterial(new Color(0.14f, 0.17f, 0.17f));
+            Transform world = transformForWorld();
+
+            // Inner citadel: a second defensive line protects command, medical and supply areas.
+            CreateFortressPerimeterWall("Inner Citadel West Wall",
+                new Vector3(-29f, 2.7f, 24f), new Vector3(1.8f, 5.4f, 54f), 820f, laterite, paleStone);
+            CreateFortressPerimeterWall("Inner Citadel East Wall",
+                new Vector3(29f, 2.7f, 24f), new Vector3(1.8f, 5.4f, 54f), 820f, laterite, paleStone);
+            CreateFortressPerimeterWall("Inner Citadel North Wall West",
+                new Vector3(-19f, 2.7f, 51f), new Vector3(20f, 5.4f, 1.8f), 650f, laterite, paleStone);
+            CreateFortressPerimeterWall("Inner Citadel North Wall East",
+                new Vector3(19f, 2.7f, 51f), new Vector3(20f, 5.4f, 1.8f), 650f, laterite, paleStone);
+            CreateFortressPerimeterWall("Inner Citadel South Wall West",
+                new Vector3(-19f, 2.7f, -3f), new Vector3(20f, 5.4f, 1.8f), 650f, laterite, paleStone);
+            CreateFortressPerimeterWall("Inner Citadel South Wall East",
+                new Vector3(19f, 2.7f, -3f), new Vector3(20f, 5.4f, 1.8f), 650f, laterite, paleStone);
+
+            // A narrow protected entrance remains traversable and can be breached during a siege.
+            CreateBlock("Inner Citadel Gate Left Leaf", new Vector3(-4.1f, 2.2f, -3f),
+                new Vector3(7.6f, 4.4f, 0.65f), timber);
+            CreateBlock("Inner Citadel Gate Right Leaf", new Vector3(4.1f, 2.2f, -3f),
+                new Vector3(7.6f, 4.4f, 0.65f), timber);
+            ConfigureFortressStructure("Inner Citadel Gate Left Leaf", "Porte de la citadelle gauche", 460f);
+            ConfigureFortressStructure("Inner Citadel Gate Right Leaf", "Porte de la citadelle droite", 460f);
+            CreateBlock("Inner Citadel Gate Lintel", new Vector3(0f, 4.65f, -3f),
+                new Vector3(17f, 0.9f, 2.4f), paleStone);
+
+            // Four compact corner towers provide overlapping sight lines over the inner yard.
+            Vector3[] towerPositions =
+            {
+                new Vector3(-29f, 0f, -3f), new Vector3(29f, 0f, -3f),
+                new Vector3(-29f, 0f, 51f), new Vector3(29f, 0f, 51f)
+            };
+            for (int i = 0; i < towerPositions.Length; i++)
+            {
+                GameObject tower = new GameObject("Inner Citadel Corner Tower " + (i + 1));
+                tower.transform.position = towerPositions[i];
+                CreateBodyPart("Citadel Tower Stone Base", PrimitiveType.Cylinder, tower.transform,
+                    new Vector3(0f, 0.45f, 0f), new Vector3(2.5f, 0.45f, 2.5f), darkStone);
+                CreateBodyPart("Citadel Tower Shaft", PrimitiveType.Cylinder, tower.transform,
+                    new Vector3(0f, 2.6f, 0f), new Vector3(1.65f, 2.15f, 1.65f), paleStone);
+                CreateBodyPart("Citadel Tower Crown", PrimitiveType.Cylinder, tower.transform,
+                    new Vector3(0f, 4.8f, 0f), new Vector3(2.05f, 0.28f, 2.05f), metal);
+                BoxCollider collider = tower.AddComponent<BoxCollider>();
+                collider.center = new Vector3(0f, 2.5f, 0f);
+                collider.size = new Vector3(3.6f, 5f, 3.6f);
+                FortressDefenseStructure defense = tower.AddComponent<FortressDefenseStructure>();
+                defense.Configure("inner_citadel_tower_" + (i + 1).ToString("00"),
+                    "Tour de la citadelle " + (i + 1), 540f);
+            }
+
+            // Functional inner district: command, infirmary, armoury, stores and a protected well.
+            CreateBlock("Citadel Command Annex Foundation", new Vector3(0f, 0.16f, 39f),
+                new Vector3(16f, 0.32f, 8f), darkStone);
+            CreateBlock("Citadel Command Annex", new Vector3(0f, 2.3f, 39f),
+                new Vector3(13f, 4.2f, 6f), laterite);
+            CreatePitchedRoof("Citadel Command Annex Roof", world,
+                new Vector3(0f, 4.7f, 39f), 15f, 7.5f, 34f, roof, timber);
+
+            CreateBlock("Citadel Field Infirmary Foundation", new Vector3(-18f, 0.12f, 32f),
+                new Vector3(9f, 0.24f, 7f), darkStone);
+            CreateHighlandHouse("Citadel Field Infirmary", new Vector3(-18f, 0f, 32f),
+                laterite, roof, timber);
+            CreateBlock("Citadel Armoury", new Vector3(18f, 1.6f, 32f),
+                new Vector3(8f, 3.2f, 6f), paleStone);
+            CreatePitchedRoof("Citadel Armoury Roof", world,
+                new Vector3(18f, 3.5f, 32f), 9f, 7f, 28f, roof, timber);
+
+            CreateBlock("Citadel Protected Food Store", new Vector3(-18f, 1.5f, 12f),
+                new Vector3(8f, 3f, 6f), laterite);
+            CreatePitchedRoof("Citadel Food Store Roof", world,
+                new Vector3(-18f, 3.2f, 12f), 9f, 7f, 28f, roof, timber);
+            CreateBlock("Citadel Workshop", new Vector3(18f, 1.5f, 12f),
+                new Vector3(8f, 3f, 6f), darkStone);
+            CreatePitchedRoof("Citadel Workshop Roof", world,
+                new Vector3(18f, 3.2f, 12f), 9f, 7f, 28f, timber, metal);
+
+            GameObject well = new GameObject("Citadel Stone Well");
+            well.transform.position = new Vector3(0f, 0f, 23f);
+            CreateBodyPart("Well Outer Ring", PrimitiveType.Cylinder, well.transform,
+                new Vector3(0f, 0.55f, 0f), new Vector3(1.5f, 0.55f, 1.5f), paleStone);
+            CreateBodyPart("Well Water", PrimitiveType.Cylinder, well.transform,
+                new Vector3(0f, 0.78f, 0f), new Vector3(1.12f, 0.06f, 1.12f),
+                CreateEnemyMaterial(new Color(0.07f, 0.25f, 0.29f)));
+
+            // Malagasy highland identity: red-earth courtyard, timber verandas and planted shade.
+            CreateBlock("Citadel Central Laterite Courtyard", new Vector3(0f, 0.035f, 23f),
+                new Vector3(25f, 0.07f, 16f), laterite);
+            for (int i = 0; i < 6; i++)
+            {
+                float x = -20f + i * 8f;
+                CreateBodyPart("Citadel Courtyard Timber Post " + i, PrimitiveType.Cylinder,
+                    world, new Vector3(x, 1.15f, 45f), new Vector3(0.11f, 1.15f, 0.11f), timber);
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 planter = new Vector3(-22f + i * 11f, 0.22f, 5f);
+                CreateBodyPart("Citadel Courtyard Stone Planter", PrimitiveType.Cube,
+                    world, planter, new Vector3(3.2f, 0.44f, 1.5f), paleStone);
+                CreateRavinala("Citadel Ravinala " + i,
+                    planter + new Vector3(0f, 0.05f, 1.5f), CreateEnemyMaterial(new Color(0.23f, 0.38f, 0.20f)));
+            }
+
+            // Secondary parapet details and iron bracing make the defensive silhouette legible.
+            for (int i = 0; i < 9; i++)
+            {
+                float x = -24f + i * 6f;
+                CreateBlock("Citadel North Parapet Merlon " + i,
+                    new Vector3(x, 5.65f, 50f), new Vector3(1.25f, 0.8f, 1.2f), paleStone);
+                CreateBlock("Citadel South Parapet Merlon " + i,
+                    new Vector3(x, 5.65f, -2f), new Vector3(1.25f, 0.8f, 1.2f), paleStone);
+            }
         }
 
         private static void CreateFortressPerimeterWall(string name, Vector3 position, Vector3 scale,
