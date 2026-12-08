@@ -35,6 +35,7 @@ namespace WildFrontier.EditorTools
             CreateMalagasyLandmarks();
             CreateMalagasyMarketAndLivestock();
             CreateMalagasyRoadsAndTerraces();
+            CreateMadagascarHighlandLandscapeExpansion();
             CreateTransportVehicles();
             CreateOuterWilds();
             CreateFarFrontierRegions();
@@ -49,6 +50,7 @@ namespace WildFrontier.EditorTools
             CreateSurvivalRestShelter();
             CreateFortressApproachBarricades();
             CreateFortressWatchtowers();
+            CreateGrandFortressOuterWorks();
             Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
             WildFrontier.World.FrontierAtmosphereController atmosphere =
@@ -1358,6 +1360,82 @@ namespace WildFrontier.EditorTools
                 new Vector3(2.2f, 0.18f, 0.55f), wood);
         }
 
+
+
+        private static void CreateMadagascarHighlandLandscapeExpansion()
+        {
+            Material laterite = CreateEnemyMaterial(new Color(0.48f, 0.25f, 0.14f));
+            Material redEarth = CreateEnemyMaterial(new Color(0.58f, 0.30f, 0.17f));
+            Material darkSoil = CreateEnemyMaterial(new Color(0.29f, 0.23f, 0.16f));
+            Material paddyWater = CreateEnemyMaterial(new Color(0.15f, 0.34f, 0.32f));
+            Material paddyGreen = CreateEnemyMaterial(new Color(0.28f, 0.39f, 0.20f));
+            Material granite = CreateEnemyMaterial(new Color(0.38f, 0.39f, 0.37f));
+            Material paleGranite = CreateEnemyMaterial(new Color(0.53f, 0.52f, 0.47f));
+            Material roof = CreateEnemyMaterial(new Color(0.39f, 0.13f, 0.10f));
+            Material brick = CreateEnemyMaterial(new Color(0.54f, 0.25f, 0.16f));
+            Material timber = CreateEnemyMaterial(new Color(0.25f, 0.16f, 0.10f));
+
+            // Terraced highland slopes, red laterite cuts and irrigated rice plots beyond the fortress.
+            for (int terrace = 0; terrace < 6; terrace++)
+            {
+                float z = -150f + terrace * 7.2f;
+                float x = -112f + terrace * 2.4f;
+                float width = 34f - terrace * 2.2f;
+                CreateBodyPart("Highland Laterite Terrace " + terrace, PrimitiveType.Cube, transformForWorld(), new Vector3(x, 0.25f + terrace * 0.24f, z), new Vector3(width, 0.5f, 5.8f), laterite);
+                CreateBodyPart("Highland Rice Plot Water " + terrace, PrimitiveType.Cube, transformForWorld(), new Vector3(x, 0.53f + terrace * 0.24f, z), new Vector3(width - 2f, 0.035f, 3.7f), paddyWater);
+                for (int row = 0; row < 7; row++)
+                    CreateBodyPart("Rice Seedling " + terrace + " " + row, PrimitiveType.Capsule, transformForWorld(), new Vector3(x - width * 0.38f + row * (width * 0.12f), 0.78f + terrace * 0.24f, z + 0.15f), new Vector3(0.09f, 0.24f, 0.09f), paddyGreen);
+            }
+
+            // Granite shoulders and isolated boulder fields evoke the central Malagasy plateau.
+            Vector3[] rockFields =
+            {
+                new Vector3(-164f, 0f, -88f), new Vector3(-178f, 0f, -62f),
+                new Vector3(156f, 0f, 128f), new Vector3(178f, 0f, 105f),
+                new Vector3(104f, 0f, -174f), new Vector3(-65f, 0f, 184f)
+            };
+            for (int field = 0; field < rockFields.Length; field++)
+            {
+                for (int rockIndex = 0; rockIndex < 7; rockIndex++)
+                {
+                    float angle = rockIndex * 51.4f + field * 17f;
+                    float radius = 3.5f + (rockIndex % 3) * 2.1f;
+                    Vector3 offset = new Vector3(Mathf.Cos(angle * Mathf.Deg2Rad) * radius, 0f, Mathf.Sin(angle * Mathf.Deg2Rad) * radius);
+                    GameObject boulder = CreateBodyPart("Highland Granite Boulder", PrimitiveType.Sphere, transformForWorld(),
+                        rockFields[field] + offset + Vector3.up * (0.7f + (rockIndex % 2) * 0.35f),
+                        new Vector3(2.4f + (rockIndex % 3), 1.5f + (rockIndex % 2), 2.1f + (rockIndex % 3) * 0.5f),
+                        rockIndex % 2 == 0 ? granite : paleGranite);
+                    boulder.transform.rotation = Quaternion.Euler(rockIndex * 7f, angle, rockIndex * 11f);
+                }
+            }
+
+            // Remote highland homesteads use red-brick walls, tiled roofs and small stone yards.
+            Vector3[] homesteads =
+            {
+                new Vector3(-142f, 0f, 72f), new Vector3(146f, 0f, -105f), new Vector3(188f, 0f, 28f)
+            };
+            for (int i = 0; i < homesteads.Length; i++)
+            {
+                Vector3 pos = homesteads[i];
+                CreateHighlandHouse("Highland Homestead " + (i + 1), pos, brick, roof, timber);
+                CreateBodyPart("Homestead Stone Yard", PrimitiveType.Cube, transformForWorld(), pos + new Vector3(0f, 0.06f, 5.5f), new Vector3(11f, 0.12f, 7f), darkSoil);
+                for (int fence = 0; fence < 5; fence++)
+                    CreateBodyPart("Homestead Timber Fence Post", PrimitiveType.Cylinder, transformForWorld(), pos + new Vector3(-5f + fence * 2.5f, 0.65f, 9f), new Vector3(0.10f, 0.65f, 0.10f), timber);
+                CreateRavinala("Homestead Ravinala " + i, pos + new Vector3(6f, 0f, 4f), paddyGreen);
+            }
+
+            // Laterite tracks connect the villages and plateaus back to the fortress roads.
+            CreateRoadSegment("Highland Laterite Track West", new Vector3(-52f, 0.04f, 36f), new Vector3(-139f, 0.04f, 74f), 4.2f, laterite);
+            CreateRoadSegment("Highland Laterite Track East", new Vector3(52f, 0.04f, 32f), new Vector3(144f, 0.04f, -101f), 4.0f, laterite);
+            CreateRoadSegment("Highland Laterite Track North", new Vector3(-5f, 0.04f, 98f), new Vector3(-65f, 0.04f, 181f), 3.6f, darkSoil);
+
+            for (int i = 0; i < 12; i++)
+            {
+                float x = 72f + i * 4.8f;
+                CreateBodyPart("Highland Erosion Gully", PrimitiveType.Cube, transformForWorld(),
+                    new Vector3(x, 0.035f, 143f + Mathf.Sin(i * 0.55f) * 8f), new Vector3(3.2f, 0.07f, 17f), redEarth);
+            }
+        }
 
         private static void CreateMalagasyRoadsAndTerraces()
         {
@@ -3164,6 +3242,98 @@ namespace WildFrontier.EditorTools
                 turret.SetTargetPriority(i < 2
                     ? WildFrontier.World.FortressWatchtowerTurret.TargetPriority.Brute
                     : WildFrontier.World.FortressWatchtowerTurret.TargetPriority.Ranged);
+            }
+        }
+
+
+        private static void CreateGrandFortressOuterWorks()
+        {
+            Material lateriteStone = CreateEnemyMaterial(new Color(0.39f, 0.34f, 0.29f));
+            Material cutStone = CreateEnemyMaterial(new Color(0.49f, 0.47f, 0.41f));
+            Material darkIron = CreateEnemyMaterial(new Color(0.16f, 0.19f, 0.19f));
+            Material timber = CreateEnemyMaterial(new Color(0.22f, 0.14f, 0.085f));
+
+            // A second defensive ring expands the compact keep into a true fortress district.
+            CreateFortressPerimeterWall("Grand Fortress West Curtain", new Vector3(-48f, 3.2f, 38f), new Vector3(2.8f, 6.4f, 116f), 920f, lateriteStone, cutStone);
+            CreateFortressPerimeterWall("Grand Fortress East Curtain", new Vector3(48f, 3.2f, 38f), new Vector3(2.8f, 6.4f, 116f), 920f, lateriteStone, cutStone);
+            CreateFortressPerimeterWall("Grand Fortress North Curtain", new Vector3(0f, 3.2f, 96f), new Vector3(98f, 6.4f, 2.8f), 1100f, lateriteStone, cutStone);
+            CreateFortressPerimeterWall("Grand Fortress South Curtain West", new Vector3(-30f, 3.2f, -20f), new Vector3(36f, 6.4f, 2.8f), 720f, lateriteStone, cutStone);
+            CreateFortressPerimeterWall("Grand Fortress South Curtain East", new Vector3(30f, 3.2f, -20f), new Vector3(36f, 6.4f, 2.8f), 720f, lateriteStone, cutStone);
+
+            // Reinforced outer gate leaves are independent, damageable structures.
+            CreateBlock("Grand Fortress Outer Gate Left Leaf", new Vector3(-5.8f, 2.8f, -20f), new Vector3(11.2f, 5.6f, 0.8f), timber);
+            CreateBlock("Grand Fortress Outer Gate Right Leaf", new Vector3(5.8f, 2.8f, -20f), new Vector3(11.2f, 5.6f, 0.8f), timber);
+            ConfigureFortressStructure("Grand Fortress Outer Gate Left Leaf", "Porte extérieure gauche", 520f);
+            ConfigureFortressStructure("Grand Fortress Outer Gate Right Leaf", "Porte extérieure droite", 520f);
+            CreateBlock("Grand Fortress Outer Gate Arch", new Vector3(0f, 6.3f, -20f), new Vector3(25f, 1.4f, 3.8f), cutStone);
+            for (int i = -4; i <= 4; i++)
+                CreateBlock("Outer Gate Iron Reinforcement " + i, new Vector3(i * 2.3f, 2.8f, -19.48f), new Vector3(0.12f, 5.4f, 0.12f), darkIron);
+
+            // Merlons give the full rampart a readable fortified silhouette.
+            for (int i = 0; i < 20; i++)
+            {
+                float x = -45f + i * 4.75f;
+                CreateBlock("North Wall Merlon " + i, new Vector3(x, 6.75f, 94.4f), new Vector3(1.55f, 1.1f, 1.2f), cutStone);
+                CreateBlock("South Wall Merlon West " + i, new Vector3(-45f + i * 3.55f, 6.75f, -18.4f), new Vector3(1.45f, 1.1f, 1.2f), cutStone);
+                CreateBlock("South Wall Merlon East " + i, new Vector3(12f + i * 1.72f, 6.75f, -18.4f), new Vector3(1.35f, 1.1f, 1.2f), cutStone);
+            }
+            for (int i = 0; i < 23; i++)
+            {
+                float z = -15f + i * 4.8f;
+                CreateBlock("West Wall Merlon " + i, new Vector3(-48f, 6.75f, z), new Vector3(1.2f, 1.1f, 1.5f), cutStone);
+                CreateBlock("East Wall Merlon " + i, new Vector3(48f, 6.75f, z), new Vector3(1.2f, 1.1f, 1.5f), cutStone);
+            }
+
+            Vector3[] bastions =
+            {
+                new Vector3(-48f, 0f, -20f), new Vector3(48f, 0f, -20f),
+                new Vector3(-48f, 0f, 96f), new Vector3(48f, 0f, 96f),
+                new Vector3(0f, 0f, 96f)
+            };
+            for (int i = 0; i < bastions.Length; i++)
+            {
+                GameObject bastion = new GameObject("Grand Fortress Bastion " + (i + 1));
+                bastion.transform.position = bastions[i];
+                CreateBodyPart("Bastion Stone Foot", PrimitiveType.Cylinder, bastion.transform, new Vector3(0f, 0.65f, 0f), new Vector3(4.8f, 0.65f, 4.8f), lateriteStone);
+                CreateBodyPart("Bastion Raised Tower", PrimitiveType.Cylinder, bastion.transform, new Vector3(0f, 4.1f, 0f), new Vector3(3.4f, 3.5f, 3.4f), cutStone);
+                CreateBodyPart("Bastion Observation Deck", PrimitiveType.Cylinder, bastion.transform, new Vector3(0f, 7.4f, 0f), new Vector3(4.1f, 0.35f, 4.1f), darkIron);
+                CreateBodyPart("Bastion Beacon Mast", PrimitiveType.Cylinder, bastion.transform, new Vector3(0f, 9.1f, 0f), new Vector3(0.12f, 1.4f, 0.12f), timber);
+                BoxCollider collider = bastion.AddComponent<BoxCollider>();
+                collider.center = new Vector3(0f, 4.1f, 0f);
+                collider.size = new Vector3(7.5f, 8.2f, 7.5f);
+                WildFrontier.World.FortressDefenseStructure defense = bastion.AddComponent<WildFrontier.World.FortressDefenseStructure>();
+                defense.Configure("grand_bastion_" + (i + 1).ToString("00"), "Bastion extérieur " + (i + 1), 780f);
+            }
+
+            CreateBlock("West Rampart Walkway", new Vector3(-48f, 6.0f, 38f), new Vector3(3.8f, 0.45f, 112f), cutStone);
+            CreateBlock("East Rampart Walkway", new Vector3(48f, 6.0f, 38f), new Vector3(3.8f, 0.45f, 112f), cutStone);
+            CreateBlock("North Rampart Walkway", new Vector3(0f, 6.0f, 96f), new Vector3(94f, 0.45f, 3.8f), cutStone);
+
+            // A larger command and service quarter gives the inner courtyard a strategic purpose.
+            CreateBlock("Grand Fortress Central Parade Ground", new Vector3(0f, 0.06f, 67f), new Vector3(54f, 0.12f, 20f), CreateEnemyMaterial(new Color(0.36f, 0.31f, 0.24f)));
+            CreateBlock("Fortress Command Hall Foundation", new Vector3(0f, 0.22f, 76f), new Vector3(18f, 0.44f, 9f), lateriteStone);
+            CreateBlock("Fortress Command Hall Main Building", new Vector3(0f, 3.0f, 76f), new Vector3(15f, 5.2f, 7f), cutStone);
+            CreatePitchedRoof("Fortress Command Hall Roof", transformForWorld(), new Vector3(0f, 5.8f, 76f), 17f, 9f, 30f, timber, darkIron);
+            CreateBlock("Fortress Infirmary", new Vector3(-25f, 1.7f, 73f), new Vector3(10f, 3.4f, 7f), cutStone);
+            CreateBlock("Fortress Workshop", new Vector3(25f, 1.7f, 73f), new Vector3(10f, 3.4f, 7f), lateriteStone);
+            CreateBlock("Fortress Water Reservoir", new Vector3(0f, 1.1f, 52f), new Vector3(9f, 2.2f, 7f), CreateEnemyMaterial(new Color(0.24f, 0.31f, 0.30f)));
+        }
+
+        private static void CreateFortressPerimeterWall(string name, Vector3 position, Vector3 scale,
+            float health, Material stone, Material trim)
+        {
+            GameObject wall = CreateBlock(name, position, scale, stone);
+            WildFrontier.World.FortressDefenseStructure defense = wall.AddComponent<WildFrontier.World.FortressDefenseStructure>();
+            defense.Configure(name.ToLowerInvariant().Replace(" ", "_"), name, health);
+            bool horizontal = scale.x > scale.z;
+            int count = horizontal ? Mathf.Max(2, Mathf.FloorToInt(scale.x / 12f)) : Mathf.Max(2, Mathf.FloorToInt(scale.z / 12f));
+            for (int i = 0; i <= count; i++)
+            {
+                float t = -0.5f + (float)i / count;
+                Vector3 bracePosition = position + (horizontal
+                    ? new Vector3(t * scale.x, -0.65f, scale.z * 0.58f)
+                    : new Vector3(scale.x * 0.58f, -0.65f, t * scale.z));
+                CreateBlock(name + " Stone Buttress " + i, bracePosition, new Vector3(1.1f, 5.1f, 1.1f), trim);
             }
         }
 
