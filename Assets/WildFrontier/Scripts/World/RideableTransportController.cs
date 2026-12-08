@@ -39,6 +39,11 @@ namespace WildFrontier.World
         private Vector3 lastFurrowPosition;
         private bool hasFurrowPoint;
         private float animationClock;
+        private readonly Dictionary<int, float> collisionCooldowns = new Dictionary<int, float>();
+        [SerializeField, Min(0f)] private float collisionDamageThreshold = 4f;
+        [SerializeField, Min(0.1f)] private float collisionDamagePerSpeed = 3.5f;
+        [SerializeField, Min(0f)] private float maximumCollisionDamage = 45f;
+        [SerializeField, Min(0.1f)] private float collisionCooldown = 1.25f;
 
         public TransportType Type => transportType;
         public bool IsMounted => mounted;
@@ -109,6 +114,58 @@ namespace WildFrontier.World
             UpdateRideButton(CurrentMountedVehicle == null && GetNearestAvailable(player.position) == this);
             AnimateWheels();
             AnimateHorse();
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (collision == null || collision.collider == null) return;
+
+            HealthComponent targetHealth = collision.collider.GetComponentInParent<HealthComponent>();
+            if (targetHealth == null || !targetHealth.IsAlive) return;
+
+            Transform victim = targetHealth.transform;
+            if (victim == transform || victim.IsChildOf(transform)) return;
+            if (mounted && player != null &&
+                (victim == player || victim.IsChildOf(player))) return;
+
+            float impactSpeed = collision.relativeVelocity.magnitude;
+            if (impactSpeed < collisionDamageThreshold) return;
+
+            int victimId = victim.GetInstanceID();
+            if (collisionCooldowns.TryGetValue(victimId, out float nextAllowed) &&
+                Time.time < nextAllowed) return;
+            collisionCooldowns[victimId] = Time.time + collisionCooldown;
+
+            float vehicleScale = transportType == TransportType.Car ? 1.35f :
+                transportType == TransportType.Motorcycle ? 1.1f :
+                transportType == TransportType.HorseCart ? 0.9f : 0.65f;
+            float damage = Mathf.Clamp(
+                (impactSpeed - collisionDamageThreshold) * collisionDamagePerSpeed * vehicleScale,
+                0f, maximumCollisionDamage);
+            if (damage <= 0f) return;
+
+            targetHealth.ApplyDamage(damage);
+
+            PlayerInjuryController injuries =
+                victim.GetComponent<PlayerInjuryController>();
+            if (injuries == null)
+                injuries = victim.GetComponentInParent<PlayerInjuryController>();
+            if (injuries != null)
+            {
+                float severity = Mathf.InverseLerp(
+                    collisionDamageThreshold, collisionDamageThreshold + 12f, impactSpeed);
+                injuries.ApplyContusion(Mathf.Lerp(0.1f, 0.75f, severity),
+                    Mathf.Lerp(12f, 100f, severity));
+            }
+
+            if (collisionCooldowns.Count > 32)
+            {
+                List<int> expired = new List<int>();
+                foreach (KeyValuePair<int, float> entry in collisionCooldowns)
+                    if (Time.time >= entry.Value) expired.Add(entry.Key);
+                for (int i = 0; i < expired.Count; i++)
+                    collisionCooldowns.Remove(expired[i]);
+            }
         }
 
         private void FixedUpdate()
