@@ -29,6 +29,7 @@ namespace WildFrontier.Networking
         private NetworkManager networkManager;
         private UnityTransport transport;
         private WildFrontier.World.LocalGameSaveManager localSaveManager;
+        private WildFrontier.Survival.SurvivalNeedsController localNeedsController;
 
         private void Awake()
         {
@@ -39,6 +40,7 @@ namespace WildFrontier.Networking
             }
             Instance = this;
             localSaveManager = GetComponent<WildFrontier.World.LocalGameSaveManager>();
+            localNeedsController = GetComponent<WildFrontier.Survival.SurvivalNeedsController>();
         }
 
         private void OnDestroy()
@@ -47,6 +49,7 @@ namespace WildFrontier.Networking
             {
                 ShutdownNetwork();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
+                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
                 Instance = null;
             }
             UnsubscribeNetworkEvents();
@@ -64,6 +67,7 @@ namespace WildFrontier.Networking
                 JoinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
                 EnsureNetworkManager();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(true);
+                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(true);
                 transport.SetRelayServerData(new RelayServerData(allocation, RelayConnectionType));
                 if (!networkManager.StartHost())
                     throw new InvalidOperationException("Le démarrage de l'hôte a échoué.");
@@ -76,6 +80,7 @@ namespace WildFrontier.Networking
                 SetStatus("Connexion impossible : " + exception.Message);
                 ShutdownNetwork();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
+                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
             }
             finally
             {
@@ -101,6 +106,8 @@ namespace WildFrontier.Networking
                 await InitializeServices();
                 JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(sanitizedCode);
                 EnsureNetworkManager();
+                if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(true);
+                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(true);
                 transport.SetRelayServerData(new RelayServerData(allocation, RelayConnectionType));
                 if (!networkManager.StartClient())
                     throw new InvalidOperationException("La connexion au serveur a échoué.");
@@ -125,6 +132,7 @@ namespace WildFrontier.Networking
         {
             ShutdownNetwork();
             if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
+            if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
             JoinCode = string.Empty;
             SetStatus("Vous avez quitté la partie. Le mode solo reste disponible.");
         }
@@ -187,6 +195,7 @@ namespace WildFrontier.Networking
             {
                 ShutdownNetwork();
                 if (localSaveManager != null) localSaveManager.SetOnlineSessionActive(false);
+                if (localNeedsController != null) localNeedsController.SetOnlineSessionActive(false);
                 JoinCode = string.Empty;
                 SetStatus("Connexion perdue. Votre état solo a été restauré.");
                 return;
