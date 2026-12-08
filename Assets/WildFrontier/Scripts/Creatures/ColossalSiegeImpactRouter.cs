@@ -59,7 +59,22 @@ namespace WildFrontier.Creatures
 
             HealthComponent health = hit.GetComponentInParent<HealthComponent>();
             if (health != null && health.IsAlive)
-                health.ApplyDamage(baseDamage * playerDamageMultiplier);
+            {
+                float impactDamage = baseDamage * playerDamageMultiplier;
+                health.ApplyDamage(impactDamage);
+
+                // Offline/local player impacts also produce temporary blunt trauma.
+                // NetworkPlayerVitals is handled above; its injury state still needs
+                // a dedicated replicated implementation before online parity is claimed.
+                WildFrontier.Survival.PlayerInjuryController injuries =
+                    hit.GetComponentInParent<WildFrontier.Survival.PlayerInjuryController>();
+                if (injuries != null)
+                {
+                    float severity = Mathf.Clamp(impactDamage / 140f, 0.18f, 0.85f);
+                    float recoverySeconds = Mathf.Lerp(25f, 150f, severity);
+                    injuries.ApplyContusion(severity, recoverySeconds);
+                }
+            }
         }
     }
 }
