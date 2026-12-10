@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using WildFrontier.Survival;
+using WildFrontier.World;
 
 namespace WildFrontier.Exploration
 {
@@ -96,8 +97,16 @@ namespace WildFrontier.Exploration
             {
                 Mission mission = missions[i];
                 if (mission == null || mission.requiredItem != item || mission.IsComplete) continue;
+                bool wasComplete = mission.IsComplete;
                 mission.progress = Mathf.Min(mission.target, mission.progress + amount);
                 PlayerPrefs.SetInt(Prefix + mission.id, mission.progress);
+                if (!wasComplete && mission.IsComplete)
+                {
+                    FrontierCharacterProgression progression = GetComponent<FrontierCharacterProgression>();
+                    if (progression != null)
+                        progression.AddExperience(140 + mission.target * 30);
+                    Debug.Log("Expédition terminée : " + mission.title + " | récompense XP.");
+                }
                 changed = true;
             }
             if (!changed) return;
