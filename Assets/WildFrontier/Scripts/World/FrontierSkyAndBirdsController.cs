@@ -27,7 +27,7 @@ namespace WildFrontier.World
         }
 
         private readonly List<Renderer> stars = new List<Renderer>();
-        private readonly List<Renderer> clouds = new List<Renderer>();
+        private readonly List<Transform> cloudBanks = new List<Transform>();
         private readonly List<Bird> birds = new List<Bird>();
         private Transform focus;
         private Material starMaterial;
@@ -110,6 +110,7 @@ namespace WildFrontier.World
                 bank.transform.localPosition = new Vector3(Mathf.Cos(angle) * 76f,
                     Random.Range(38f, 54f), Mathf.Sin(angle) * 76f);
                 bank.transform.localScale = Vector3.one * Random.Range(0.85f, 1.35f);
+                cloudBanks.Add(bank.transform);
                 for (int puff = 0; puff < 4; puff++)
                 {
                     GameObject cloud = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -123,8 +124,7 @@ namespace WildFrontier.World
                         Random.Range(2.3f, 3.7f));
                     Renderer renderer = cloud.GetComponent<Renderer>();
                     renderer.sharedMaterial = cloudMaterial;
-                    clouds.Add(renderer);
-                    Collider collider = cloud.GetComponent<Collider>();
+                     Collider collider = cloud.GetComponent<Collider>();
                     if (collider != null)
                         Destroy(collider);
                 }
@@ -207,8 +207,7 @@ namespace WildFrontier.World
 
             Color cloudColor = Color.Lerp(new Color(0.20f, 0.23f, 0.30f),
                 new Color(0.78f, 0.82f, 0.81f), daylight);
-            for (int i = 0; i < clouds.Count; i++)
-                if (clouds[i] != null) clouds[i].material.color = cloudColor;
+            cloudMaterial.color = cloudColor;
 
             if (skyboxInstance != null)
             {
@@ -237,13 +236,14 @@ namespace WildFrontier.World
                 bird.rightWing.localRotation = Quaternion.Euler(0f, 0f, -flap);
             }
 
-            Transform[] cloudBanks = GetComponentsInChildren<Transform>();
-            // Cloud banks are direct children; their drift remains slow and independent of frame rate.
-            for (int i = 0; i < cloudBanks.Length; i++)
+            // Cloud banks drift slowly across the sky without per-frame scene searches.
+            for (int i = 0; i < cloudBanks.Count; i++)
             {
                 Transform bank = cloudBanks[i];
-                if (bank != transform && bank.name == "Drifting Highland Cloud Bank")
-                    bank.Rotate(Vector3.up, delta * 0.7f, Space.Self);
+                Vector3 position = bank.localPosition;
+                position.x += delta * 1.35f;
+                if (position.x > 105f) position.x = -105f;
+                bank.localPosition = position;
             }
         }
 
