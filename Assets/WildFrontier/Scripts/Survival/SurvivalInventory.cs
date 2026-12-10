@@ -157,6 +157,36 @@ namespace WildFrontier.Survival
             return true;
         }
 
+        /// <summary>
+        /// Offline death penalty: a small portion of carried expedition valuables is lost.
+        /// Food, medicine, clothing, tools, equipment and backpack upgrades are preserved.
+        /// </summary>
+        public string ApplyDeathLoss()
+        {
+            if (RejectOnlineMutation(out string blocked)) return blocked;
+
+            Item[] valuables = { Item.AncientRelic, Item.ResearchData, Item.MechanicalParts };
+            string summary = string.Empty;
+            for (int i = 0; i < valuables.Length; i++)
+            {
+                int carried = Count(valuables[i]);
+                int lost = Mathf.FloorToInt(carried * 0.2f);
+                if (lost <= 0) continue;
+
+                PlayerPrefs.SetInt(Prefix + valuables[i], carried - lost);
+                summary += (summary.Length == 0 ? string.Empty : ", ") +
+                    lost + " " + ItemLabel(valuables[i]);
+            }
+
+            if (summary.Length == 0)
+                return "Aucun objet précieux perdu : vos réserves et votre équipement sont conservés.";
+
+            PlayerPrefs.Save();
+            RecalculateWeight();
+            InventoryChanged?.Invoke();
+            return "Butin perdu pendant l'évacuation : " + summary + ".";
+        }
+
         public bool TryConsume(Item item, int amount, out string message)
         {
             if (RejectOnlineMutation(out message)) return false;
