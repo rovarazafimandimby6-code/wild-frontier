@@ -80,6 +80,11 @@ namespace WildFrontier.Enemies
         private float investigateNoiseUntil;
         private float nextDodgeTime;
 
+        public bool IsAttackWindupActive => attackWindupActive;
+        public bool IsDead => state == EnemyState.Dead;
+        public bool IsHitReacting => hitFlashRemaining > 0f;
+        public CombatStyle CurrentCombatStyle => combatStyle;
+
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
