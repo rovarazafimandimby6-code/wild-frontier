@@ -191,8 +191,10 @@ namespace WildFrontier.Combat
 
             if (protectionDuration > 0f)
             {
-                yield return new WaitForSeconds(protectionDuration);
-                health.SetInvulnerable(false);
+                // Protection is real-world time: it must expire even if gameplay is paused.
+                yield return new WaitForSecondsRealtime(protectionDuration);
+                if (health != null && health.IsAlive)
+                    health.SetInvulnerable(false);
             }
         }
     }
