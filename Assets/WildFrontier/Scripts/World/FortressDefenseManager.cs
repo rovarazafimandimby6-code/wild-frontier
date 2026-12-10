@@ -15,6 +15,7 @@ namespace WildFrontier.World
 
         public static void Add(FortressMaterial material, int amount)
         {
+            if (IsOnlineSessionActive()) return;
             EnsureLoaded();
             int index = (int)material;
             if (index < 0 || index >= Stock.Length || amount <= 0) return;
@@ -25,6 +26,11 @@ namespace WildFrontier.World
 
         public static bool TryUpgrade(string upgradeId, out string message)
         {
+            if (IsOnlineSessionActive())
+            {
+                message = "Les améliorations du fort attendent la synchronisation serveur en ligne.";
+                return false;
+            }
             EnsureLoaded();
             if (string.IsNullOrEmpty(upgradeId))
             {
@@ -58,6 +64,11 @@ namespace WildFrontier.World
 
         public static bool TryRepair(string structureId, out string message)
         {
+            if (IsOnlineSessionActive())
+            {
+                message = "Les réparations du fort attendent la synchronisation serveur en ligne.";
+                return false;
+            }
             EnsureLoaded();
             const int timber = 4;
             const int stone = 3;
@@ -79,6 +90,12 @@ namespace WildFrontier.World
 
         public static bool TryLoadWatchtowerAmmo(out int rounds, out string message)
         {
+            if (IsOnlineSessionActive())
+            {
+                rounds = 0;
+                message = "Le ravitaillement des tours attend la synchronisation serveur en ligne.";
+                return false;
+            }
             EnsureLoaded();
             const int scrapCost = 1;
             const int componentCost = 1;
@@ -110,6 +127,12 @@ namespace WildFrontier.World
             EnsureLoaded();
             return "Bois " + Stock[0] + " | Pierre " + Stock[1] + " | Ferraille " + Stock[2]
                 + " | Composants " + Stock[3] + " | Carburant " + Stock[4];
+        }
+
+        private static bool IsOnlineSessionActive()
+        {
+            Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
+            return manager != null && manager.IsListening;
         }
 
         private static void EnsureLoaded()
@@ -154,6 +177,8 @@ namespace WildFrontier.World
 
         public int Collect()
         {
+            Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
+            if (manager != null && manager.IsListening) return 0;
             if (string.IsNullOrEmpty(cacheId) || PlayerPrefs.GetInt(SaveKey, 0) == 1) return 0;
             PlayerPrefs.SetInt(SaveKey, 1);
             PlayerPrefs.Save();
