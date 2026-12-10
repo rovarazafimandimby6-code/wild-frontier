@@ -145,3 +145,12 @@ La branche `dev` contient un prototype Unity essentiellement local/hors ligne. P
 - Cette réorganisation vise les écrans paysage tactiles et conserve les commandes de déplacement, de caméra et de combat sur leurs zones dédiées.
 
 **Validation restante :** vérifier les ancrages, marges de sécurité et chevauchements sur les résolutions 16:9 et les formats paysage plus étroits dans Unity/Android. Aucun rendu ni APK n'a été testé pour ce lot.
+
+## Interface de combat contre les créatures colossales
+
+- Chaque créature équipée de `ColossalCreatureCombat` reçoit automatiquement un HUD de boss compact, sans configuration manuelle dans la scène.
+- La jauge de santé et la phase ne s'affichent que lorsque le joueur est à moins de 95 mètres ; elles disparaissent lorsque le joueur s'éloigne ou que la créature est vaincue.
+- Le bandeau signale les fenêtres tactiques : créature déséquilibrée, noyau exposé ou phase active. Il écoute les événements de combat au lieu de recalculer la santé à chaque image.
+- Le HUD utilise le Canvas existant et une présentation paysage en haut de l'écran ; il ne remplace pas les commandes tactiles.
+
+**Validation restante :** vérifier dans Unity que les créatures colossales possèdent bien un Canvas actif, que la jauge suit les dégâts répliqués en réseau et que le bandeau ne chevauche pas les autres éléments sur les petits écrans. Aucun test de compilation Unity ni APK n'a été exécuté pour ce lot.
