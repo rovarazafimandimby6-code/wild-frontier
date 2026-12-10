@@ -1,4 +1,5 @@
 using UnityEngine;
+using WildFrontier.Enemies;
 
 namespace WildFrontier.Animation
 {
@@ -7,6 +8,9 @@ namespace WildFrontier.Animation
         [SerializeField, Min(0f)] private float walkSwingAngle = 24f;
         [SerializeField, Min(0f)] private float runSwingAngle = 38f;
         private CharacterController controller;
+        private BasicEnemyAI enemyAI;
+        private float attackPoseBlend;
+        private float hitPoseBlend;
         private Transform leftArm;
         private Transform rightArm;
         private Transform leftLeg;
@@ -45,12 +49,14 @@ namespace WildFrontier.Animation
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            enemyAI = GetComponent<BasicEnemyAI>();
             lastPosition = transform.position;
         }
 
         private void Start()
         {
             if (controller == null) controller = GetComponent<CharacterController>();
+            if (enemyAI == null) enemyAI = GetComponent<BasicEnemyAI>();
             CacheRestPose();
             lastPosition = transform.position;
         }
@@ -113,8 +119,25 @@ namespace WildFrontier.Animation
                 Vector3.up * (rightLift + rightFootOffset);
 
             float armSwing = leftSwing * 0.68f;
-            leftArm.localRotation = leftArmRest * Quaternion.Euler(-armSwing, 0f, 0f);
-            rightArm.localRotation = rightArmRest * Quaternion.Euler(armSwing, 0f, 0f);
+            float attackTarget = enemyAI != null && enemyAI.IsAttackWindupActive ? 1f : 0f;
+            float hitTarget = enemyAI != null && enemyAI.IsHitReacting ? 1f : 0f;
+            attackPoseBlend = Mathf.MoveTowards(attackPoseBlend, attackTarget, Time.deltaTime * 8f);
+            hitPoseBlend = Mathf.MoveTowards(hitPoseBlend, hitTarget, Time.deltaTime * 11f);
+
+            // Telegraph the strike with a short arm draw-back, then return to gait.
+            float attackDrawBack = attackPoseBlend * 48f;
+            float hitFlinch = hitPoseBlend * 24f;
+            leftArm.localRotation = leftArmRest *
+                Quaternion.Euler(-armSwing - attackDrawBack + hitFlinch, 0f, -attackPoseBlend * 9f);
+            rightArm.localRotation = rightArmRest *
+                Quaternion.Euler(armSwing - attackDrawBack + hitFlinch, 0f, attackPoseBlend * 9f);
+
+            // A subtle torso recoil communicates impact without a long lockout animation.
+            if (enemyAI != null && enemyAI.IsDead)
+            {
+                leftArm.localRotation = leftArmRest * Quaternion.Euler(-18f, 0f, -12f);
+                rightArm.localRotation = rightArmRest * Quaternion.Euler(-18f, 0f, 12f);
+            }
         }
 
         private float GetFootGroundOffset(Transform leg)
@@ -167,6 +190,8 @@ namespace WildFrontier.Animation
             rightFootOffsetVelocity = 0f;
             movementBlend = 0f;
             movementBlendVelocity = 0f;
+            attackPoseBlend = 0f;
+            hitPoseBlend = 0f;
         }
 
         private void OnDisable()
