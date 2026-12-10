@@ -18,6 +18,7 @@ namespace WildFrontier.Creatures
         [SerializeField, Min(0f)] private float ordinaryHitMultiplier = 0.35f;
 
         public float Health { get; private set; }
+        public float MaximumHealth => maximumHealth;
         public bool IsDead { get; private set; }
         public bool IsStaggered { get; private set; }
         public bool IsCoreExposed { get; private set; }
@@ -34,7 +35,13 @@ namespace WildFrontier.Creatures
         private float staggerTimer;
         private float coreExposureTimer;
 
-        private void Awake() { Health = maximumHealth; }
+        private void Awake()
+        {
+            Health = maximumHealth;
+            ColossalCreatureHUD hud = GetComponent<ColossalCreatureHUD>();
+            if (hud == null) hud = gameObject.AddComponent<ColossalCreatureHUD>();
+            hud.Initialize(this);
+        }
 
         private void Update()
         {
