@@ -91,6 +91,12 @@ namespace WildFrontier.EditorTools
                 RequireComponent<WildFrontier.World.FrontierSkyAndBirdsController>(player, ref errors);
                 RequireComponent<WildFrontier.Player.ThirdPersonPlayerMotor>(player, ref errors);
                 RequireComponent<WildFrontier.Survival.PlayerInjuryController>(player, ref errors);
+                RequireComponent<WildFrontier.Survival.SurvivalConditionController>(player, ref errors);
+                RequireComponent<WildFrontier.Survival.SurvivalNeedsController>(player, ref errors);
+                RequireComponent<WildFrontier.Survival.SurvivalExposureController>(player, ref errors);
+                RequireComponent<WildFrontier.Survival.SurvivalClothingController>(player, ref errors);
+                RequireComponent<WildFrontier.Survival.PortableTentController>(player, ref errors);
+                RequireComponent<WildFrontier.Survival.PortableCampfireController>(player, ref errors);
                 RequireComponent<WildFrontier.Companions.SquadCommandController>(player, ref errors);
                 RequireComponent<WildFrontier.Survival.SurvivalInventory>(player, ref errors);
                 RequireComponent<WildFrontier.Options.GameOptionsController>(player, ref errors);
@@ -222,6 +228,9 @@ namespace WildFrontier.EditorTools
                     RequireComponent<CanvasGroup>(gameplayHud, ref errors);
                     RequireComponent<WildFrontier.InputSystem.PlayerMobileInputAdapter>(gameplayHud, ref errors);
                     RequireComponent<WildFrontier.Survival.SurvivalInventoryHUD>(gameplayHud, ref errors);
+                    RequireComponent<WildFrontier.Survival.SurvivalNeedsHUD>(gameplayHud, ref errors);
+                    RequireComponent<WildFrontier.Survival.SurvivalFieldcraftHUD>(gameplayHud, ref errors);
+                    RequireComponent<WildFrontier.Survival.SurvivalClothingHUD>(gameplayHud, ref errors);
                     RequireComponent<WildFrontier.UI.SquadCommandStatusHUD>(gameplayHud, ref errors);
                     RequireComponent<WildFrontier.UI.WorldMapController>(gameplayHud, ref errors);
                     // Narrative/chapter director is intentionally excluded from the survival sandbox.
