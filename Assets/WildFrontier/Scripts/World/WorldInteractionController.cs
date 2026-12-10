@@ -16,6 +16,8 @@ namespace WildFrontier.World
         private FortressDefenseStructure nearestStructure;
         private FortressMedicalStation nearestMedical;
         private FortressMedicalStation dialogueMedical;
+        private FortressWellController nearestWell;
+        private FortressWellController dialogueWell;
         private FortressGateController nearestGate;
         private FortressNPCInteraction dialogueNPC;
         private MysteryArtifact dialogueArtifact;
@@ -80,6 +82,12 @@ namespace WildFrontier.World
                     CloseDialogue();
                 return;
             }
+            if (dialogueWell != null)
+            {
+                if (Vector3.Distance(transform.position, dialogueWell.transform.position) > interactionRange + 2f)
+                    CloseDialogue();
+                return;
+            }
             if (dialogueSupply) return;
             if (dialogueStructure != null)
             {
@@ -101,6 +109,7 @@ namespace WildFrontier.World
             nearestSupply = null;
             nearestStructure = null;
             nearestMedical = null;
+            nearestWell = null;
             nearestGate = null;
             float bestDistanceSquared = interactionRange * interactionRange;
             Vector3 origin = transform.position;
@@ -182,6 +191,27 @@ namespace WildFrontier.World
                 }
             }
 
+            for (int i = FortressWellController.ActiveWells.Count - 1; i >= 0; i--)
+            {
+                FortressWellController well = FortressWellController.ActiveWells[i];
+                if (well == null || !well.isActiveAndEnabled)
+                {
+                    FortressWellController.ActiveWells.RemoveAt(i);
+                    continue;
+                }
+                float distanceSquared = (origin - well.transform.position).sqrMagnitude;
+                if (distanceSquared < bestDistanceSquared)
+                {
+                    bestDistanceSquared = distanceSquared;
+                    nearestNPC = null;
+                    nearestArtifact = null;
+                    nearestSupply = null;
+                    nearestStructure = null;
+                    nearestMedical = null;
+                    nearestWell = well;
+                }
+            }
+
             for (int i = FortressDefenseStructure.ActiveStructures.Count - 1; i >= 0; i--)
             {
                 FortressDefenseStructure structure = FortressDefenseStructure.ActiveStructures[i];
@@ -199,10 +229,11 @@ namespace WildFrontier.World
                     nearestSupply = null;
                     nearestStructure = structure;
                     nearestMedical = null;
+                    nearestWell = null;
                 }
             }
 
-            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestStructure == null && nearestMedical == null)
+            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestStructure == null && nearestMedical == null && nearestWell == null)
             {
                 FortressGateController gate = GetComponent<FortressGateController>();
                 if (gate != null && gate.IsInRange(origin))
@@ -212,7 +243,7 @@ namespace WildFrontier.World
             if (interactionButton != null)
             {
                 bool hasTarget = nearestNPC != null || nearestArtifact != null || nearestSupply != null
-                    || nearestGate != null || nearestStructure != null || nearestMedical != null;
+                    || nearestGate != null || nearestStructure != null || nearestMedical != null || nearestWell != null;
                 interactionButton.gameObject.SetActive(hasTarget);
                 if (nearestNPC != null)
                     buttonText.text = "PARLER : " + nearestNPC.DisplayName;
@@ -224,6 +255,8 @@ namespace WildFrontier.World
                     buttonText.text = nearestGate.ActionLabel;
                 else if (nearestMedical != null)
                     buttonText.text = "INFIRMERIE : " + nearestMedical.DisplayName;
+                else if (nearestWell != null)
+                    buttonText.text = "PUISER DE L'EAU : " + nearestWell.DisplayName;
                 else if (nearestStructure != null)
                 {
                     FortressWatchtowerTurret turret =
@@ -239,7 +272,7 @@ namespace WildFrontier.World
 
         private void HandleInteraction()
         {
-            if (dialogueNPC != null || dialogueArtifact != null || dialogueSupply || dialogueStructure != null || dialogueMedical != null)
+            if (dialogueNPC != null || dialogueArtifact != null || dialogueSupply || dialogueStructure != null || dialogueMedical != null || dialogueWell != null)
             {
                 CloseDialogue();
                 return;
@@ -251,6 +284,18 @@ namespace WildFrontier.World
                 bool treated = dialogueMedical.Treat(gameObject, out string result);
                 dialogueText.text = dialogueMedical.DisplayName + "\n\n" + result
                     + "\n\n" + (treated ? "Traitement effectué." : "Aucun traitement effectué.");
+                dialoguePanel.SetActive(true);
+                buttonText.text = "FERMER";
+                return;
+            }
+
+            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestMedical == null && nearestWell != null)
+            {
+                dialogueWell = nearestWell;
+                bool collected = dialogueWell.TryDrawWater(gameObject, out string result);
+                dialogueText.text = dialogueWell.DisplayName + "\n\n" + result
+                    + "\n\n" + (collected ? "Eau ajoutée à l'inventaire." : "Aucun prélèvement effectué.");
+                if (collected) ShowRewardToast(1, "EAU BRUTE");
                 dialoguePanel.SetActive(true);
                 buttonText.text = "FERMER";
                 return;
@@ -340,6 +385,7 @@ namespace WildFrontier.World
             dialogueSupply = false;
             dialogueStructure = null;
             dialogueMedical = null;
+            dialogueWell = null;
             if (dialoguePanel != null) dialoguePanel.SetActive(false);
             FindNearestNPC();
         }
