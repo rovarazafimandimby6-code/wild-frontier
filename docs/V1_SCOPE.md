@@ -202,8 +202,8 @@ Le validateur de scène exige désormais la présence des sept identités mythiq
 
 - Le cycle d'ambiance existant fait évoluer la lumière du soleil, l'éclairage ambiant, le brouillard, le vent et les averses locales.
 - FrontierSkyAndBirdsController complète ce système avec un ciel qui se teinte progressivement au crépuscule et la nuit, puis retrouve sa teinte diurne.
-- Des étoiles apparaissent pendant la phase nocturne ; des bancs de nuages volumétriques simples dérivent lentement au-dessus des hauts plateaux.
-- Neuf oiseaux en vol utilisent des silhouettes 3D très légères avec battement d'ailes procédural. Ils tournent autour du joueur pour donner de la vie au paysage, sans IA de navigation ni collisions.
+- Des étoiles apparaissent pendant la phase nocturne ; des cinq bancs de nuages volumétriques simples dérivent lentement au-dessus des hauts plateaux.
+- Six oiseaux en vol utilisent des silhouettes 3D très légères avec battement d'ailes procédural. Ils tournent autour du joueur pour donner de la vie au paysage, sans IA de navigation ni collisions.
 - Les formes sont générées à partir de primitives, sans textures ni modèles externes. Les nuages et oiseaux suivent le joueur pour rester visibles dans la zone explorée.
 - Le validateur exige les deux contrôleurs d'atmosphère et de ciel sur le joueur.
 
