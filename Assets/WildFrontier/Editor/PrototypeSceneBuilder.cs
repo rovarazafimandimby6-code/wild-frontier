@@ -4665,6 +4665,14 @@ namespace WildFrontier.EditorTools
             attackButton.SetController(player.GetComponent<WildFrontier.Combat.PlayerCombatController>());
             AddButtonLabel(attack.transform, "ATTACK");
 
+            GameObject dodge = CreateImage("Dodge Button", hudRoot,
+                new Vector2(0.87f, 0.34f), new Vector2(0.87f, 0.34f), Vector2.zero,
+                new Vector2(132f, 96f), new Color(0.12f, 0.34f, 0.52f, 0.88f));
+            WildFrontier.InputSystem.PlayerDodgeButton dodgeButton =
+                dodge.AddComponent<WildFrontier.InputSystem.PlayerDodgeButton>();
+            dodgeButton.SetController(player.GetComponent<WildFrontier.Player.SurvivorDodgeController>());
+            AddButtonLabel(dodge.transform, "ESQUIVE");
+
             GameObject sprint = CreateImage("Sprint Button", hudRoot,
                 new Vector2(0.87f, 0.18f), new Vector2(0.87f, 0.18f), Vector2.zero,
                 new Vector2(150f, 110f), new Color(0.12f, 0.42f, 0.24f, 0.78f));
