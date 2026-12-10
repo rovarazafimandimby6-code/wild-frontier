@@ -9,6 +9,7 @@ namespace WildFrontier.World
     public sealed class FrontierAtmosphereController : MonoBehaviour
     {
         private enum WeatherState { Clear, Overcast, Rain, Mist, Thunderstorm }
+        public enum ClimateRegion { Highlands, EastRainforest, SouthernDrylands, Coastal }
 
         [SerializeField] private float dayCycleSeconds = 720f;
         [SerializeField] private float weatherChangeSeconds = 105f;
@@ -22,6 +23,7 @@ namespace WildFrontier.World
         private ParticleSystem rain;
         private ParticleSystem.EmissionModule rainEmission;
         private WeatherState weather;
+        private ClimateRegion climateRegion = ClimateRegion.Highlands;
         private float dayClock;
         private float nextWeatherChange;
         private float fogDensity;
@@ -43,6 +45,15 @@ namespace WildFrontier.World
         public bool IsRaining => weather == WeatherState.Rain || weather == WeatherState.Thunderstorm;
         public bool IsStormy => weather == WeatherState.Thunderstorm;
         public float CurrentWindStrength => windStrength;
+        public ClimateRegion CurrentRegion => climateRegion;
+
+        public void SetRegion(ClimateRegion region)
+        {
+            if (climateRegion == region)
+                return;
+            climateRegion = region;
+            SetWeatherTargets(weather);
+        }
 
         public void Configure(Light directionalSun, WindZone windZone, Transform playerFocus)
         {
@@ -290,6 +301,34 @@ namespace WildFrontier.World
                     targetRainRate = 0f;
                     break;
             }
+
+            // Regional modifiers are applied to the weather baseline, never accumulated.
+            switch (climateRegion)
+            {
+                case ClimateRegion.EastRainforest:
+                    targetFogDensity *= 1.28f;
+                    targetFogColor = Color.Lerp(targetFogColor, new Color(0.34f, 0.43f, 0.39f), 0.28f);
+                    targetWindStrength *= 0.82f;
+                    targetRainRate *= 1.22f;
+                    break;
+                case ClimateRegion.SouthernDrylands:
+                    targetFogDensity *= 0.52f;
+                    targetFogColor = Color.Lerp(targetFogColor, new Color(0.68f, 0.48f, 0.30f), 0.42f);
+                    targetWindStrength *= 1.18f;
+                    targetRainRate *= 0.18f;
+                    break;
+                case ClimateRegion.Coastal:
+                    targetFogDensity *= 1.12f;
+                    targetFogColor = Color.Lerp(targetFogColor, new Color(0.43f, 0.56f, 0.61f), 0.34f);
+                    targetWindStrength *= 1.28f;
+                    targetRainRate *= 0.88f;
+                    break;
+                default:
+                    break;
+            }
+            targetFogDensity = Mathf.Clamp(targetFogDensity, 0.00025f, 0.0022f);
+            targetWindStrength = Mathf.Clamp(targetWindStrength, 0.05f, 1.25f);
+            targetRainRate = Mathf.Clamp(targetRainRate, 0f, 420f);
         }
 
         private void OnDisable()
