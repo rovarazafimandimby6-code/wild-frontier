@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 using WildFrontier.Player;
 using WildFrontier.Survival;
 
@@ -15,8 +16,11 @@ namespace WildFrontier.Combat
         [SerializeField] private CharacterController characterController;
 
         private HealthComponent health;
-        private Vector3 spawnPosition;
-        private Quaternion spawnRotation;
+        [SerializeField] private Vector3 spawnPosition;
+        [SerializeField] private Quaternion spawnRotation;
+        [SerializeField] private bool hasConfiguredSafeRespawnPoint;
+        private GameObject deathOverlay;
+        private Text deathMessage;
         private bool isRespawning;
 
         public bool IsRespawning => isRespawning;
@@ -42,8 +46,16 @@ namespace WildFrontier.Combat
             injuryController = GetComponent<PlayerInjuryController>();
             inventory = GetComponent<SurvivalInventory>();
 
-            spawnPosition = transform.position;
-            spawnRotation = transform.rotation;
+            if (!hasConfiguredSafeRespawnPoint)
+            {
+                spawnPosition = transform.position;
+                spawnRotation = transform.rotation;
+            }
+        }
+
+        private void Start()
+        {
+            BuildDeathOverlay();
         }
 
         private void OnEnable()
@@ -62,12 +74,15 @@ namespace WildFrontier.Combat
             if (!IsFinite(position.x) || !IsFinite(position.y) || !IsFinite(position.z)) return;
             spawnPosition = position;
             spawnRotation = rotation;
+            hasConfiguredSafeRespawnPoint = true;
         }
 
         private void HandlePlayerDeath()
         {
             if (isRespawning) return;
             isRespawning = true;
+            if (deathOverlay == null) BuildDeathOverlay();
+            if (deathOverlay != null) deathOverlay.SetActive(true);
 
             if (playerMotor != null)
             {
@@ -97,8 +112,50 @@ namespace WildFrontier.Combat
             if (combatController != null) combatController.enabled = true;
             if (playerMotor != null) playerMotor.enabled = true;
             isRespawning = false;
+            if (deathOverlay != null) deathOverlay.SetActive(false);
             if (protectionDuration > 0f) StartCoroutine(RemoveProtectionAfterDelay());
             return true;
+        }
+
+        private void BuildDeathOverlay()
+        {
+            if (deathOverlay != null) return;
+            Canvas canvas = FindObjectOfType<Canvas>();
+            if (canvas == null) return;
+
+            deathOverlay = new GameObject("Player Downed Overlay",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            deathOverlay.transform.SetParent(canvas.transform, false);
+            RectTransform panel = deathOverlay.GetComponent<RectTransform>();
+            panel.anchorMin = Vector2.zero;
+            panel.anchorMax = Vector2.one;
+            panel.offsetMin = Vector2.zero;
+            panel.offsetMax = Vector2.zero;
+
+            Image shade = deathOverlay.GetComponent<Image>();
+            shade.color = new Color(0.025f, 0.035f, 0.04f, 0.84f);
+            shade.raycastTarget = true;
+
+            GameObject label = new GameObject("Downed Message",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            label.transform.SetParent(deathOverlay.transform, false);
+            RectTransform labelRect = label.GetComponent<RectTransform>();
+            labelRect.anchorMin = new Vector2(0.15f, 0.3f);
+            labelRect.anchorMax = new Vector2(0.85f, 0.7f);
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+
+            deathMessage = label.GetComponent<Text>();
+            deathMessage.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            deathMessage.fontSize = 30;
+            deathMessage.fontStyle = FontStyle.Bold;
+            deathMessage.alignment = TextAnchor.MiddleCenter;
+            deathMessage.color = Color.white;
+            deathMessage.horizontalOverflow = HorizontalWrapMode.Wrap;
+            deathMessage.verticalOverflow = VerticalWrapMode.Overflow;
+            deathMessage.text = "VOUS ÊTES INCONSCIENT\nVotre compagnon peut tenter de vous réanimer.\nSans secours, vous serez évacué vers l'infirmerie.";
+            deathMessage.raycastTarget = false;
+            deathOverlay.SetActive(false);
         }
 
         private IEnumerator RemoveProtectionAfterDelay()
@@ -124,6 +181,7 @@ namespace WildFrontier.Combat
             if (playerMotor != null) playerMotor.enabled = true;
 
             isRespawning = false;
+            if (deathOverlay != null) deathOverlay.SetActive(false);
 
             if (protectionDuration > 0f)
             {
