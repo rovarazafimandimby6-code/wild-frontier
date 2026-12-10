@@ -70,6 +70,9 @@ namespace WildFrontier.EditorTools
                 worldSunObject != null ? worldSunObject.GetComponent<Light>() : null,
                 worldWindObject != null ? worldWindObject.GetComponent<WindZone>() : null,
                 player.transform);
+            WildFrontier.World.FrontierSkyAndBirdsController skyAndBirds =
+                player.AddComponent<WildFrontier.World.FrontierSkyAndBirdsController>();
+            skyAndBirds.Configure(player.transform);
             WildFrontier.World.FortressGateController gateController =
                 player.AddComponent<WildFrontier.World.FortressGateController>();
             GameObject leftGatePivot = GameObject.Find("Fortress Gate Left Leaf Pivot");
