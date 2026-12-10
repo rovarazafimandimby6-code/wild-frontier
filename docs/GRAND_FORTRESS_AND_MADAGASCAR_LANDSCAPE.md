@@ -35,7 +35,7 @@ The editor validator now also requires the generated scene to contain a `Fortres
 ## Next engineering passes
 
 1. Add dedicated inner-gate interaction and siege routing without breaking the existing outer gate.
-2. Extend functional fortress services beyond the now-wired offline infirmary: armoury loadouts, stores, workshop crafting/repairs and well-water collection.
+2. Extend functional fortress services beyond the offline infirmary and limited well-water collection: armoury loadouts, stores, workshop crafting/repairs.
 3. Improve landscape elevation, shoreline transitions, vegetation density and collision/navigation coverage.
 4. Profile generated geometry and materials on the 4 GB Android target before increasing detail.
 5. Move fortress structure state to server-authoritative network replication before enabling shared online siege damage.
