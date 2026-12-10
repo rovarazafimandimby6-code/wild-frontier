@@ -4980,8 +4980,8 @@ namespace WildFrontier.EditorTools
                 68f, WildFrontier.World.FrontierAtmosphereController.ClimateRegion.EastRainforest);
             CreateClimateZone("Climate Zone - Southern Drylands", new Vector3(218f, 0f, -228f),
                 68f, WildFrontier.World.FrontierAtmosphereController.ClimateRegion.SouthernDrylands);
-            CreateClimateZone("Climate Zone - Coastal", new Vector3(-220f, 0f, -225f),
-                68f, WildFrontier.World.FrontierAtmosphereController.ClimateRegion.Coastal);
+            CreateClimateZone("Climate Zone - Eastern Coastal", new Vector3(258f, 0f, 160f),
+                62f, WildFrontier.World.FrontierAtmosphereController.ClimateRegion.Coastal);
         }
 
         private static void CreateClimateZone(string zoneName, Vector3 position, float radius,
