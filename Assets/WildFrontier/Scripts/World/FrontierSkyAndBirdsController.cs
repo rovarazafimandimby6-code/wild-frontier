@@ -26,7 +26,8 @@ namespace WildFrontier.World
             public float flapSpeed;
         }
 
-        private readonly List<Renderer> stars = new List<Renderer>();
+        private ParticleSystem starParticles;
+        private ParticleSystemRenderer starRenderer;
         private readonly List<Transform> cloudBanks = new List<Transform>();
         private readonly List<Bird> birds = new List<Bird>();
         private Transform focus;
@@ -73,29 +74,39 @@ namespace WildFrontier.World
 
         private void CreateStars()
         {
-            Random.State previous = Random.state;
-            Random.InitState(20261210);
-            for (int i = 0; i < starCount; i++)
+            GameObject starObject = new GameObject("Night Sky - Star Field");
+            starObject.transform.SetParent(transform, false);
+            starParticles = starObject.AddComponent<ParticleSystem>();
+
+            ParticleSystem.MainModule main = starParticles.main;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.duration = 0.2f;
+            main.maxParticles = starCount;
+            main.startLifetime = 100000f;
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.055f, 0.13f);
+            main.startColor = new Color(0.9f, 0.95f, 1f, 0.95f);
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+
+            ParticleSystem.ShapeModule shape = starParticles.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Hemisphere;
+            shape.radius = skyRadius;
+            shape.position = new Vector3(0f, 0f, 0f);
+
+            ParticleSystem.EmissionModule emission = starParticles.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new ParticleSystem.Burst[]
             {
-                float angle = Random.Range(0f, Mathf.PI * 2f);
-                float height = Random.Range(0.22f, 0.98f);
-                float horizontal = Mathf.Sqrt(1f - height * height);
-                Vector3 position = new Vector3(Mathf.Cos(angle) * horizontal,
-                    height, Mathf.Sin(angle) * horizontal) * skyRadius;
-                GameObject star = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                star.name = "Night Sky Star";
-                star.transform.SetParent(transform, false);
-                star.transform.localPosition = position;
-                float size = Random.Range(0.07f, 0.15f);
-                star.transform.localScale = Vector3.one * size;
-                Renderer renderer = star.GetComponent<Renderer>();
-                renderer.sharedMaterial = starMaterial;
-                stars.Add(renderer);
-                Collider collider = star.GetComponent<Collider>();
-                if (collider != null)
-                    Destroy(collider);
-            }
-            Random.state = previous;
+                new ParticleSystem.Burst(0f, (short)starCount)
+            });
+
+            starRenderer = starParticles.GetComponent<ParticleSystemRenderer>();
+            starRenderer.renderMode = ParticleSystemRenderMode.Billboard;
+            starRenderer.sharedMaterial = starMaterial;
+            starParticles.Play();
         }
 
         private void CreateClouds()
@@ -202,8 +213,7 @@ namespace WildFrontier.World
                 Mathf.PI * 2f) * 1.35f + 0.18f);
             float night = 1f - Mathf.InverseLerp(0.02f, 0.32f, daylight);
             bool showStars = night > 0.48f;
-            for (int i = 0; i < stars.Count; i++)
-                if (stars[i] != null) stars[i].enabled = showStars;
+            if (starRenderer != null) starRenderer.enabled = showStars;
 
             Color cloudColor = Color.Lerp(new Color(0.20f, 0.23f, 0.30f),
                 new Color(0.78f, 0.82f, 0.81f), daylight);
