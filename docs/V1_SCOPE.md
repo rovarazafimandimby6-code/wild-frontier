@@ -196,3 +196,15 @@ Le validateur de scène exige désormais la présence des sept identités mythiq
 - La mort prélève 20 % (arrondi à l'entier inférieur) des objets précieux transportés : artefacts anciens, données de recherche et pièces mécaniques. Nourriture, eau, médicaments, vêtements, outils, équipement et amélioration du sac sont conservés. En dessous de cinq unités d'un objet précieux, aucune unité de cette catégorie n'est perdue.
 
 **Limites et sécurité :** ces transactions de progression et d'inventaire restent locales et hors ligne. Les gains XP de combat sont attribués si un ennemi meurt à moins de 40 m d'un joueur vivant ; l'attribution précise du dernier coup n'est pas encore suivie. Aucun sac de récupération au lieu du décès n'est encore créé. Le mode multijoueur ne doit pas réutiliser ces récompenses locales avant une validation serveur autoritaire. La scène doit être régénérée dans Unity pour enregistrer le point d'infirmerie, puis testée dans l'éditeur et sur Android. Aucun build Unity ou APK n'a été exécuté pour ce lot.
+
+
+## Ciel vivant, météo et oiseaux
+
+- Le cycle d'ambiance existant fait évoluer la lumière du soleil, l'éclairage ambiant, le brouillard, le vent et les averses locales.
+- FrontierSkyAndBirdsController complète ce système avec un ciel qui se teinte progressivement au crépuscule et la nuit, puis retrouve sa teinte diurne.
+- Des étoiles apparaissent pendant la phase nocturne ; des bancs de nuages volumétriques simples dérivent lentement au-dessus des hauts plateaux.
+- Neuf oiseaux en vol utilisent des silhouettes 3D très légères avec battement d'ailes procédural. Ils tournent autour du joueur pour donner de la vie au paysage, sans IA de navigation ni collisions.
+- Les formes sont générées à partir de primitives, sans textures ni modèles externes. Les nuages et oiseaux suivent le joueur pour rester visibles dans la zone explorée.
+- Le validateur exige les deux contrôleurs d'atmosphère et de ciel sur le joueur.
+
+**Limites et validation restante :** le ciel étoilé dépend du shader de skybox présent dans le projet ; si celui-ci ne possède pas les propriétés de teinte/exposition reconnues, les étoiles restent visibles mais la couleur du fond ne changera que partiellement. Les nuages sont des volumes décoratifs, pas un système météorologique volumétrique réaliste. Vérifier le rendu, le cycle complet jour/nuit, la pluie, les performances et la transparence des nuages dans Unity sur le téléphone Android 4 Go. La scène doit être régénérée avec le menu Wild Frontier > Build First Playable Test Scene. Aucun build Unity ni APK n'a été exécuté.
