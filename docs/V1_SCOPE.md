@@ -229,3 +229,13 @@ Le validateur de scène exige désormais la présence des sept identités mythiq
 - La méthode SetRegion permet au futur système de zones du monde de changer de climat à l'entrée d'une région. Les valeurs sont recalculées depuis la météo de base, sans accumulation de multiplicateurs.
 
 **Limites :** les profils sont disponibles dans le code, mais aucun déclencheur géographique n'est encore relié aux régions de la carte. La végétation, les sons et les températures régionales ne changent pas encore. Les réglages doivent être équilibrés dans Unity et testés sur Android ; aucun build ni APK n'a été exécuté.
+
+
+## Zones climatiques automatiques — intégration à la carte
+
+- Trois volumes de déclenchement invisibles sont générés dans la scène : forêt humide du Nord-Ouest, terres sèches du Sud-Est et zone côtière sur la bordure Est.
+- À l'entrée du joueur, le volume applique le profil régional correspondant. À la sortie, le climat revient aux hauts plateaux, sauf si un autre collider du personnage est encore dans le volume.
+- Les déclencheurs sont des SphereCollider sans rendu ni particules supplémentaires. Le changement de profil réutilise le cycle météo existant.
+- Le validateur de scène compte maintenant les zones climatiques et signale si l'une des trois zones attendues manque.
+
+**Limites :** les volumes sont des zones prototypes approximatives, pas encore des frontières géographiques précises ; la région côtière est représentée par la bordure Est de la carte. Il faudra tester les entrées/sorties et le déplacement entre régions dans Unity. Aucun build Unity, test de scène ou APK n'a été exécuté.
