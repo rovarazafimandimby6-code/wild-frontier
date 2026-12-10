@@ -39,6 +39,7 @@ namespace WildFrontier.EditorTools
             CreateTransportVehicles();
             CreateOuterWilds();
             CreateFarFrontierRegions();
+            CreateRegionalClimateZones();
             CreateFrontierWildlife();
             CreateMysteryArtifacts();
             CreateDefenseSupplyCaches();
@@ -4971,6 +4972,29 @@ namespace WildFrontier.EditorTools
                 new Vector3(-0.6f, 0f, 1f), birdBlack, birdBeak);
             CreateCrow("Crow - Southern Canyon", new Vector3(239f, 0.45f, -221f),
                 new Vector3(-1f, 0f, 0.2f), birdBlack, birdBeak);
+        }
+
+        private static void CreateRegionalClimateZones()
+        {
+            CreateClimateZone("Climate Zone - Eastern Rainforest", new Vector3(-224f, 0f, 214f),
+                68f, WildFrontier.World.FrontierAtmosphereController.ClimateRegion.EastRainforest);
+            CreateClimateZone("Climate Zone - Southern Drylands", new Vector3(218f, 0f, -228f),
+                68f, WildFrontier.World.FrontierAtmosphereController.ClimateRegion.SouthernDrylands);
+            CreateClimateZone("Climate Zone - Coastal", new Vector3(-220f, 0f, -225f),
+                68f, WildFrontier.World.FrontierAtmosphereController.ClimateRegion.Coastal);
+        }
+
+        private static void CreateClimateZone(string zoneName, Vector3 position, float radius,
+            WildFrontier.World.FrontierAtmosphereController.ClimateRegion region)
+        {
+            GameObject zone = new GameObject(zoneName);
+            zone.transform.position = position;
+            SphereCollider trigger = zone.AddComponent<SphereCollider>();
+            trigger.isTrigger = true;
+            trigger.radius = radius;
+            WildFrontier.World.FrontierClimateZone climateZone =
+                zone.AddComponent<WildFrontier.World.FrontierClimateZone>();
+            climateZone.Configure(region);
         }
 
         private static void CreateFarFrontierRegions()
