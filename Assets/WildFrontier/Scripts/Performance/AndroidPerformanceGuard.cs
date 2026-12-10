@@ -36,7 +36,7 @@ namespace WildFrontier.Performance
         {
             targetFrameRate = Mathf.Clamp(targetFrameRate, 24, 60);
             shadowDistance = float.IsNaN(shadowDistance) || float.IsInfinity(shadowDistance)
-                ? 32f : Mathf.Clamp(shadowDistance, 10f, 80f);
+                ? 24f : Mathf.Clamp(shadowDistance, 10f, 64f);
         }
 
         private void HandleLowMemory()
