@@ -92,6 +92,14 @@ namespace WildFrontier.EditorTools
                 RequireComponent<WildFrontier.Options.GameOptionsController>(player, ref errors);
                 RequireComponent<WildFrontier.Performance.AndroidPerformanceGuard>(player, ref errors);
                 RequireComponent<WildFrontier.World.LocalGameSaveManager>(player, ref errors);
+                RequireComponent<WildFrontier.World.FrontierCharacterProgression>(player, ref errors);
+                WildFrontier.Combat.PlayerRespawnController respawn =
+                    player.GetComponent<WildFrontier.Combat.PlayerRespawnController>();
+                if (respawn != null && !respawn.HasConfiguredSafeRespawnPoint)
+                {
+                    Debug.LogError("Wild Frontier validation: infirmary respawn point is not configured.");
+                    errors++;
+                }
                 RequireComponent<WildFrontier.World.WorldInteractionController>(player, ref errors);
                 RequireComponent<WildFrontier.World.FrontierAtmosphereController>(player, ref errors);
                 RequireComponent<WildFrontier.World.FrontierCharacterProgression>(player, ref errors);
