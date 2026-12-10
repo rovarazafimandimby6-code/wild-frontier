@@ -224,7 +224,7 @@ namespace WildFrontier.EditorTools
                     RequireComponent<WildFrontier.Survival.SurvivalInventoryHUD>(gameplayHud, ref errors);
                     RequireComponent<WildFrontier.UI.SquadCommandStatusHUD>(gameplayHud, ref errors);
                     RequireComponent<WildFrontier.UI.WorldMapController>(gameplayHud, ref errors);
-                    RequireComponent<WildFrontier.World.FrontierStoryDirector>(gameplayHud, ref errors);
+                    // Narrative/chapter director is intentionally excluded from the survival sandbox.
                     WildFrontier.UI.SquadCommandButtonVisual[] orderButtons =
                         gameplayHud.GetComponentsInChildren<WildFrontier.UI.SquadCommandButtonVisual>(true);
                     if (orderButtons.Length != 4)
