@@ -183,3 +183,16 @@ Le validateur de scène exige désormais la présence des sept identités mythiq
 - Le validateur de scène contrôle la présence des animateurs procéduraux sur les créatures mythiques.
 
 **Limites :** il s'agit de poses procédurales simples, pas encore de clips d'animation avec squelettes complets. La posture de mort reste limitée à la partie supérieure du corps. Les attaques spéciales propres à chaque espèce, les animations de bond/charge et les effets audio-visuels restent à développer. Vérifier le rendu et les éventuels conflits d'animation dans Unity avant de considérer ce lot comme validé en jeu. Aucun build Unity ou APK n'a été exécuté.
+
+## Progression RPG et conséquences de la mort
+
+- La progression visible `FrontierCharacterProgression` devient la référence pour les gains d'XP, les points de talent et les bonus de santé.
+- Les combats hors ligne accordent de l'XP lorsqu'un ennemi est vaincu à proximité du joueur : récompense différenciée selon le style Agile, Équilibré ou Lourd, avec bonus de menace pour les créatures mythiques.
+- Les objectifs d'expédition accordent une récompense d'XP une seule fois, au moment où chaque objectif est complété et sauvegardé.
+- L'Endurance augmente désormais aussi la santé maximale (+4 PV par rang), sans remplir artificiellement la barre de vie lors de l'achat du talent.
+- À 0 PV, le personnage entre dans l'état inconscient pendant 7 secondes. Le compagnon gardien peut le réanimer en 2,4 secondes s'il parvient à le rejoindre ; cette réanimation restaure environ 35 % de santé et laisse une contusion légère.
+- Sans réanimation, le personnage est évacué vers la cour de l'infirmerie de la grande forteresse (point configuré à `(-70, 0, 15)`). Il revient avec 60 % de santé, une contusion sévère d'environ 150 secondes et 5 secondes de protection.
+- L'écran d'inconscience explique le secours possible et l'évacuation. Les niveaux, XP et talents sont conservés.
+- La mort prélève 20 % (arrondi à l'entier inférieur) des objets précieux transportés : artefacts anciens, données de recherche et pièces mécaniques. Nourriture, eau, médicaments, vêtements, outils, équipement et amélioration du sac sont conservés. En dessous de cinq unités d'un objet précieux, aucune unité de cette catégorie n'est perdue.
+
+**Limites et sécurité :** ces transactions de progression et d'inventaire restent locales et hors ligne. Les gains XP de combat sont attribués si un ennemi meurt à moins de 40 m d'un joueur vivant ; l'attribution précise du dernier coup n'est pas encore suivie. Aucun sac de récupération au lieu du décès n'est encore créé. Le mode multijoueur ne doit pas réutiliser ces récompenses locales avant une validation serveur autoritaire. La scène doit être régénérée dans Unity pour enregistrer le point d'infirmerie, puis testée dans l'éditeur et sur Android. Aucun build Unity ou APK n'a été exécuté pour ce lot.
