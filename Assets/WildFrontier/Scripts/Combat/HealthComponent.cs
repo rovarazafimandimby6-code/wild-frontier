@@ -7,6 +7,8 @@ namespace WildFrontier.Combat
     {
         [SerializeField, Min(1f)] private float maxHealth = 100f;
         [SerializeField] private bool destroyOnDeath;
+        private float baseMaxHealth = 100f;
+        private float progressionHealthBonus;
         public float MaxHealth => maxHealth;
         public float CurrentHealth { get; private set; }
         public bool IsAlive => CurrentHealth > 0f;
@@ -17,23 +19,36 @@ namespace WildFrontier.Combat
         private void Awake()
         {
             maxHealth = IsFinite(maxHealth) ? Mathf.Max(1f, maxHealth) : 100f;
+            baseMaxHealth = maxHealth;
             CurrentHealth = maxHealth;
         }
 
         private void Start()
         {
-            // Apply the survivor's Endurance bonus after every component has completed Awake.
-            WildFrontier.Progression.SurvivorProgression progression =
-                GetComponent<WildFrontier.Progression.SurvivorProgression>();
-            if (progression != null && progression.MaxHealthBonus > 0f)
-                SetMaxHealth(maxHealth + progression.MaxHealthBonus);
+            // The visible RPG progression is the single source of truth for Endurance.
+            WildFrontier.World.FrontierCharacterProgression progression =
+                GetComponent<WildFrontier.World.FrontierCharacterProgression>();
+            if (progression != null)
+                SetProgressionHealthBonus(progression.MaxHealthBonus);
         }
 
         public void SetMaxHealth(float value)
         {
             if (!IsFinite(value)) return;
-            maxHealth = Mathf.Max(1f, value);
+            baseMaxHealth = Mathf.Max(1f, value);
+            maxHealth = baseMaxHealth + progressionHealthBonus;
             CurrentHealth = maxHealth;
+            HealthChanged?.Invoke(CurrentHealth, maxHealth);
+        }
+
+        /// <summary>Updates the RPG Endurance health bonus while preserving the current health ratio.</summary>
+        public void SetProgressionHealthBonus(float bonus)
+        {
+            if (!IsFinite(bonus)) return;
+            float ratio = maxHealth > 0f ? Mathf.Clamp01(CurrentHealth / maxHealth) : 1f;
+            progressionHealthBonus = Mathf.Clamp(bonus, 0f, 500f);
+            maxHealth = Mathf.Max(1f, baseMaxHealth + progressionHealthBonus);
+            CurrentHealth = Mathf.Clamp(maxHealth * ratio, 0f, maxHealth);
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
