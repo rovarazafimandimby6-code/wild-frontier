@@ -3632,6 +3632,11 @@ namespace WildFrontier.EditorTools
                 stone, roof, timber);
             CreateHighlandHouse("Fortress Medical Ward B", new Vector3(-63f, 0f, 33f),
                 laterite, roof, timber);
+            GameObject medicalDesk = new GameObject("Fortress Medical Service Desk");
+            medicalDesk.transform.position = new Vector3(-70f, 0f, 25f);
+            WildFrontier.World.FortressMedicalStation medicalStation =
+                medicalDesk.AddComponent<WildFrontier.World.FortressMedicalStation>();
+            medicalStation.Configure("Infirmerie de campagne");
             CreateBlock("Medical Quarter Covered Triage Veranda",
                 new Vector3(-70f, 2.55f, 22f), new Vector3(22f, 0.22f, 4.5f), timber);
             for (int post = 0; post < 6; post++)
