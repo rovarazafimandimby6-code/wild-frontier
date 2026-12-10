@@ -128,6 +128,9 @@ namespace WildFrontier.EditorTools
             }
             if (missingScripts > 0) { Debug.LogError("Wild Frontier validation: missing script components = " + missingScripts); errors++; }
 
+            if (player != null)
+                RequireComponent<WildFrontier.Player.SurvivorDodgeController>(player, ref errors);
+
             Camera camera = FindInScene<Camera>(roots);
             EventSystem eventSystem = FindInScene<EventSystem>(roots);
             Canvas canvas = FindInScene<Canvas>(roots);
