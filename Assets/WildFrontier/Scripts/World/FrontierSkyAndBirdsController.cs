@@ -35,7 +35,11 @@ namespace WildFrontier.World
         private Material cloudMaterial;
         private Material birdMaterial;
         private Material wingMaterial;
+        private Material windMaterial;
         private Material skyboxInstance;
+        private ParticleSystem windLeaves;
+        private ParticleSystem.VelocityOverLifetimeModule windVelocity;
+        private FrontierAtmosphereController atmosphere;
         private Material previousSkybox;
         private float elapsed;
 
@@ -51,6 +55,9 @@ namespace WildFrontier.World
             cloudMaterial = CreateMaterial(new Color(0.72f, 0.76f, 0.75f), false);
             birdMaterial = CreateMaterial(new Color(0.055f, 0.065f, 0.06f), false);
             wingMaterial = CreateMaterial(new Color(0.075f, 0.085f, 0.08f), false);
+            windMaterial = CreateMaterial(new Color(0.57f, 0.48f, 0.27f), false);
+            atmosphere = focus.GetComponent<FrontierAtmosphereController>();
+            CreateWindParticles();
             CreateStars();
             CreateClouds();
             CreateBirds();
@@ -70,6 +77,45 @@ namespace WildFrontier.World
                 material.SetColor("_EmissionColor", color * 1.8f);
             }
             return material;
+        }
+
+        private void CreateWindParticles()
+        {
+            GameObject windObject = new GameObject("Wind - Floating Leaves and Dust");
+            windObject.transform.SetParent(transform, false);
+            windLeaves = windObject.AddComponent<ParticleSystem>();
+
+            ParticleSystem.MainModule main = windLeaves.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.maxParticles = 24;
+            main.startLifetime = 3.2f;
+            main.startSpeed = 0.1f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.085f);
+            main.startColor = new Color(0.62f, 0.54f, 0.34f, 0.68f);
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+
+            ParticleSystem.ShapeModule shape = windLeaves.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(38f, 3f, 38f);
+            shape.position = new Vector3(0f, 1.8f, 0f);
+
+            windVelocity = windLeaves.velocityOverLifetime;
+            windVelocity.enabled = true;
+            windVelocity.space = ParticleSystemSimulationSpace.Local;
+            windVelocity.x = new ParticleSystem.MinMaxCurve(0.45f, 1.5f);
+            windVelocity.y = new ParticleSystem.MinMaxCurve(0.05f, 0.35f);
+            windVelocity.z = new ParticleSystem.MinMaxCurve(-0.2f, 0.2f);
+
+            ParticleSystem.EmissionModule emission = windLeaves.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 5f;
+
+            ParticleSystemRenderer renderer = windLeaves.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.sharedMaterial = windMaterial;
+            windLeaves.Play();
         }
 
         private void CreateStars()
@@ -219,6 +265,13 @@ namespace WildFrontier.World
                 new Color(0.78f, 0.82f, 0.81f), daylight);
             cloudMaterial.color = cloudColor;
 
+            if (windVelocity.enabled)
+            {
+                float wind = atmosphere != null ? atmosphere.CurrentWindStrength : 0.22f;
+                float gust = Mathf.Lerp(0.45f, 2.1f, Mathf.InverseLerp(0.1f, 0.8f, wind));
+                windVelocity.x = new ParticleSystem.MinMaxCurve(gust * 0.75f, gust * 1.25f);
+            }
+
             if (skyboxInstance != null)
             {
                 Color skyTint = Color.Lerp(new Color(0.20f, 0.25f, 0.42f),
@@ -228,7 +281,7 @@ namespace WildFrontier.World
                 if (skyboxInstance.HasProperty("_SkyTint"))
                     skyboxInstance.SetColor("_SkyTint", skyTint);
                 if (skyboxInstance.HasProperty("_Exposure"))
-                    skyboxInstance.SetFloat("_Exposure", Mathf.Lerp(0.38f, 1f, daylight));
+                    skyboxInstance.SetFloat("_Exposure", Mathf.Lerp(0.12f, 1f, daylight));
             }
 
             for (int i = 0; i < birds.Count; i++)
@@ -268,6 +321,7 @@ namespace WildFrontier.World
             if (cloudMaterial != null) Destroy(cloudMaterial);
             if (birdMaterial != null) Destroy(birdMaterial);
             if (wingMaterial != null) Destroy(wingMaterial);
+            if (windMaterial != null) Destroy(windMaterial);
         }
     }
 }
