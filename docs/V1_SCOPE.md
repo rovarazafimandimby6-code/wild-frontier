@@ -114,6 +114,16 @@ Le multijoueur ne commence qu'après validation de cette liste. Les données loc
 
 **Validation restante :** la scène doit être régénérée avec « Wild Frontier / Build First Playable Test Scene », puis contrôlée avec le validateur Unity et testée sur Android. Le dépôt contient le code et la génération du bouton, mais aucune compilation Unity ni APK n'a été exécutée ici.
 
+## Interface d'accueil et confort mobile
+
+- L'accueil est réorganisé en paysage sur deux zones : actions principales à gauche, briefing de mission court à droite. Le monde 3D reste visible derrière un voile sombre moins opaque.
+- Les actions sont hiérarchisées : jouer en solo, options et partie en ligne. Le briefing rappelle quatre objectifs de survie sans imposer une longue page à faire défiler.
+- Les panneaux Options et Partie en ligne gardent leurs fonctions existantes. Le bouton de pause en jeu devient un contrôle compact.
+- Les quatre ordres d'escouade sont plus compacts afin de libérer l'écran. Les libellés des commandes tactiles sont harmonisés et l'action d'attaque est en français.
+- L'attaque de mêlée est plus tolérante sur écran tactile : portée et zone de contact légèrement augmentées, angle d'accroche élargi. La ligne de vue, le délai entre attaques, les dégâts et les limites réseau restent actifs.
+
+**Validation restante :** vérifier les proportions sur plusieurs formats Android, l'ouverture/fermeture des panneaux, le bouton de pause, les interactions en ligne et le comportement réel de l'assistance au combat dans Unity. Aucun test APK n'a été exécuté pour ce lot.
+
 ## État réel actuel
 
 La branche `dev` contient un prototype Unity essentiellement local/hors ligne. Plusieurs systèmes de survie, d'exploration, de progression et de sauvegarde locale sont présents dans le code, mais leur intégration complète, leur équilibre et leur fonctionnement en jeu restent à tester. Le multijoueur, le serveur persistant et la synchronisation sont des objectifs ultérieurs, pas des fonctionnalités validées. Aucun APK final hors-ligne ou multijoueur n'est confirmé à ce stade.
