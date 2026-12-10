@@ -769,6 +769,7 @@ namespace WildFrontier.EditorTools
             controller.stepOffset = 0.3f;
 
             player.AddComponent<ThirdPersonPlayerMotor>();
+            player.AddComponent<WildFrontier.Player.SurvivorDodgeController>();
             player.AddComponent<WildFrontier.Combat.HealthComponent>();
             player.AddComponent<WildFrontier.Survival.PlayerInjuryController>();
             player.AddComponent<WildFrontier.Survival.SurvivalConditionController>();
