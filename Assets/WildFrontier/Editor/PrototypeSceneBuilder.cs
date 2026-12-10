@@ -1000,7 +1000,7 @@ namespace WildFrontier.EditorTools
                     CreateBodyPart("Bibiolona Hoof " + i, PrimitiveType.Capsule, visual,
                         new Vector3(x, 0.32f, z), new Vector3(0.17f, 0.42f, 0.17f), hide);
                 }
-                CreateBodyPart("Bibiolona Mane", PrimitiveType.Cone, visual,
+                CreateBodyPart("Bibiolona Mane", PrimitiveType.Cylinder, visual,
                     new Vector3(0f, 1.28f, 0.58f), new Vector3(0.22f, 0.62f, 0.22f), accent);
                 CreateBodyPart("Bibiolona Tail", PrimitiveType.Cylinder, visual,
                     new Vector3(0f, 0.78f, -0.86f), new Vector3(0.08f, 0.48f, 0.08f), hide);
@@ -1011,9 +1011,9 @@ namespace WildFrontier.EditorTools
                 enemy.transform.localScale = Vector3.one * (kind == WildFrontier.Creatures.MythicCreatureKind.Kalanoro ? 0.78f : 0.88f);
                 CreateBodyPart("Creature Brow Ridge", PrimitiveType.Sphere, visual,
                     new Vector3(0f, 1.78f, 0.18f), new Vector3(0.48f, 0.16f, 0.28f), hide);
-                CreateBodyPart("Creature Left Fang", PrimitiveType.Cone, visual,
+                CreateBodyPart("Creature Left Fang", PrimitiveType.Cylinder, visual,
                     new Vector3(-0.16f, 1.62f, 0.23f), new Vector3(0.08f, 0.22f, 0.08f), accent);
-                CreateBodyPart("Creature Right Fang", PrimitiveType.Cone, visual,
+                CreateBodyPart("Creature Right Fang", PrimitiveType.Cylinder, visual,
                     new Vector3(0.16f, 1.62f, 0.23f), new Vector3(0.08f, 0.22f, 0.08f), accent);
             }
             else if (kind == WildFrontier.Creatures.MythicCreatureKind.Rapeto)
@@ -1022,7 +1022,7 @@ namespace WildFrontier.EditorTools
                 CreateBodyPart("Rapeto Shoulder Mantle", PrimitiveType.Sphere, visual,
                     new Vector3(0f, 1.25f, -0.04f), new Vector3(1.05f, 0.48f, 0.58f), hide);
                 for (int i = 0; i < 3; i++)
-                    CreateBodyPart("Rapeto Stone Ridge " + i, PrimitiveType.Cone, visual,
+                    CreateBodyPart("Rapeto Stone Ridge " + i, PrimitiveType.Cylinder, visual,
                         new Vector3((i - 1) * 0.34f, 1.48f, -0.22f),
                         new Vector3(0.16f, 0.46f, 0.16f), accent);
             }
@@ -1031,7 +1031,7 @@ namespace WildFrontier.EditorTools
                 CreateBodyPart("Werewolf Muzzle", PrimitiveType.Cube, visual,
                     new Vector3(0f, 1.82f, 0.27f), new Vector3(0.28f, 0.18f, 0.42f), hide);
                 for (int i = 0; i < 2; i++)
-                    CreateBodyPart("Werewolf Ear " + i, PrimitiveType.Cone, visual,
+                    CreateBodyPart("Werewolf Ear " + i, PrimitiveType.Cylinder, visual,
                         new Vector3(i == 0 ? -0.2f : 0.2f, 2.02f, -0.02f),
                         new Vector3(0.12f, 0.32f, 0.12f), hide);
             }
@@ -1054,7 +1054,7 @@ namespace WildFrontier.EditorTools
                         new Vector3(side * 0.62f, 1.28f, -0.12f),
                         new Vector3(0.72f, 0.16f, 0.72f), hide);
                     wing.transform.localRotation = Quaternion.Euler(0f, 0f, side * -28f);
-                    CreateBodyPart("Gargoyle Horn", PrimitiveType.Cone, visual,
+                    CreateBodyPart("Gargoyle Horn", PrimitiveType.Cylinder, visual,
                         new Vector3(side * 0.22f, 2.03f, -0.04f),
                         new Vector3(0.14f, 0.34f, 0.14f), accent);
                 }
