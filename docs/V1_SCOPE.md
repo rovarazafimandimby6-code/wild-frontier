@@ -105,6 +105,15 @@ La version hors-ligne est le jalon prioritaire. Elle doit être jouable sans com
 
 Le multijoueur ne commence qu'après validation de cette liste. Les données locales devront ensuite être migrées vers un modèle de sauvegarde serveur autoritaire, sans rendre la connexion obligatoire pour le mode hors-ligne.
 
+## Commandes mobiles — confort de jeu
+
+- Le sprint peut maintenant se déclencher automatiquement lorsque le joystick est poussé presque à fond ; une pression sur le bouton SPRINT reste possible. Le déplacement partiel du joystick conserve la marche, et la consommation d'endurance continue de limiter la course.
+- Un bouton tactile ESQUIVE est ajouté au HUD. Il appelle le contrôleur d'esquive existant : direction basée sur le joystick et la caméra, coût d'endurance, délai de récupération et très courte fenêtre d'invulnérabilité déjà définis par le contrôleur.
+- Le bouton est placé près des actions de combat, sans remplacer l'attaque ni le sprint.
+- Ces améliorations rendent les actions essentielles accessibles en un geste, sans automatiser le combat ni supprimer le risque de survie.
+
+**Validation restante :** la scène doit être régénérée avec « Wild Frontier / Build First Playable Test Scene », puis contrôlée avec le validateur Unity et testée sur Android. Le dépôt contient le code et la génération du bouton, mais aucune compilation Unity ni APK n'a été exécutée ici.
+
 ## État réel actuel
 
 La branche `dev` contient un prototype Unity essentiellement local/hors ligne. Plusieurs systèmes de survie, d'exploration, de progression et de sauvegarde locale sont présents dans le code, mais leur intégration complète, leur équilibre et leur fonctionnement en jeu restent à tester. Le multijoueur, le serveur persistant et la synchronisation sont des objectifs ultérieurs, pas des fonctionnalités validées. Aucun APK final hors-ligne ou multijoueur n'est confirmé à ce stade.
