@@ -174,3 +174,12 @@ Le validateur de scène exige désormais la présence des sept identités mythiq
 - Le validateur vérifie qu'un composant de mouvement spécifique accompagne chaque identité mythique générée.
 
 **Limites :** ces mouvements sont des animations d'attente procédurales, pas encore des animations de marche, course, attaque, blessure ou mort. Ils ne remplacent pas des rigs 3D et animations de qualité finale. Vérifier les poses dans Unity, notamment les ailes de gargouille et les proportions sur les appareils Android modestes. Aucun build Unity ni APK n'a été exécuté pour ce lot.
+
+## Animation de combat des ennemis
+
+- `BasicEnemyAI` expose des états de lecture en lecture seule : préparation d'attaque, réaction à un impact et mort.
+- `ProceduralHumanoidAnimator` utilise ces états pour préparer visuellement les coups, réagir brièvement aux impacts et adopter une posture de chute pendant le délai de disparition.
+- Les mouvements de bras sont superposés à la locomotion existante, sans bloquer l'IA ni retarder la résolution des dégâts.
+- Le validateur de scène contrôle la présence des animateurs procéduraux sur les créatures mythiques.
+
+**Limites :** il s'agit de poses procédurales simples, pas encore de clips d'animation avec squelettes complets. La posture de mort reste limitée à la partie supérieure du corps. Les attaques spéciales propres à chaque espèce, les animations de bond/charge et les effets audio-visuels restent à développer. Vérifier le rendu et les éventuels conflits d'animation dans Unity avant de considérer ce lot comme validé en jeu. Aucun build Unity ou APK n'a été exécuté.
