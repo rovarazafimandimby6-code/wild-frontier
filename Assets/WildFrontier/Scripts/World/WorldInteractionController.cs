@@ -249,8 +249,8 @@ namespace WildFrontier.World
             {
                 dialogueMedical = nearestMedical;
                 bool treated = dialogueMedical.Treat(gameObject, out string result);
-                dialogueText.text = dialogueMedical.DisplayName + "\\n\\n" + result
-                    + "\\n\\n" + (treated ? "Traitement effectué." : "Aucun traitement effectué.");
+                dialogueText.text = dialogueMedical.DisplayName + "\n\n" + result
+                    + "\n\n" + (treated ? "Traitement effectué." : "Aucun traitement effectué.");
                 dialoguePanel.SetActive(true);
                 buttonText.text = "FERMER";
                 return;
