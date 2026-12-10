@@ -41,6 +41,7 @@ namespace WildFrontier.World
         private Color targetFogColor;
 
         public bool IsRaining => weather == WeatherState.Rain || weather == WeatherState.Thunderstorm;
+        public bool IsStormy => weather == WeatherState.Thunderstorm;
         public float CurrentWindStrength => windStrength;
 
         public void Configure(Light directionalSun, WindZone windZone, Transform playerFocus)
