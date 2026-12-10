@@ -127,3 +127,12 @@ Le multijoueur ne commence qu'après validation de cette liste. Les données loc
 ## État réel actuel
 
 La branche `dev` contient un prototype Unity essentiellement local/hors ligne. Plusieurs systèmes de survie, d'exploration, de progression et de sauvegarde locale sont présents dans le code, mais leur intégration complète, leur équilibre et leur fonctionnement en jeu restent à tester. Le multijoueur, le serveur persistant et la synchronisation sont des objectifs ultérieurs, pas des fonctionnalités validées. Aucun APK final hors-ligne ou multijoueur n'est confirmé à ce stade.
+
+## HUD de survie — lisibilité mobile
+
+- Le résumé d'inventaire est déplacé vers le coin supérieur droit et réduit pour limiter son emprise sur la vue du terrain.
+- Les actions FABRIQUER, SOIGNER et BLESSURE utilisent des boutons tactiles plus courts, des libellés simplifiés et des couleurs distinctes selon l'action.
+- Les états pressé/survolé ont un retour visuel rapide ; la navigation clavier/sélection automatique est désactivée pour éviter un focus parasite sur mobile.
+- Les conditions d'affichage restent liées aux ressources, aux bandages et à la présence d'une contusion : aucune action indisponible n'est affichée.
+
+**Validation restante :** contrôler les chevauchements avec la mini-carte, les commandes tactiles et les bords d'écran sur plusieurs résolutions Android. Aucun test Unity ou APK n'a été exécuté pour ce lot.
