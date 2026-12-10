@@ -22,11 +22,11 @@ namespace WildFrontier.Survival
             health = playerHealth;
             injuries = health != null ? health.GetComponent<PlayerInjuryController>() : null;
             BindEvents();
-            statusText = CreateText("Survival Inventory Status", new Vector2(0.99f, 0.82f),
-                new Vector2(0.99f, 0.82f), new Vector2(360f, 72f), 18);
-            craftButton = CreateButton("Craft Bandage", "FABRIQUER", new Vector2(0.88f, 0.75f));
-            healButton = CreateButton("Use Bandage", "SOIGNER", new Vector2(0.88f, 0.68f));
-            treatInjuryButton = CreateButton("Treat Contusion", "TRAITER BLESSURE", new Vector2(0.88f, 0.61f));
+            statusText = CreateText("Survival Inventory Status", new Vector2(0.985f, 0.91f),
+                new Vector2(0.985f, 0.91f), new Vector2(300f, 58f), 15);
+            craftButton = CreateButton("Craft Bandage", "FABRIQUER", new Vector2(0.94f, 0.79f));
+            healButton = CreateButton("Use Bandage", "SOIGNER", new Vector2(0.94f, 0.72f));
+            treatInjuryButton = CreateButton("Treat Contusion", "BLESSURE", new Vector2(0.94f, 0.65f));
             Refresh();
         }
 
@@ -129,6 +129,7 @@ namespace WildFrontier.Survival
             text.fontSize = fontSize;
             text.color = Color.white;
             text.alignment = TextAnchor.MiddleRight;
+            text.fontStyle = FontStyle.Bold;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Overflow;
             return text;
@@ -142,11 +143,21 @@ namespace WildFrontier.Survival
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;
             rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(170f, 58f);
+            rect.sizeDelta = new Vector2(142f, 44f);
             Image image = go.GetComponent<Image>();
-            image.color = new Color(0.12f, 0.28f, 0.22f, 0.9f);
+            image.color = objectName == "Use Bandage"
+                ? new Color(0.12f, 0.34f, 0.24f, 0.92f)
+                : objectName == "Treat Contusion"
+                    ? new Color(0.48f, 0.22f, 0.12f, 0.94f)
+                    : new Color(0.16f, 0.27f, 0.36f, 0.92f);
             Button button = go.GetComponent<Button>();
             button.targetGraphic = image;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            ColorBlock colors = button.colors;
+            colors.highlightedColor = new Color(0.82f, 0.88f, 0.78f, 1f);
+            colors.pressedColor = new Color(0.72f, 0.78f, 0.68f, 1f);
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
 
             GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
             labelObject.transform.SetParent(go.transform, false);
@@ -158,7 +169,8 @@ namespace WildFrontier.Survival
             Text text = labelObject.GetComponent<Text>();
             text.text = label;
             text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            text.fontSize = 20;
+            text.fontSize = 16;
+            text.fontStyle = FontStyle.Bold;
             text.color = Color.white;
             text.alignment = TextAnchor.MiddleCenter;
             text.raycastTarget = false;
