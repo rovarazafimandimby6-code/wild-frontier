@@ -41,6 +41,7 @@ namespace WildFrontier.EditorTools
             int caches = 0;
             int waveDirectors = 0;
             int defenseStructures = 0;
+            int medicalStations = 0;
             int missingScripts = 0;
 
             GameObject[] roots = scene.GetRootGameObjects();
@@ -56,6 +57,7 @@ namespace WildFrontier.EditorTools
                     + root.GetComponentsInChildren<WildFrontier.Survival.SurvivalPickup>(true).Length;
                 waveDirectors += root.GetComponentsInChildren<WildFrontier.World.FortressSiegeWaveDirector>(true).Length;
                 defenseStructures += root.GetComponentsInChildren<WildFrontier.World.FortressDefenseStructure>(true).Length;
+                medicalStations += root.GetComponentsInChildren<WildFrontier.World.FortressMedicalStation>(true).Length;
 
                 Transform[] children = root.GetComponentsInChildren<Transform>(true);
                 for (int child = 0; child < children.Length; child++)
@@ -80,6 +82,7 @@ namespace WildFrontier.EditorTools
                 RequireComponent<WildFrontier.Options.GameOptionsController>(player, ref errors);
                 RequireComponent<WildFrontier.Performance.AndroidPerformanceGuard>(player, ref errors);
                 RequireComponent<WildFrontier.World.LocalGameSaveManager>(player, ref errors);
+                RequireComponent<WildFrontier.World.WorldInteractionController>(player, ref errors);
                 RequireComponent<WildFrontier.World.FrontierAtmosphereController>(player, ref errors);
                 RequireComponent<WildFrontier.World.FrontierCharacterProgression>(player, ref errors);
                 RequireComponent<WildFrontier.World.FrontierFactionReputation>(player, ref errors);
@@ -103,6 +106,11 @@ namespace WildFrontier.EditorTools
             {
                 Debug.LogWarning("Wild Frontier validation: fewer than three damageable fortress structures found.");
                 warnings++;
+            }
+            if (medicalStations < 1)
+            {
+                Debug.LogError("Wild Frontier validation: fortress medical station is missing.");
+                errors++;
             }
             if (missingScripts > 0) { Debug.LogError("Wild Frontier validation: missing script components = " + missingScripts); errors++; }
 
@@ -203,7 +211,8 @@ namespace WildFrontier.EditorTools
             Debug.Log("Wild Frontier validation complete | errors: " + errors +
                 " | warnings: " + warnings + " | enemies: " + enemies +
                 " | guards: " + guards + " | artifacts: " + artifacts + " | pickups: " + caches
-                + " | wave directors: " + waveDirectors + " | defense structures: " + defenseStructures);
+                + " | wave directors: " + waveDirectors + " | defense structures: " + defenseStructures
+                + " | medical stations: " + medicalStations);
             return errors == 0;
         }
 
