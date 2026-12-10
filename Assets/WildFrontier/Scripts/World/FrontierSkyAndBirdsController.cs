@@ -263,6 +263,8 @@ namespace WildFrontier.World
 
             Color cloudColor = Color.Lerp(new Color(0.20f, 0.23f, 0.30f),
                 new Color(0.78f, 0.82f, 0.81f), daylight);
+            if (atmosphere != null && atmosphere.IsStormy)
+                cloudColor = Color.Lerp(cloudColor, new Color(0.16f, 0.19f, 0.24f), 0.78f);
             cloudMaterial.color = cloudColor;
 
             if (windVelocity.enabled)
