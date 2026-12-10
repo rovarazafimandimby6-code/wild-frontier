@@ -11,8 +11,8 @@ namespace WildFrontier.World
     public sealed class FrontierSkyAndBirdsController : MonoBehaviour
     {
         [SerializeField] private int starCount = 72;
-        [SerializeField] private int birdCount = 9;
-        [SerializeField] private int cloudCount = 7;
+        [SerializeField] private int birdCount = 6;
+        [SerializeField] private int cloudCount = 5;
         [SerializeField] private float skyRadius = 105f;
 
         private sealed class Bird
@@ -122,13 +122,13 @@ namespace WildFrontier.World
                     Random.Range(38f, 54f), Mathf.Sin(angle) * 76f);
                 bank.transform.localScale = Vector3.one * Random.Range(0.85f, 1.35f);
                 cloudBanks.Add(bank.transform);
-                for (int puff = 0; puff < 4; puff++)
+                for (int puff = 0; puff < 3; puff++)
                 {
                     GameObject cloud = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                     cloud.name = "Soft Cloud Volume";
                     cloud.transform.SetParent(bank.transform, false);
                     cloud.transform.localPosition = new Vector3(
-                        (puff - 1.5f) * 2.0f, Random.Range(-0.35f, 0.45f),
+                        (puff - 1f) * 2.0f, Random.Range(-0.35f, 0.45f),
                         Random.Range(-0.65f, 0.65f));
                     cloud.transform.localScale = new Vector3(
                         Random.Range(3.0f, 5.0f), Random.Range(1.0f, 1.65f),
