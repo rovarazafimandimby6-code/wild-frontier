@@ -3410,6 +3410,7 @@ namespace WildFrontier.EditorTools
                 new Vector3(8f, 3f, 6f), darkStone);
             CreatePitchedRoof("Citadel Workshop Roof", world,
                 new Vector3(18f, 3.2f, 12f), 9f, 7f, 28f, timber, metal);
+            CreateCitadelWorkshopStations(timber, metal, paleStone);
 
             GameObject well = new GameObject("Citadel Stone Well");
             well.transform.position = new Vector3(0f, 0f, 23f);
@@ -3450,6 +3451,43 @@ namespace WildFrontier.EditorTools
                 CreateBlock("Citadel South Parapet Merlon " + i,
                     new Vector3(x, 5.65f, -2f), new Vector3(1.25f, 0.8f, 1.2f), paleStone);
             }
+        }
+
+
+        private static void CreateCitadelWorkshopStations(Material timber, Material metal, Material stone)
+        {
+            CreateCitadelWorkshopStation("Bandage Workbench", "Établi de bandages",
+                "citadel_workshop_bandage", WildFrontier.World.FortressWorkshopStation.Recipe.Bandage,
+                new Vector3(10f, 0f, 7.5f), timber, metal, stone);
+            CreateCitadelWorkshopStation("Warm Clothing Workbench", "Établi de veste chaude",
+                "citadel_workshop_warm_jacket", WildFrontier.World.FortressWorkshopStation.Recipe.WarmJacket,
+                new Vector3(14f, 0f, 7.5f), timber, metal, stone);
+            CreateCitadelWorkshopStation("Rain Gear Workbench", "Établi d'imperméables",
+                "citadel_workshop_rain_coat", WildFrontier.World.FortressWorkshopStation.Recipe.RainCoat,
+                new Vector3(18f, 0f, 7.5f), timber, metal, stone);
+            CreateCitadelWorkshopStation("Trail Boots Workbench", "Établi de bottes",
+                "citadel_workshop_trail_boots", WildFrontier.World.FortressWorkshopStation.Recipe.TrailBoots,
+                new Vector3(22f, 0f, 7.5f), timber, metal, stone);
+            CreateCitadelWorkshopStation("Backpack Workbench", "Établi d'amélioration du sac",
+                "citadel_workshop_backpack", WildFrontier.World.FortressWorkshopStation.Recipe.BackpackUpgrade,
+                new Vector3(26f, 0f, 7.5f), timber, metal, stone);
+        }
+
+        private static void CreateCitadelWorkshopStation(string objectName, string displayName,
+            string stationId, WildFrontier.World.FortressWorkshopStation.Recipe recipe,
+            Vector3 position, Material timber, Material metal, Material stone)
+        {
+            GameObject bench = new GameObject(objectName);
+            bench.transform.position = position;
+            CreateBodyPart(objectName + " Legs", PrimitiveType.Cube, bench.transform,
+                new Vector3(0f, 0.42f, 0f), new Vector3(1.25f, 0.84f, 0.62f), timber);
+            CreateBodyPart(objectName + " Worktop", PrimitiveType.Cube, bench.transform,
+                new Vector3(0f, 0.9f, 0f), new Vector3(1.55f, 0.12f, 0.82f), stone);
+            CreateBodyPart(objectName + " Tool Rack", PrimitiveType.Cube, bench.transform,
+                new Vector3(0f, 1.25f, 0.32f), new Vector3(1.1f, 0.58f, 0.08f), metal);
+            WildFrontier.World.FortressWorkshopStation station =
+                bench.AddComponent<WildFrontier.World.FortressWorkshopStation>();
+            station.Configure(stationId, displayName, recipe);
         }
 
         private static void CreateFortressFoothillRiceTerraces()
