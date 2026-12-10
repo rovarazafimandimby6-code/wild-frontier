@@ -69,6 +69,11 @@ namespace WildFrontier.World
                 message = "Les réparations du fort attendent la synchronisation serveur en ligne.";
                 return false;
             }
+            if (string.IsNullOrWhiteSpace(structureId))
+            {
+                message = "Identifiant de structure invalide.";
+                return false;
+            }
             EnsureLoaded();
             const int timber = 4;
             const int stone = 3;
