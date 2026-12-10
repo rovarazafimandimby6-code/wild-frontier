@@ -66,6 +66,15 @@ La branche contient maintenant les briques locales suivantes :
 
 **Limites :** cette réserve quotidienne est une règle de prototype local, pas un stock collectif partagé. Le puits, son interaction et son renouvellement doivent être testés dans Unity et sur Android.
 
+## Atelier de la citadelle — artisanat local
+
+- Cinq établis tactiles sont installés devant l'atelier : bandages, veste chaude, imperméable, bottes de randonnée et amélioration du sac.
+- Chaque établi appelle les recettes déjà définies dans l'inventaire ; les coûts en tissu, herbes et cuir, le poids maximal et les quantités sont donc contrôlés par les mêmes transactions que l'artisanat de terrain.
+- Les recettes échouent sans consommer de matériaux si les ressources ou la capacité du sac sont insuffisantes.
+- Les interactions d'artisanat sont bloquées pendant une session réseau tant que l'inventaire et les recettes ne sont pas validés côté serveur.
+
+**Limites :** les établis sont des stations de prototype locales, sans animation d'artisanat, sans stock partagé et sans synchronisation multijoueur. Leur placement, leur accessibilité et les recettes doivent être testés dans Unity et sur Android.
+
 ## Expéditions — prototype local ajouté
 
 - Quatre caches de fouille sont placés dans des lieux éloignés : station de recherche forestière, hangar de l'aéroport, chambre profonde de la grotte et réserve du hameau.
