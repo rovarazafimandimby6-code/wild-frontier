@@ -22,11 +22,11 @@ namespace WildFrontier.Survival
             health = playerHealth;
             injuries = health != null ? health.GetComponent<PlayerInjuryController>() : null;
             BindEvents();
-            statusText = CreateText("Survival Inventory Status", new Vector2(0.985f, 0.91f),
-                new Vector2(0.985f, 0.91f), new Vector2(300f, 58f), 15);
-            craftButton = CreateButton("Craft Bandage", "FABRIQUER", new Vector2(0.94f, 0.79f));
-            healButton = CreateButton("Use Bandage", "SOIGNER", new Vector2(0.94f, 0.72f));
-            treatInjuryButton = CreateButton("Treat Contusion", "BLESSURE", new Vector2(0.94f, 0.65f));
+            statusText = CreateText("Survival Inventory Status", new Vector2(0.985f, 0.755f),
+                new Vector2(0.985f, 0.755f), new Vector2(300f, 46f), 14);
+            craftButton = CreateButton("Craft Bandage", "FABRIQUER", new Vector2(0.975f, 0.685f));
+            healButton = CreateButton("Use Bandage", "SOIGNER", new Vector2(0.975f, 0.625f));
+            treatInjuryButton = CreateButton("Treat Contusion", "BLESSURE", new Vector2(0.975f, 0.565f));
             Refresh();
         }
 
