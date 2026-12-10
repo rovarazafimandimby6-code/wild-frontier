@@ -57,6 +57,15 @@ La branche contient maintenant les briques locales suivantes :
 
 **Limites actuelles :** ces systèmes utilisent encore PlayerPrefs localement et ne sont pas autoritaires côté serveur. Les vêtements n'ont pas encore de modèles visuels équipés sur le personnage. Les actions de fabrication/équipement ne disposent pas encore d'une interface complète. Les visuels générés du foyer, de la tente et de l'abri restent des primitives de prototype. Les valeurs d'équilibrage, collisions, déclencheurs et interactions doivent être testés dans Unity et sur Android.
 
+## Services de la citadelle — puits d'eau
+
+- Le puits protégé de la citadelle est désormais un point d'interaction tactile : à proximité, le joueur peut récupérer une unité d'eau brute.
+- La réserve est limitée à trois prélèvements par jour UTC et est sauvegardée localement ; l'eau brute doit ensuite être bouillie sur un feu allumé avant consommation.
+- Le prélèvement respecte la capacité pondérale de l'inventaire et n'enregistre pas de prélèvement si le sac est plein.
+- L'action est bloquée pendant une session réseau tant que les réserves et l'inventaire ne sont pas autoritaires côté serveur.
+
+**Limites :** cette réserve quotidienne est une règle de prototype local, pas un stock collectif partagé. Le puits, son interaction et son renouvellement doivent être testés dans Unity et sur Android.
+
 ## Expéditions — prototype local ajouté
 
 - Quatre caches de fouille sont placés dans des lieux éloignés : station de recherche forestière, hangar de l'aéroport, chambre profonde de la grotte et réserve du hameau.
