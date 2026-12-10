@@ -210,3 +210,12 @@ Le validateur de scène exige désormais la présence des sept identités mythiq
 - Le validateur exige les deux contrôleurs d'atmosphère et de ciel sur le joueur.
 
 **Limites et validation restante :** le ciel étoilé dépend du shader de skybox présent dans le projet ; si celui-ci ne possède pas les propriétés de teinte/exposition reconnues, les étoiles restent visibles mais la couleur du fond ne changera que partiellement. Les nuages sont des volumes décoratifs, pas un système météorologique volumétrique réaliste. Les éclairs sont des flashes globaux simples, et le tonnerre est un effet synthétique non spatialisé ; il ne simule pas encore la distance physique de l'orage. Vérifier le rendu, le cycle complet jour/nuit, la pluie, les performances et la transparence des nuages dans Unity sur le téléphone Android 4 Go. La scène doit être régénérée avec le menu Wild Frontier > Build First Playable Test Scene. Aucun build Unity ni APK n'a été exécuté.
+
+
+## Aube, crépuscule et brume des hauts plateaux
+
+- Les transitions autour du lever et du coucher du soleil reçoivent une teinte dorée/orangée légère sur la lumière directionnelle.
+- Une fine brume supplémentaire apparaît près de l'horizon à l'aube et au crépuscule, puis se dissipe automatiquement ; elle se superpose au brouillard météo sans remplacer la pluie ou l'orage.
+- Le calcul repose sur le cycle jour/nuit existant, sans nouvel objet, particule ou recherche de scène : coût CPU et mémoire quasi nul.
+
+**Limites :** cette passe enrichit l'ambiance générale des hauts plateaux ; elle ne constitue pas encore des climats régionaux séparés pour la côte Est humide, le Sud sec ou les zones littorales. Le rendu dépend du réglage de brouillard et de lumière de la scène et doit être vérifié dans Unity sur Android. Aucun build Unity ni APK n'a été exécuté.
