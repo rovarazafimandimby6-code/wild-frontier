@@ -12,6 +12,8 @@ namespace WildFrontier.InputSystem
         [SerializeField] private ThirdPersonPlayerMotor playerMotor;
         [SerializeField] private ThirdPersonCameraRig cameraRig;
         [SerializeField] private bool sprintWhileJoystickHeld = false;
+        [SerializeField] private bool autoSprintAtFullTilt = true;
+        [SerializeField, Range(0.7f, 1f)] private float autoSprintThreshold = 0.92f;
 
         private bool sprintHeld;
 
@@ -24,8 +26,10 @@ namespace WildFrontier.InputSystem
                 Vector2 movement = movementJoystick != null
                     ? movementJoystick.Value
                     : Vector2.zero;
+                bool fullTiltSprint = autoSprintAtFullTilt &&
+                    movement.sqrMagnitude >= autoSprintThreshold * autoSprintThreshold;
                 bool sprint = movementJoystick != null &&
-                    (sprintHeld || (sprintWhileJoystickHeld && movementJoystick.IsPressed));
+                    (sprintHeld || (sprintWhileJoystickHeld && movementJoystick.IsPressed) || fullTiltSprint);
                 playerMotor.SetMoveInput(movement);
                 playerMotor.SetSprint(sprint);
                 WildFrontier.World.RideableTransportController.CurrentMountedVehicle?.SetDriveInput(movement);
