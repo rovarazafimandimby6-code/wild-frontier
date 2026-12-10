@@ -8,11 +8,13 @@ namespace WildFrontier.World
     /// </summary>
     public sealed class FrontierAtmosphereController : MonoBehaviour
     {
-        private enum WeatherState { Clear, Overcast, Rain, Mist }
+        private enum WeatherState { Clear, Overcast, Rain, Mist, Thunderstorm }
 
         [SerializeField] private float dayCycleSeconds = 720f;
         [SerializeField] private float weatherChangeSeconds = 105f;
         [SerializeField] private float transitionSpeed = 0.12f;
+        [SerializeField] private float lightningIntervalMin = 9f;
+        [SerializeField] private float lightningIntervalMax = 24f;
 
         private Light sun;
         private WindZone wind;
@@ -30,6 +32,11 @@ namespace WildFrontier.World
         private float targetWeatherSunMultiplier = 1f;
         private float rainRate;
         private float targetRainRate;
+        private float lightningTimer;
+        private float lightningFlash;
+        private float lightningNextFlash;
+        private AudioSource thunderAudio;
+        private AudioClip thunderClip;
         private Color fogColor;
         private Color targetFogColor;
 
@@ -53,6 +60,10 @@ namespace WildFrontier.World
             targetWindStrength = windStrength;
 
             CreateRainEmitter();
+            CreateThunderAudio();
+            lightningIntervalMin = Mathf.Clamp(lightningIntervalMin, 5f, 30f);
+            lightningIntervalMax = Mathf.Clamp(lightningIntervalMax, lightningIntervalMin + 1f, 60f);
+            lightningNextFlash = Random.Range(lightningIntervalMin, lightningIntervalMax);
             weather = WeatherState.Clear;
             SetWeatherTargets(weather);
             nextWeatherChange = Time.time + weatherChangeSeconds;
@@ -125,6 +136,8 @@ namespace WildFrontier.World
                 nextWeatherChange = Time.time + weatherChangeSeconds * Random.Range(0.8f, 1.25f);
             }
 
+            UpdateLightning(delta);
+
             float blend = 1f - Mathf.Exp(-transitionSpeed * delta * 8f);
             fogDensity = Mathf.Lerp(fogDensity, targetFogDensity, blend);
             fogColor = Color.Lerp(fogColor, targetFogColor, blend);
@@ -143,12 +156,79 @@ namespace WildFrontier.World
                 rain.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
+        private void CreateThunderAudio()
+        {
+            GameObject audioObject = new GameObject("Dynamic Weather - Distant Thunder");
+            audioObject.transform.SetParent(transform, false);
+            thunderAudio = audioObject.AddComponent<AudioSource>();
+            thunderAudio.playOnAwake = false;
+            thunderAudio.loop = false;
+            thunderAudio.spatialBlend = 0f;
+            thunderAudio.volume = 0.38f;
+            thunderAudio.dopplerLevel = 0f;
+            thunderClip = BuildThunderClip();
+            thunderAudio.clip = thunderClip;
+        }
+
+        private AudioClip BuildThunderClip()
+        {
+            const int sampleRate = 22050;
+            const float duration = 3.8f;
+            int sampleCount = Mathf.CeilToInt(sampleRate * duration);
+            float[] samples = new float[sampleCount];
+            float lowNoise = 0f;
+            uint seed = 0x51A7C3u;
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float time = i / (float)sampleRate;
+                seed = 1664525u * seed + 1013904223u;
+                float noise = ((seed >> 8) / 16777216f) * 2f - 1f;
+                lowNoise = Mathf.Lerp(lowNoise, noise, 0.035f);
+                float attack = Mathf.Clamp01(time / 0.12f);
+                float decay = Mathf.Exp(-time * 0.82f);
+                float distantRumble = Mathf.Sin(time * 2f * Mathf.PI * 43f) * 0.22f +
+                    Mathf.Sin(time * 2f * Mathf.PI * 61f) * 0.12f;
+                float crackle = noise * Mathf.Exp(-time * 5.5f) * 0.32f;
+                samples[i] = Mathf.Clamp((lowNoise * 0.72f + distantRumble + crackle) *
+                    attack * decay * 0.72f, -1f, 1f);
+            }
+            AudioClip clip = AudioClip.Create("Procedural Distant Thunder", sampleCount, 1,
+                sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
+        private void UpdateLightning(float delta)
+        {
+            if (weather != WeatherState.Thunderstorm)
+            {
+                lightningFlash = Mathf.MoveTowards(lightningFlash, 0f, delta * 5f);
+                lightningTimer = 0f;
+                return;
+            }
+
+            lightningTimer += delta;
+            if (lightningTimer >= lightningNextFlash)
+            {
+                lightningTimer = 0f;
+                lightningNextFlash = Random.Range(lightningIntervalMin, lightningIntervalMax);
+                lightningFlash = Random.Range(0.78f, 1f);
+                if (thunderAudio != null && !thunderAudio.isPlaying)
+                    thunderAudio.Play();
+            }
+            else
+            {
+                lightningFlash = Mathf.MoveTowards(lightningFlash, 0f, delta * 7f);
+            }
+        }
+
         private void ApplyDayNight(float delta)
         {
             float sunAngle = dayClock * 360f - 90f;
             sun.transform.rotation = Quaternion.Euler(sunAngle, -30f, 0f);
             float daylight = Mathf.Clamp01(Mathf.Sin(dayClock * Mathf.PI * 2f) * 1.35f + 0.18f);
-            sun.intensity = Mathf.Lerp(0.10f, 1.12f, daylight) * weatherSunMultiplier;
+            float flashMultiplier = 1f + lightningFlash * 7.5f;
+            sun.intensity = Mathf.Lerp(0.10f, 1.12f, daylight) * weatherSunMultiplier * flashMultiplier;
             sun.color = Color.Lerp(new Color(0.48f, 0.56f, 0.72f),
                 new Color(1f, 0.91f, 0.76f), daylight);
             RenderSettings.ambientLight = Color.Lerp(
@@ -173,6 +253,13 @@ namespace WildFrontier.World
                     targetWindStrength = 0.72f;
                     targetWeatherSunMultiplier = 0.66f;
                     targetRainRate = 250f;
+                    break;
+                case WeatherState.Thunderstorm:
+                    targetFogDensity = 0.00135f;
+                    targetFogColor = new Color(0.25f, 0.30f, 0.35f);
+                    targetWindStrength = 0.95f;
+                    targetWeatherSunMultiplier = 0.42f;
+                    targetRainRate = 390f;
                     break;
                 case WeatherState.Mist:
                     targetFogDensity = 0.00155f;
