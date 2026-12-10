@@ -3419,6 +3419,10 @@ namespace WildFrontier.EditorTools
                 new Vector3(0f, 0.78f, 0f), new Vector3(1.12f, 0.06f, 1.12f),
                 CreateEnemyMaterial(new Color(0.07f, 0.25f, 0.29f)));
 
+            WildFrontier.World.FortressWellController wellController =
+                well.AddComponent<WildFrontier.World.FortressWellController>();
+            wellController.Configure("citadel_main", "Puits protégé de la citadelle");
+
             // Malagasy highland identity: red-earth courtyard, timber verandas and planted shade.
             CreateBlock("Citadel Central Laterite Courtyard", new Vector3(0f, 0.035f, 23f),
                 new Vector3(25f, 0.07f, 16f), laterite);
