@@ -40,7 +40,7 @@ namespace WildFrontier.World
         private Color fogColor;
         private Color targetFogColor;
 
-        public bool IsRaining => weather == WeatherState.Rain;
+        public bool IsRaining => weather == WeatherState.Rain || weather == WeatherState.Thunderstorm;
         public float CurrentWindStrength => windStrength;
 
         public void Configure(Light directionalSun, WindZone windZone, Transform playerFocus)
@@ -128,7 +128,7 @@ namespace WildFrontier.World
 
             if (Time.time >= nextWeatherChange)
             {
-                WeatherState next = (WeatherState)Random.Range(0, 4);
+                WeatherState next = (WeatherState)Random.Range(0, 5);
                 if (next == weather)
                     next = (WeatherState)(((int)next + 1) % 4);
                 weather = next;
@@ -231,9 +231,10 @@ namespace WildFrontier.World
             sun.intensity = Mathf.Lerp(0.10f, 1.12f, daylight) * weatherSunMultiplier * flashMultiplier;
             sun.color = Color.Lerp(new Color(0.48f, 0.56f, 0.72f),
                 new Color(1f, 0.91f, 0.76f), daylight);
-            RenderSettings.ambientLight = Color.Lerp(
+            Color ambient = Color.Lerp(
                 new Color(0.12f, 0.16f, 0.22f),
                 new Color(0.39f, 0.42f, 0.36f), daylight);
+            RenderSettings.ambientLight = Color.Lerp(ambient, new Color(0.82f, 0.88f, 1f), lightningFlash * 0.85f);
         }
 
         private void SetWeatherTargets(WeatherState state)
