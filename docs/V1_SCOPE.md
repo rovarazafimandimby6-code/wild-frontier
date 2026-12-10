@@ -219,3 +219,13 @@ Le validateur de scène exige désormais la présence des sept identités mythiq
 - Le calcul repose sur le cycle jour/nuit existant, sans nouvel objet, particule ou recherche de scène : coût CPU et mémoire quasi nul.
 
 **Limites :** cette passe enrichit l'ambiance générale des hauts plateaux ; elle ne constitue pas encore des climats régionaux séparés pour la côte Est humide, le Sud sec ou les zones littorales. Le rendu dépend du réglage de brouillard et de lumière de la scène et doit être vérifié dans Unity sur Android. Aucun build Unity ni APK n'a été exécuté.
+
+
+## Climats régionaux de Madagascar — profils configurables
+
+- Le contrôleur météo expose quatre profils : hauts plateaux, forêt humide de l'Est, terres sèches du Sud et littoral.
+- Chaque profil module le brouillard, sa teinte, le vent et l'intensité de pluie sans remplacer le cycle météo global ni créer de nouveaux émetteurs.
+- Le profil des hauts plateaux conserve les valeurs de référence. L'Est favorise humidité et pluie ; le Sud réduit fortement la pluie et la brume ; le littoral renforce le vent et la brume bleutée.
+- La méthode SetRegion permet au futur système de zones du monde de changer de climat à l'entrée d'une région. Les valeurs sont recalculées depuis la météo de base, sans accumulation de multiplicateurs.
+
+**Limites :** les profils sont disponibles dans le code, mais aucun déclencheur géographique n'est encore relié aux régions de la carte. La végétation, les sons et les températures régionales ne changent pas encore. Les réglages doivent être équilibrés dans Unity et testés sur Android ; aucun build ni APK n'a été exécuté.
