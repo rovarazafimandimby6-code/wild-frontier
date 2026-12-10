@@ -154,3 +154,14 @@ La branche `dev` contient un prototype Unity essentiellement local/hors ligne. P
 - Le HUD utilise le Canvas existant et une présentation paysage en haut de l'écran ; il ne remplace pas les commandes tactiles.
 
 **Validation restante :** vérifier dans Unity que les créatures colossales possèdent bien un Canvas actif, que la jauge suit les dégâts répliqués en réseau et que le bandeau ne chevauche pas les autres éléments sur les petits écrans. Aucun test de compilation Unity ni APK n'a été exécuté pour ce lot.
+
+## Bestiaire hybride — mythes malagasy et folklore étranger
+
+La scène prototype ajoute sept archétypes distincts, avec identité de bestiaire, origine, note de terrain, niveau de menace et conseil tactique :
+
+- **Légendes malagasy :** Bibiolona (silhouette équine et humanoïde, charge), Kelibetratra (petit ogre mobile), Rapeto (géant lourd), Kalanoro (petit prédateur furtif).
+- **Folklore étranger :** Loup-garou (poursuite rapide), Spectre des bois (approche inquiétante), Gargouille éveillée (sentinelle lourde avec ailes de pierre).
+
+Les identités sont centralisées dans `MythicCreatureIdentity` pour permettre un futur codex, des fiches d'observation et des récompenses propres à chaque espèce. Les modèles utilisent actuellement des formes 3D procédurales et des statistiques de combat différenciées ; ils ne disposent pas encore de squelettes, animations ou comportements uniques dédiés à chaque espèce. Les références étrangères sont des inspirations fictionnelles, pas une prétention à reproduire exactement les traditions de chaque culture.
+
+Le validateur de scène exige désormais la présence des sept identités mythiques. **Validation restante :** régénérer la scène dans Unity, vérifier les silhouettes, collisions, navigation, proportions et performances sur Android 4 Go. Aucun build ni test APK n'a été exécuté pour ce lot.
