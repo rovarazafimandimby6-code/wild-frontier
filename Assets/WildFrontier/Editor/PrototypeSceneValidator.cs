@@ -42,6 +42,7 @@ namespace WildFrontier.EditorTools
             int waveDirectors = 0;
             int defenseStructures = 0;
             int medicalStations = 0;
+            int fortressWells = 0;
             int missingScripts = 0;
 
             GameObject[] roots = scene.GetRootGameObjects();
@@ -58,6 +59,7 @@ namespace WildFrontier.EditorTools
                 waveDirectors += root.GetComponentsInChildren<WildFrontier.World.FortressSiegeWaveDirector>(true).Length;
                 defenseStructures += root.GetComponentsInChildren<WildFrontier.World.FortressDefenseStructure>(true).Length;
                 medicalStations += root.GetComponentsInChildren<WildFrontier.World.FortressMedicalStation>(true).Length;
+                fortressWells += root.GetComponentsInChildren<WildFrontier.World.FortressWellController>(true).Length;
 
                 Transform[] children = root.GetComponentsInChildren<Transform>(true);
                 for (int child = 0; child < children.Length; child++)
@@ -110,6 +112,11 @@ namespace WildFrontier.EditorTools
             if (medicalStations < 1)
             {
                 Debug.LogError("Wild Frontier validation: fortress medical station is missing.");
+                errors++;
+            }
+            if (fortressWells < 1)
+            {
+                Debug.LogError("Wild Frontier validation: interactive fortress well is missing.");
                 errors++;
             }
             if (missingScripts > 0) { Debug.LogError("Wild Frontier validation: missing script components = " + missingScripts); errors++; }
@@ -212,7 +219,7 @@ namespace WildFrontier.EditorTools
                 " | warnings: " + warnings + " | enemies: " + enemies +
                 " | guards: " + guards + " | artifacts: " + artifacts + " | pickups: " + caches
                 + " | wave directors: " + waveDirectors + " | defense structures: " + defenseStructures
-                + " | medical stations: " + medicalStations);
+                + " | medical stations: " + medicalStations + " | fortress wells: " + fortressWells);
             return errors == 0;
         }
 
