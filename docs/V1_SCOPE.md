@@ -165,3 +165,12 @@ La scène prototype ajoute sept archétypes distincts, avec identité de bestiai
 Les identités sont centralisées dans `MythicCreatureIdentity` pour permettre un futur codex, des fiches d'observation et des récompenses propres à chaque espèce. Les modèles utilisent actuellement des formes 3D procédurales et des statistiques de combat différenciées ; ils ne disposent pas encore de squelettes, animations ou comportements uniques dédiés à chaque espèce. Les références étrangères sont des inspirations fictionnelles, pas une prétention à reproduire exactement les traditions de chaque culture.
 
 Le validateur de scène exige désormais la présence des sept identités mythiques. **Validation restante :** régénérer la scène dans Unity, vérifier les silhouettes, collisions, navigation, proportions et performances sur Android 4 Go. Aucun build ni test APK n'a été exécuté pour ce lot.
+
+## Animations procédurales différenciées du bestiaire
+
+- `MythicCreatureMotion` ajoute une animation légère à chaque espèce, sans Animator Controller ni clips externes.
+- Bibiolona : mouvement de la queue ; Rapeto : respiration subtile de la carrure ; Kelibetratra et Kalanoro : mouvements plus nerveux ; Loup-garou : mouvement de tête ; Spectre : flottement vertical ; Gargouille : battement léger de l'aile.
+- Les animations restent courtes et discrètes afin de préserver la lisibilité en combat et de limiter le coût CPU sur Android.
+- Le validateur vérifie qu'un composant de mouvement spécifique accompagne chaque identité mythique générée.
+
+**Limites :** ces mouvements sont des animations d'attente procédurales, pas encore des animations de marche, course, attaque, blessure ou mort. Ils ne remplacent pas des rigs 3D et animations de qualité finale. Vérifier les poses dans Unity, notamment les ailes de gargouille et les proportions sur les appareils Android modestes. Aucun build Unity ni APK n'a été exécuté pour ce lot.
