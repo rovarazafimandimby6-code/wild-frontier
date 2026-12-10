@@ -136,3 +136,12 @@ La branche `dev` contient un prototype Unity essentiellement local/hors ligne. P
 - Les conditions d'affichage restent liées aux ressources, aux bandages et à la présence d'une contusion : aucune action indisponible n'est affichée.
 
 **Validation restante :** contrôler les chevauchements avec la mini-carte, les commandes tactiles et les bords d'écran sur plusieurs résolutions Android. Aucun test Unity ou APK n'a été exécuté pour ce lot.
+
+## Réorganisation du HUD — hiérarchie des besoins
+
+- Les indicateurs FAIM/SOIF occupent maintenant une ligne dédiée en haut à droite, avec les actions MANGER et BOIRE juste en dessous.
+- Le résumé du sac et les actions de soin/fabrication sont déplacés plus bas dans la même colonne, afin de ne plus se superposer aux indicateurs de besoins.
+- Les boutons MANGER/BOIRE sont plus compacts et différenciés visuellement ; les actions restent masquées si les ressources nécessaires manquent.
+- Cette réorganisation vise les écrans paysage tactiles et conserve les commandes de déplacement, de caméra et de combat sur leurs zones dédiées.
+
+**Validation restante :** vérifier les ancrages, marges de sécurité et chevauchements sur les résolutions 16:9 et les formats paysage plus étroits dans Unity/Android. Aucun rendu ni APK n'a été testé pour ce lot.
