@@ -47,6 +47,7 @@ namespace WildFrontier.EditorTools
             int medicalStations = 0;
             int fortressWells = 0;
             int workshopStations = 0;
+            int climateZones = 0;
             int missingScripts = 0;
 
             GameObject[] roots = scene.GetRootGameObjects();
@@ -68,6 +69,7 @@ namespace WildFrontier.EditorTools
                 medicalStations += root.GetComponentsInChildren<WildFrontier.World.FortressMedicalStation>(true).Length;
                 fortressWells += root.GetComponentsInChildren<WildFrontier.World.FortressWellController>(true).Length;
                 workshopStations += root.GetComponentsInChildren<WildFrontier.World.FortressWorkshopStation>(true).Length;
+                climateZones += root.GetComponentsInChildren<WildFrontier.World.FrontierClimateZone>(true).Length;
 
                 Transform[] children = root.GetComponentsInChildren<Transform>(true);
                 for (int child = 0; child < children.Length; child++)
@@ -145,6 +147,7 @@ namespace WildFrontier.EditorTools
                 Debug.LogError("Wild Frontier validation: expected five functional workshop stations, found " + workshopStations + ".");
                 errors++;
             }
+            if (climateZones < 3) { Debug.LogError("Wild Frontier validation: expected three automatic regional climate zones, found " + climateZones + "."); errors++; }
             if (missingScripts > 0) { Debug.LogError("Wild Frontier validation: missing script components = " + missingScripts); errors++; }
 
             if (player != null)
@@ -250,7 +253,7 @@ namespace WildFrontier.EditorTools
                 " | mythic motion: " + mythicMotions + " | enemy animators: " + enemyAnimators + " | guards: " + guards + " | artifacts: " + artifacts + " | pickups: " + caches
                 + " | wave directors: " + waveDirectors + " | defense structures: " + defenseStructures
                 + " | medical stations: " + medicalStations + " | fortress wells: " + fortressWells
-                + " | workshop stations: " + workshopStations);
+                + " | workshop stations: " + workshopStations + " | climate zones: " + climateZones);
             return errors == 0;
         }
 
