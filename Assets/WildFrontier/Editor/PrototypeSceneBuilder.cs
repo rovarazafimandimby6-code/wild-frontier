@@ -61,7 +61,7 @@ namespace WildFrontier.EditorTools
                 player.GetComponent<WildFrontier.Combat.PlayerRespawnController>();
             if (respawnController != null)
                 respawnController.ConfigureSafeRespawnPoint(
-                    new Vector3(-70f, 1f, 15f), Quaternion.Euler(0f, 0f, 0f));
+                    new Vector3(-70f, 0f, 15f), Quaternion.Euler(0f, 0f, 0f));
             WildFrontier.World.FrontierAtmosphereController atmosphere =
                 player.AddComponent<WildFrontier.World.FrontierAtmosphereController>();
             GameObject worldSunObject = GameObject.Find("Sun Light");
