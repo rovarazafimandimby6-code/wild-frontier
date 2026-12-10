@@ -4664,7 +4664,7 @@ namespace WildFrontier.EditorTools
             WildFrontier.InputSystem.PlayerAttackButton attackButton =
                 attack.AddComponent<WildFrontier.InputSystem.PlayerAttackButton>();
             attackButton.SetController(player.GetComponent<WildFrontier.Combat.PlayerCombatController>());
-            AddButtonLabel(attack.transform, "ATTACK");
+            AddButtonLabel(attack.transform, "ATTAQUER");
 
             GameObject dodge = CreateImage("Dodge Button", hudRoot,
                 new Vector2(0.87f, 0.34f), new Vector2(0.87f, 0.34f), Vector2.zero,
@@ -4693,7 +4693,7 @@ namespace WildFrontier.EditorTools
             WildFrontier.Companions.SquadCommandController.SquadCommand command, Color color)
         {
             GameObject buttonObject = CreateImage(name, parent, anchor, anchor, Vector2.zero,
-                new Vector2(150f, 64f), color);
+                new Vector2(118f, 52f), color);
             Button button = buttonObject.AddComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             button.onClick.AddListener(action);
@@ -4731,7 +4731,8 @@ namespace WildFrontier.EditorTools
             text.text = label;
             text.alignment = TextAnchor.MiddleCenter;
             text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            text.fontSize = 26;
+            text.fontSize = 21;
+            text.fontStyle = FontStyle.Bold;
             text.color = Color.white;
             text.raycastTarget = false;
         }
