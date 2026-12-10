@@ -118,7 +118,7 @@ namespace WildFrontier.UI
 
         private void BuildInterface()
         {
-            if (canvas == null) return;
+            if (canvas == null || gameplayHud == null) return;
 
             gameplayHud.alpha = 0f;
             gameplayHud.interactable = false;
@@ -132,66 +132,81 @@ namespace WildFrontier.UI
             RectTransform overlayRect = overlay.GetComponent<RectTransform>();
             Stretch(overlayRect);
             Image shade = overlay.AddComponent<Image>();
-            shade.color = new Color(0.035f, 0.055f, 0.045f, 0.88f);
+            shade.color = new Color(0.018f, 0.028f, 0.026f, 0.64f);
             shade.raycastTarget = true;
 
-            mainPanel = CreatePanel("Main Menu Panel", overlay.transform,
-                new Vector2(0.25f, 0.5f), new Vector2(760f, 690f),
-                new Color(0.055f, 0.075f, 0.065f, 0.96f));
-            CreateText(mainPanel.transform, "WILD FRONTIER", 58, TextAnchor.MiddleLeft,
-                new Vector2(0.08f, 0.82f), new Vector2(0.84f, 0.13f),
-                new Color(0.91f, 0.84f, 0.62f, 1f));
-            CreateText(mainPanel.transform, "SURVIVRE. EXPLORER. RECONSTRUIRE.",
-                20, TextAnchor.MiddleLeft, new Vector2(0.09f, 0.74f),
-                new Vector2(0.82f, 0.07f), new Color(0.78f, 0.82f, 0.74f, 1f));
-            CreateText(mainPanel.transform, "MADAGASCAR  •  ZONE DE SURVIE 01",
-                17, TextAnchor.MiddleLeft, new Vector2(0.09f, 0.63f),
-                new Vector2(0.82f, 0.06f), new Color(0.72f, 0.76f, 0.66f, 1f));
-            CreateText(mainPanel.transform,
-                "La forêt a changé. Explorez les ruines, récupérez des ressources et protégez votre refuge. Chaque sortie peut attirer les pillards.",
-                22, TextAnchor.MiddleLeft, new Vector2(0.09f, 0.48f),
-                new Vector2(0.82f, 0.19f), Color.white);
+            Color panelColor = new Color(0.035f, 0.055f, 0.048f, 0.94f);
+            Color accent = new Color(0.72f, 0.72f, 0.42f, 1f);
+            Color secondary = new Color(0.11f, 0.16f, 0.14f, 0.96f);
+            Color muted = new Color(0.72f, 0.78f, 0.72f, 1f);
 
-            playButton = CreateButton(mainPanel.transform, "COMMENCER",
-                new Vector2(0.5f, 0.29f), new Vector2(560f, 82f),
-                new Color(0.40f, 0.48f, 0.27f, 1f), StartOrResume);
+            // Landscape-first split layout: actions on the left, short field briefing on the right.
+            mainPanel = CreatePanel("Main Menu Panel", overlay.transform,
+                new Vector2(0.275f, 0.5f), new Vector2(900f, 800f), panelColor);
+            CreateText(mainPanel.transform, "WILD FRONTIER", 52, TextAnchor.MiddleLeft,
+                new Vector2(0.09f, 0.84f), new Vector2(0.82f, 0.12f), accent);
+            CreateText(mainPanel.transform, "MADAGASCAR  /  SECTEUR 01", 18,
+                TextAnchor.MiddleLeft, new Vector2(0.095f, 0.75f),
+                new Vector2(0.80f, 0.055f), muted);
+            CreateText(mainPanel.transform, "SURVIVRE. EXPLORER. RECONSTRUIRE.",
+                24, TextAnchor.MiddleLeft, new Vector2(0.095f, 0.64f),
+                new Vector2(0.82f, 0.08f), Color.white);
+            CreateText(mainPanel.transform,
+                "La sortie commence ici. Préparez votre équipement, quittez la forteresse et revenez vivant.",
+                20, TextAnchor.MiddleLeft, new Vector2(0.095f, 0.53f),
+                new Vector2(0.80f, 0.12f), muted);
+
+            playButton = CreateButton(mainPanel.transform, "JOUER EN SOLO",
+                new Vector2(0.5f, 0.365f), new Vector2(690f, 88f),
+                new Color(0.34f, 0.43f, 0.25f, 1f), StartOrResume);
             playButtonLabel = playButton.GetComponentInChildren<Text>();
             settingsButton = CreateButton(mainPanel.transform, "OPTIONS",
-                new Vector2(0.5f, 0.19f), new Vector2(560f, 62f),
-                new Color(0.17f, 0.23f, 0.20f, 1f), OpenSettings);
-            onlineButton = CreateButton(mainPanel.transform, "MULTIJOUEUR EN LIGNE",
-                new Vector2(0.5f, 0.075f), new Vector2(560f, 62f),
-                new Color(0.24f, 0.34f, 0.29f, 1f), OpenOnlinePanel);
+                new Vector2(0.5f, 0.235f), new Vector2(690f, 68f),
+                secondary, OpenSettings);
+            onlineButton = CreateButton(mainPanel.transform, "PARTIE EN LIGNE",
+                new Vector2(0.5f, 0.125f), new Vector2(690f, 68f),
+                secondary, OpenOnlinePanel);
             CreateText(mainPanel.transform, "MODE SOLO DISPONIBLE HORS LIGNE",
-                14, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.018f),
-                new Vector2(0.84f, 0.04f), new Color(0.65f, 0.72f, 0.64f, 1f));
+                15, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.045f),
+                new Vector2(0.84f, 0.04f), muted);
 
             briefingPanel = CreatePanel("Field Briefing", overlay.transform,
-                new Vector2(0.75f, 0.5f), new Vector2(650f, 500f),
-                new Color(0.08f, 0.11f, 0.09f, 0.88f));
-            CreateText(briefingPanel.transform, "RAPPORT DE TERRAIN", 28, TextAnchor.MiddleLeft,
-                new Vector2(0.08f, 0.82f), new Vector2(0.84f, 0.12f),
-                new Color(0.91f, 0.84f, 0.62f, 1f));
-            CreateText(briefingPanel.transform,
-                "• Refuge fortifié à défendre\n\n• Forêt, lac et désert à explorer\n\n• Dépôts militaires abandonnés\n\n• Artefacts et caches dissimulés\n\n• Escouade de trois compagnons",
-                22, TextAnchor.UpperLeft, new Vector2(0.1f, 0.40f),
-                new Vector2(0.8f, 0.38f), Color.white);
+                new Vector2(0.765f, 0.5f), new Vector2(690f, 800f),
+                new Color(0.045f, 0.065f, 0.055f, 0.91f));
+            CreateText(briefingPanel.transform, "MISSION DE SURVIE", 31,
+                TextAnchor.MiddleLeft, new Vector2(0.10f, 0.86f),
+                new Vector2(0.80f, 0.08f), accent);
+            CreateText(briefingPanel.transform, "VOTRE PRIORITÉ", 16,
+                TextAnchor.MiddleLeft, new Vector2(0.11f, 0.72f),
+                new Vector2(0.78f, 0.05f), muted);
+            CreateText(briefingPanel.transform, "01   Défendre la forteresse",
+                21, TextAnchor.MiddleLeft, new Vector2(0.12f, 0.63f),
+                new Vector2(0.78f, 0.07f), Color.white);
+            CreateText(briefingPanel.transform, "02   Explorer les zones sauvages",
+                21, TextAnchor.MiddleLeft, new Vector2(0.12f, 0.52f),
+                new Vector2(0.78f, 0.07f), Color.white);
+            CreateText(briefingPanel.transform, "03   Récupérer vivres et matériaux",
+                21, TextAnchor.MiddleLeft, new Vector2(0.12f, 0.41f),
+                new Vector2(0.78f, 0.07f), Color.white);
+            CreateText(briefingPanel.transform, "04   Éviter ou combattre les créatures",
+                21, TextAnchor.MiddleLeft, new Vector2(0.12f, 0.30f),
+                new Vector2(0.78f, 0.07f), Color.white);
             threatStatusText = CreateText(briefingPanel.transform, "MENACES ACTIVES : --",
-                19, TextAnchor.MiddleLeft, new Vector2(0.1f, 0.12f),
-                new Vector2(0.8f, 0.08f), new Color(0.95f, 0.62f, 0.36f, 1f));
+                19, TextAnchor.MiddleLeft, new Vector2(0.12f, 0.14f),
+                new Vector2(0.76f, 0.07f), new Color(0.96f, 0.64f, 0.38f, 1f));
+            CreateText(briefingPanel.transform, "RESTEZ VIGILANT. LE MONDE NE VOUS ATTEND PAS.",
+                13, TextAnchor.MiddleLeft, new Vector2(0.12f, 0.065f),
+                new Vector2(0.78f, 0.04f), muted);
 
             settingsPanel = CreatePanel("Settings Panel", overlay.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(900f, 650f),
-                new Color(0.055f, 0.075f, 0.065f, 0.98f));
+                new Vector2(0.5f, 0.5f), new Vector2(900f, 650f), panelColor);
             onlinePanel = CreatePanel("Online Session Panel", overlay.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(900f, 690f),
-                new Color(0.055f, 0.075f, 0.065f, 0.98f));
+                new Vector2(0.5f, 0.5f), new Vector2(900f, 690f), panelColor);
             onlinePanel.SetActive(false);
-            CreateText(onlinePanel.transform, "PARTIE EN LIGNE", 42, TextAnchor.MiddleLeft,
-                new Vector2(0.09f, 0.87f), new Vector2(0.82f, 0.10f),
-                new Color(0.91f, 0.84f, 0.62f, 1f));
+            CreateText(onlinePanel.transform, "PARTIE EN LIGNE", 40, TextAnchor.MiddleLeft,
+                new Vector2(0.09f, 0.87f), new Vector2(0.82f, 0.10f), accent);
             CreateText(onlinePanel.transform, "Créez une partie et partagez le code avec vos amis.",
-                21, TextAnchor.MiddleLeft, new Vector2(0.1f, 0.77f),
+                20, TextAnchor.MiddleLeft, new Vector2(0.1f, 0.77f),
                 new Vector2(0.8f, 0.07f), Color.white);
             joinCodeInput = CreateInputField(onlinePanel.transform, "CODE D'INVITATION",
                 new Vector2(0.5f, 0.64f), new Vector2(620f, 66f));
@@ -200,39 +215,39 @@ namespace WildFrontier.UI
                 new Color(0.32f, 0.43f, 0.28f, 1f), HostOnline);
             joinOnlineButton = CreateButton(onlinePanel.transform, "REJOINDRE",
                 new Vector2(0.5f, 0.36f), new Vector2(620f, 66f),
-                new Color(0.17f, 0.27f, 0.22f, 1f), JoinOnline);
+                secondary, JoinOnline);
             onlineStatusText = CreateText(onlinePanel.transform, "En attente d'une action.",
                 18, TextAnchor.MiddleCenter, new Vector2(0.1f, 0.22f),
-                new Vector2(0.8f, 0.10f), new Color(0.82f, 0.86f, 0.78f, 1f));
+                new Vector2(0.8f, 0.10f), muted);
             copyJoinCodeButton = CreateButton(onlinePanel.transform, "COPIER LE CODE",
                 new Vector2(0.5f, 0.12f), new Vector2(620f, 46f),
-                new Color(0.22f, 0.31f, 0.27f, 1f), CopyJoinCode);
+                secondary, CopyJoinCode);
             leaveOnlineButton = CreateButton(onlinePanel.transform, "QUITTER LA PARTIE",
                 new Vector2(0.32f, 0.045f), new Vector2(300f, 48f),
                 new Color(0.38f, 0.20f, 0.17f, 1f), LeaveOnline);
             onlineBackButton = CreateButton(onlinePanel.transform, "RETOUR",
                 new Vector2(0.70f, 0.045f), new Vector2(300f, 48f),
-                new Color(0.17f, 0.23f, 0.20f, 1f), CloseOnlinePanel);
+                secondary, CloseOnlinePanel);
 
             settingsPanel.SetActive(false);
-            CreateText(settingsPanel.transform, "OPTIONS DE JEU", 42, TextAnchor.MiddleLeft,
-                new Vector2(0.09f, 0.82f), new Vector2(0.82f, 0.12f),
-                new Color(0.91f, 0.84f, 0.62f, 1f));
-            settingsSummary = CreateText(settingsPanel.transform, "", 25, TextAnchor.MiddleCenter,
-                new Vector2(0.1f, 0.65f), new Vector2(0.8f, 0.12f), Color.white);
-            difficultyButton = CreateButton(settingsPanel.transform, "CHANGER LA DIFFICULTÉ",
+            CreateText(settingsPanel.transform, "OPTIONS DE JEU", 40, TextAnchor.MiddleLeft,
+                new Vector2(0.09f, 0.82f), new Vector2(0.82f, 0.12f), accent);
+            settingsSummary = CreateText(settingsPanel.transform, "", 23,
+                TextAnchor.MiddleCenter, new Vector2(0.1f, 0.65f),
+                new Vector2(0.8f, 0.12f), Color.white);
+            difficultyButton = CreateButton(settingsPanel.transform, "DIFFICULTÉ",
                 new Vector2(0.5f, 0.48f), new Vector2(650f, 76f),
-                new Color(0.17f, 0.27f, 0.22f, 1f), CycleDifficulty);
+                secondary, CycleDifficulty);
             sensitivityButton = CreateButton(settingsPanel.transform, "SENSIBILITÉ CAMÉRA",
                 new Vector2(0.5f, 0.34f), new Vector2(650f, 76f),
-                new Color(0.17f, 0.27f, 0.22f, 1f), CycleSensitivity);
+                secondary, CycleSensitivity);
             backButton = CreateButton(settingsPanel.transform, "RETOUR",
                 new Vector2(0.5f, 0.15f), new Vector2(650f, 70f),
                 new Color(0.34f, 0.39f, 0.25f, 1f), CloseSettings);
 
-            pauseButton = CreateButton(gameplayHud.transform, "MENU",
-                new Vector2(0.93f, 0.92f), new Vector2(150f, 58f),
-                new Color(0.08f, 0.12f, 0.10f, 0.82f), OpenMenu);
+            pauseButton = CreateButton(gameplayHud.transform, "Ⅱ",
+                new Vector2(0.95f, 0.94f), new Vector2(104f, 58f),
+                new Color(0.035f, 0.055f, 0.048f, 0.78f), OpenMenu);
             pauseButton.gameObject.name = "Pause Menu Button";
             overlay.SetActive(true);
             RefreshSettings();
