@@ -960,6 +960,7 @@ namespace WildFrontier.Enemies
         private void HandleDeath()
         {
             state = EnemyState.Dead;
+            AwardNearbyPlayerExperience();
             controller.enabled = false;
             foreach (Collider item in GetComponentsInChildren<Collider>())
                 item.enabled = false;
@@ -970,6 +971,32 @@ namespace WildFrontier.Enemies
                 return;
 
             Destroy(gameObject, 2f);
+        }
+
+        private void AwardNearbyPlayerExperience()
+        {
+            Unity.Netcode.NetworkManager network = Unity.Netcode.NetworkManager.Singleton;
+            if (network != null && network.IsListening) return;
+
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player == null || (player.transform.position - transform.position).sqrMagnitude > 1600f)
+                return;
+
+            HealthComponent playerHealth = player.GetComponent<HealthComponent>();
+            if (playerHealth == null || !playerHealth.IsAlive) return;
+
+            WildFrontier.World.FrontierCharacterProgression progression =
+                player.GetComponent<WildFrontier.World.FrontierCharacterProgression>();
+            if (progression == null) return;
+
+            int reward = combatStyle == CombatStyle.Heavy ? 50 :
+                combatStyle == CombatStyle.Agile ? 25 : 35;
+            WildFrontier.Creatures.MythicCreatureIdentity mythic =
+                GetComponent<WildFrontier.Creatures.MythicCreatureIdentity>();
+            if (mythic != null)
+                reward += Mathf.Clamp(mythic.ThreatRank, 1, 10) * 10;
+
+            progression.AddExperience(reward);
         }
 
         private static float FlatDistance(Vector3 a, Vector3 b)
