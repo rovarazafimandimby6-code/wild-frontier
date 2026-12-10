@@ -20,6 +20,10 @@ The new district uses laterite earth, pale cut stone, dark timber and red pitche
 
 The wider world still uses distinct regional cues: highland plateau and rice fields, forest tracks, remote airfield, southern dry canyon and a flooded valley. These are prototype scene meshes and primitive-based blockouts; they are not final art assets or a surveyed map of Madagascar.
 
+
+
+The editor validator now also requires the generated scene to contain a `FortressMedicalStation` and the Player's `WorldInteractionController`; a scene missing either is rejected before an Android cloud build. The online boundary additionally blocks local wall/tower damage, repairs, upgrades, supply-cache collection and turret ammunition purchases until those states are server-authoritative.
+
 ## Important implementation boundaries
 
 - The new geometry is generated only when running **Wild Frontier > Build First Playable Test Scene** in the Unity Editor.
@@ -31,7 +35,7 @@ The wider world still uses distinct regional cues: highland plateau and rice fie
 ## Next engineering passes
 
 1. Add dedicated inner-gate interaction and siege routing without breaking the existing outer gate.
-2. Give fortress districts functional interactions: infirmary recovery, armoury loadout, stores, workshop repairs and well water.
+2. Extend functional fortress services beyond the now-wired offline infirmary: armoury loadouts, stores, workshop crafting/repairs and well-water collection.
 3. Improve landscape elevation, shoreline transitions, vegetation density and collision/navigation coverage.
 4. Profile generated geometry and materials on the 4 GB Android target before increasing detail.
 5. Move fortress structure state to server-authoritative network replication before enabling shared online siege damage.
