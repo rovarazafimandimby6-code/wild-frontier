@@ -35,6 +35,7 @@ namespace WildFrontier.EditorTools
             int warnings = 0;
             GameObject player = null;
             int enemies = 0;
+            int mythicCreatures = 0;
             int guards = 0;
             int companions = 0;
             int artifacts = 0;
@@ -52,6 +53,7 @@ namespace WildFrontier.EditorTools
                 GameObject root = roots[i];
                 if (root.name == "Player") player = root;
                 enemies += root.GetComponentsInChildren<WildFrontier.Enemies.BasicEnemyAI>(true).Length;
+                mythicCreatures += root.GetComponentsInChildren<WildFrontier.Creatures.MythicCreatureIdentity>(true).Length;
                 guards += root.GetComponentsInChildren<WildFrontier.World.FortressGuardPatrol>(true).Length;
                 companions += root.GetComponentsInChildren<WildFrontier.Companions.CompanionFollowerAI>(true).Length;
                 artifacts += root.GetComponentsInChildren<WildFrontier.World.MysteryArtifact>(true).Length;
@@ -93,6 +95,7 @@ namespace WildFrontier.EditorTools
             }
 
             if (enemies < 5) { Debug.LogWarning("Wild Frontier validation: fewer than five enemy actors found."); warnings++; }
+            if (mythicCreatures < 7) { Debug.LogError("Wild Frontier validation: expected seven folklore-inspired creature archetypes, found " + mythicCreatures + "."); errors++; }
             if (guards < 4) { Debug.LogWarning("Wild Frontier validation: fewer than four guard actors found."); warnings++; }
             if (companions != 3)
             {
