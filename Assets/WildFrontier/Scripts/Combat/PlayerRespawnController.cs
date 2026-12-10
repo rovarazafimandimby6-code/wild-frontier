@@ -14,6 +14,11 @@ namespace WildFrontier.Combat
         [SerializeField] private ThirdPersonPlayerMotor playerMotor;
         [SerializeField] private PlayerCombatController combatController;
         [SerializeField] private CharacterController characterController;
+        [SerializeField, Range(0.1f, 1f)] private float infirmaryRecoveryFraction = 0.6f;
+        [SerializeField, Range(0f, 1f)] private float deathContusionSeverity = 0.55f;
+        [SerializeField, Min(1f)] private float deathContusionDuration = 150f;
+        private PlayerInjuryController injuryController;
+        private SurvivalInventory inventory;
 
         private HealthComponent health;
         [SerializeField] private Vector3 spawnPosition;
@@ -24,6 +29,7 @@ namespace WildFrontier.Combat
         private bool isRespawning;
 
         public bool IsRespawning => isRespawning;
+        public bool HasConfiguredSafeRespawnPoint => hasConfiguredSafeRespawnPoint;
 
         private void OnValidate()
         {
