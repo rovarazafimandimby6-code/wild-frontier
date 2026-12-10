@@ -14,6 +14,8 @@ namespace WildFrontier.World
         private MysteryArtifact nearestArtifact;
         private FortressSupplyCache nearestSupply;
         private FortressDefenseStructure nearestStructure;
+        private FortressMedicalStation nearestMedical;
+        private FortressMedicalStation dialogueMedical;
         private FortressGateController nearestGate;
         private FortressNPCInteraction dialogueNPC;
         private MysteryArtifact dialogueArtifact;
@@ -72,6 +74,12 @@ namespace WildFrontier.World
                 return;
             }
 
+            if (dialogueMedical != null)
+            {
+                if (Vector3.Distance(transform.position, dialogueMedical.transform.position) > interactionRange + 2f)
+                    CloseDialogue();
+                return;
+            }
             if (dialogueSupply) return;
             if (dialogueStructure != null)
             {
@@ -92,6 +100,7 @@ namespace WildFrontier.World
             nearestArtifact = null;
             nearestSupply = null;
             nearestStructure = null;
+            nearestMedical = null;
             nearestGate = null;
             float bestDistanceSquared = interactionRange * interactionRange;
             Vector3 origin = transform.position;
@@ -153,6 +162,26 @@ namespace WildFrontier.World
                 }
             }
 
+            for (int i = FortressMedicalStation.ActiveStations.Count - 1; i >= 0; i--)
+            {
+                FortressMedicalStation station = FortressMedicalStation.ActiveStations[i];
+                if (station == null || !station.isActiveAndEnabled)
+                {
+                    FortressMedicalStation.ActiveStations.RemoveAt(i);
+                    continue;
+                }
+                float distanceSquared = (origin - station.transform.position).sqrMagnitude;
+                if (distanceSquared < bestDistanceSquared)
+                {
+                    bestDistanceSquared = distanceSquared;
+                    nearestNPC = null;
+                    nearestArtifact = null;
+                    nearestSupply = null;
+                    nearestStructure = null;
+                    nearestMedical = station;
+                }
+            }
+
             for (int i = FortressDefenseStructure.ActiveStructures.Count - 1; i >= 0; i--)
             {
                 FortressDefenseStructure structure = FortressDefenseStructure.ActiveStructures[i];
@@ -169,10 +198,11 @@ namespace WildFrontier.World
                     nearestArtifact = null;
                     nearestSupply = null;
                     nearestStructure = structure;
+                    nearestMedical = null;
                 }
             }
 
-            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestStructure == null)
+            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestStructure == null && nearestMedical == null)
             {
                 FortressGateController gate = GetComponent<FortressGateController>();
                 if (gate != null && gate.IsInRange(origin))
@@ -182,7 +212,7 @@ namespace WildFrontier.World
             if (interactionButton != null)
             {
                 bool hasTarget = nearestNPC != null || nearestArtifact != null || nearestSupply != null
-                    || nearestGate != null || nearestStructure != null;
+                    || nearestGate != null || nearestStructure != null || nearestMedical != null;
                 interactionButton.gameObject.SetActive(hasTarget);
                 if (nearestNPC != null)
                     buttonText.text = "PARLER : " + nearestNPC.DisplayName;
@@ -192,6 +222,8 @@ namespace WildFrontier.World
                     buttonText.text = "RÉCUPÉRER : " + nearestSupply.DisplayName;
                 else if (nearestGate != null)
                     buttonText.text = nearestGate.ActionLabel;
+                else if (nearestMedical != null)
+                    buttonText.text = "INFIRMERIE : " + nearestMedical.DisplayName;
                 else if (nearestStructure != null)
                 {
                     FortressWatchtowerTurret turret =
@@ -207,9 +239,20 @@ namespace WildFrontier.World
 
         private void HandleInteraction()
         {
-            if (dialogueNPC != null || dialogueArtifact != null || dialogueSupply || dialogueStructure != null)
+            if (dialogueNPC != null || dialogueArtifact != null || dialogueSupply || dialogueStructure != null || dialogueMedical != null)
             {
                 CloseDialogue();
+                return;
+            }
+
+            if (nearestNPC == null && nearestArtifact == null && nearestSupply == null && nearestMedical != null)
+            {
+                dialogueMedical = nearestMedical;
+                bool treated = dialogueMedical.Treat(gameObject, out string result);
+                dialogueText.text = dialogueMedical.DisplayName + "\\n\\n" + result
+                    + "\\n\\n" + (treated ? "Traitement effectué." : "Aucun traitement effectué.");
+                dialoguePanel.SetActive(true);
+                buttonText.text = "FERMER";
                 return;
             }
 
@@ -296,6 +339,7 @@ namespace WildFrontier.World
             dialogueArtifact = null;
             dialogueSupply = false;
             dialogueStructure = null;
+            dialogueMedical = null;
             if (dialoguePanel != null) dialoguePanel.SetActive(false);
             FindNearestNPC();
         }
