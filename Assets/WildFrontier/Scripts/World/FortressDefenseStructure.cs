@@ -207,7 +207,9 @@ namespace WildFrontier.World
 
         public void ApplyDamage(float damage)
         {
-            if (!IsIntact || damage <= 0f) return;
+            Unity.Netcode.NetworkManager network = Unity.Netcode.NetworkManager.Singleton;
+            if (network != null && network.IsListening) return;
+            if (!IsIntact || damage <= 0f || float.IsNaN(damage) || float.IsInfinity(damage)) return;
             currentHealth = Mathf.Max(0f, currentHealth - damage);
             flashTimer = 0.12f;
             if (currentHealth <= 0f)
