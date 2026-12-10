@@ -1,5 +1,6 @@
 using System;
-using UnityEngine;\nusing WildFrontier.Networking;
+using UnityEngine;
+using WildFrontier.Networking;
 
 namespace WildFrontier.Combat
 {
