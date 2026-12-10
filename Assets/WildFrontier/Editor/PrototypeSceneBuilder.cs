@@ -57,6 +57,11 @@ namespace WildFrontier.EditorTools
             CreateFortressPerimeterPatrolAndMedicalQuarter();
             Light fortressAlarmLight = CreateFortressAlarm();
             GameObject player = CreatePlayer();
+            WildFrontier.Combat.PlayerRespawnController respawnController =
+                player.GetComponent<WildFrontier.Combat.PlayerRespawnController>();
+            if (respawnController != null)
+                respawnController.ConfigureSafeRespawnPoint(
+                    new Vector3(-70f, 1f, 15f), Quaternion.Euler(0f, 0f, 0f));
             WildFrontier.World.FrontierAtmosphereController atmosphere =
                 player.AddComponent<WildFrontier.World.FrontierAtmosphereController>();
             GameObject worldSunObject = GameObject.Find("Sun Light");
