@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using WildFrontier.Combat;
 
 namespace WildFrontier.World
 {
@@ -32,6 +33,7 @@ namespace WildFrontier.World
         public int Level { get { return level; } }
         public int Experience { get { return experience; } }
         public int SkillPoints { get { return skillPoints; } }
+        public float MaxHealthBonus { get { return endurance * 4f; } }
         public float StaminaCapacityMultiplier { get { return 1f + endurance * 0.04f; } }
         public float StaminaDrainMultiplier { get { return Mathf.Clamp(1f - endurance * 0.025f, 0.75f, 1f); } }
         public float StaminaRecoveryMultiplier { get { return 1f + endurance * 0.02f; } }
@@ -122,6 +124,9 @@ namespace WildFrontier.World
             }
 
             skillPoints--;
+            HealthComponent health = GetComponent<HealthComponent>();
+            if (health != null)
+                health.SetProgressionHealthBonus(MaxHealthBonus);
             SaveProgress();
             RefreshInterface();
             return true;
