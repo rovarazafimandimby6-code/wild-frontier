@@ -6,7 +6,7 @@ namespace WildFrontier.Performance
     public sealed class AndroidPerformanceGuard : MonoBehaviour
     {
         [SerializeField, Range(24, 60)] private int targetFrameRate = 30;
-        [SerializeField, Range(15f, 80f)] private float shadowDistance = 32f;
+        [SerializeField, Range(10f, 64f)] private float shadowDistance = 24f;
 
         private void Awake()
         {
