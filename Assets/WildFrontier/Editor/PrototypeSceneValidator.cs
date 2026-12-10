@@ -85,6 +85,8 @@ namespace WildFrontier.EditorTools
                 RequireComponent<WildFrontier.Combat.HealthComponent>(player, ref errors);
                 RequireComponent<WildFrontier.Combat.PlayerCombatController>(player, ref errors);
                 RequireComponent<WildFrontier.Combat.PlayerRespawnController>(player, ref errors);
+                RequireComponent<WildFrontier.World.FrontierAtmosphereController>(player, ref errors);
+                RequireComponent<WildFrontier.World.FrontierSkyAndBirdsController>(player, ref errors);
                 RequireComponent<WildFrontier.Player.ThirdPersonPlayerMotor>(player, ref errors);
                 RequireComponent<WildFrontier.Survival.PlayerInjuryController>(player, ref errors);
                 RequireComponent<WildFrontier.Companions.SquadCommandController>(player, ref errors);
