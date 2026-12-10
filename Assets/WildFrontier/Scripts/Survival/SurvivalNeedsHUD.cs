@@ -30,10 +30,10 @@ namespace WildFrontier.Survival
             rootRect.offsetMax = Vector2.zero;
 
             status = CreateText(uiRoot.transform, "Survival Needs Status",
-                new Vector2(0.99f, 0.93f), new Vector2(0.99f, 0.93f),
-                new Vector2(390f, 70f), 17, TextAnchor.MiddleRight);
-            eatButton = CreateButton(uiRoot.transform, "MANGER", new Vector2(0.91f, 0.85f));
-            drinkButton = CreateButton(uiRoot.transform, "BOIRE", new Vector2(0.91f, 0.78f));
+                new Vector2(0.985f, 0.965f), new Vector2(0.985f, 0.965f),
+                new Vector2(320f, 48f), 15, TextAnchor.MiddleRight);
+            eatButton = CreateButton(uiRoot.transform, "MANGER", new Vector2(0.975f, 0.895f));
+            drinkButton = CreateButton(uiRoot.transform, "BOIRE", new Vector2(0.975f, 0.835f));
             eatButton.onClick.AddListener(EatBestAvailableFood);
             drinkButton.onClick.AddListener(Drink);
             Refresh();
@@ -155,9 +155,11 @@ namespace WildFrontier.Survival
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;
             rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(150f, 48f);
+            rect.sizeDelta = new Vector2(132f, 38f);
             Image image = go.GetComponent<Image>();
-            image.color = new Color(0.10f, 0.20f, 0.17f, 0.86f);
+            image.color = label == "BOIRE"
+                ? new Color(0.10f, 0.30f, 0.42f, 0.94f)
+                : new Color(0.24f, 0.34f, 0.18f, 0.94f);
             Button button = go.GetComponent<Button>();
             button.targetGraphic = image;
 
@@ -172,7 +174,7 @@ namespace WildFrontier.Survival
             Text text = labelObject.GetComponent<Text>();
             text.text = label;
             text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            text.fontSize = 17;
+            text.fontSize = 15;
             text.fontStyle = FontStyle.Bold;
             text.color = Color.white;
             text.alignment = TextAnchor.MiddleCenter;
