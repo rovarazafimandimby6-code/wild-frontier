@@ -132,6 +132,51 @@ namespace WildFrontier.EditorTools
                 0.9f, 0.86f, new Color(0.25f, 0.34f, 0.24f),
                 68f, 28f, 2.1f, 3.8f, 9f, 1.0f, 1.55f, 5f, 110f,
                 BasicEnemyAI.CombatStyle.Agile, 0.08f);
+
+            // Folklore-inspired wildlife: Malagasy legends and foreign folklore coexist in the same ecosystem.
+            CreateMythicEnemy(player.transform, "Bibiolona", WildFrontier.Creatures.MythicCreatureKind.Bibiolona,
+                WildFrontier.Creatures.CreatureOrigin.MalagasyLegend, new Vector3(-142f, 0f, 112f),
+                1.12f, 1.12f, new Color(0.30f, 0.20f, 0.16f), 155f, 36f, 1.8f, 4.6f, 19f, 1.5f, 2.0f, 7f, 145f,
+                BasicEnemyAI.CombatStyle.Agile, 0.22f, 3,
+                "Créature légendaire mi-humaine, mi-cheval, aperçue dans les hautes herbes.",
+                "Évitez sa charge frontale et attaquez pendant sa récupération.");
+            CreateMythicEnemy(player.transform, "Kelibetratra", WildFrontier.Creatures.MythicCreatureKind.Kelibetratra,
+                WildFrontier.Creatures.CreatureOrigin.MalagasyLegend, new Vector3(64f, 0f, 154f),
+                0.78f, 1.02f, new Color(0.26f, 0.20f, 0.16f), 88f, 24f, 2.0f, 4.0f, 14f, 1.1f, 1.5f, 5f, 125f,
+                BasicEnemyAI.CombatStyle.Agile, 0.12f, 2,
+                "Petit ogre mythique, nerveux et agressif, qui se dissimule près des ruines.",
+                "Surveillez les côtés : il cherche à contourner sa cible.");
+            CreateMythicEnemy(player.transform, "Rapeto", WildFrontier.Creatures.MythicCreatureKind.Rapeto,
+                WildFrontier.Creatures.CreatureOrigin.MalagasyLegend, new Vector3(-184f, 0f, 176f),
+                1.48f, 1.28f, new Color(0.34f, 0.27f, 0.20f), 310f, 42f, 1.0f, 2.8f, 31f, 2.0f, 2.6f, 8f, 155f,
+                BasicEnemyAI.CombatStyle.Heavy, 0.82f, 4,
+                "Géant des récits malgaches, capable de dominer les sentiers isolés.",
+                "Ses coups sont puissants mais lents : esquivez au signal d'attaque.");
+            CreateMythicEnemy(player.transform, "Kalanoro", WildFrontier.Creatures.MythicCreatureKind.Kalanoro,
+                WildFrontier.Creatures.CreatureOrigin.MalagasyLegend, new Vector3(-132f, 0f, -188f),
+                0.68f, 0.78f, new Color(0.22f, 0.28f, 0.18f), 72f, 30f, 2.4f, 4.8f, 10f, 0.9f, 1.25f, 4f, 100f,
+                BasicEnemyAI.CombatStyle.Agile, 0.05f, 2,
+                "Petit être sauvage des traditions orales, difficile à repérer dans les sous-bois.",
+                "Éclairez les abords et ne le laissez pas vous encercler.");
+            CreateMythicEnemy(player.transform, "Loup-garou", WildFrontier.Creatures.MythicCreatureKind.Werewolf,
+                WildFrontier.Creatures.CreatureOrigin.ForeignFolklore, new Vector3(202f, 0f, -148f),
+                1.16f, 0.96f, new Color(0.22f, 0.24f, 0.25f), 175f, 40f, 2.0f, 5.2f, 22f, 1.35f, 1.9f, 7f, 150f,
+                BasicEnemyAI.CombatStyle.Agile, 0.16f, 3,
+                "Prédateur humanoïde inspiré des légendes européennes de métamorphose.",
+                "Il accélère sur les longues distances : cassez sa poursuite avec le terrain.");
+            CreateMythicEnemy(player.transform, "Spectre des bois", WildFrontier.Creatures.MythicCreatureKind.ForestWraith,
+                WildFrontier.Creatures.CreatureOrigin.ForeignFolklore, new Vector3(-224f, 0f, 18f),
+                1.08f, 0.84f, new Color(0.18f, 0.29f, 0.27f), 118f, 32f, 1.7f, 3.7f, 16f, 1.8f, 1.7f, 6f, 165f,
+                BasicEnemyAI.CombatStyle.Balanced, 0.32f, 3,
+                "Présence errante inspirée des récits européens de revenants et d'esprits forestiers.",
+                "Gardez vos distances et interrompez son approche avant le contact.");
+            CreateMythicEnemy(player.transform, "Gargouille éveillée", WildFrontier.Creatures.MythicCreatureKind.Gargoyle,
+                WildFrontier.Creatures.CreatureOrigin.ForeignFolklore, new Vector3(158f, 0f, 192f),
+                1.28f, 1.18f, new Color(0.31f, 0.32f, 0.30f), 235f, 34f, 1.2f, 3.0f, 25f, 1.8f, 2.2f, 7f, 135f,
+                BasicEnemyAI.CombatStyle.Heavy, 0.62f, 4,
+                "Sentinelle de pierre animée, inspirée des gargouilles des légendes européennes.",
+                "Ses ailes annoncent une attaque lourde : esquivez avant son impact.");
+
             Camera camera = CreateCamera(player.transform);
             CreateTouchUI(player, camera);
 
@@ -892,7 +937,7 @@ namespace WildFrontier.EditorTools
             ai.Configure(player, slot, role);
         }
 
-        private static void CreateEnemy(Transform player, string enemyName, Vector3 position,
+        private static GameObject CreateEnemy(Transform player, string enemyName, Vector3 position,
             float heightScale, float widthScale, Color enemyColor, float maxHealth,
             float detectionRange, float patrolSpeed, float chaseSpeed, float attackDamage,
             float attackCooldown, float attackRange, float patrolRadius, float fieldOfView,
@@ -921,6 +966,99 @@ namespace WildFrontier.EditorTools
             SetObjectReference(ai, "target", player);
             ai.Configure(detectionRange, patrolSpeed, chaseSpeed, attackDamage,
                 attackCooldown, attackRange, patrolRadius, fieldOfView, combatStyle, attackWindup);
+            return enemy;
+        }
+
+        private static void CreateMythicEnemy(Transform player, string displayName,
+            WildFrontier.Creatures.MythicCreatureKind kind, WildFrontier.Creatures.CreatureOrigin origin,
+            Vector3 position, float heightScale, float widthScale, Color color, float maxHealth,
+            float detectionRange, float patrolSpeed, float chaseSpeed, float attackDamage,
+            float attackCooldown, float attackRange, float patrolRadius, float fieldOfView,
+            BasicEnemyAI.CombatStyle combatStyle, float attackWindup, int threatRank,
+            string fieldNote, string tacticalHint)
+        {
+            GameObject enemy = CreateEnemy(player, displayName, position, heightScale, widthScale,
+                color, maxHealth, detectionRange, patrolSpeed, chaseSpeed, attackDamage,
+                attackCooldown, attackRange, patrolRadius, fieldOfView, combatStyle, attackWindup);
+            WildFrontier.Creatures.MythicCreatureIdentity identity =
+                enemy.AddComponent<WildFrontier.Creatures.MythicCreatureIdentity>();
+            identity.Configure(kind, origin, displayName, fieldNote, tacticalHint, threatRank);
+
+            Transform visual = enemy.transform.childCount > 0 ? enemy.transform.GetChild(0) : enemy.transform;
+            Material hide = CreateEnemyMaterial(Color.Lerp(color, new Color(0.08f, 0.07f, 0.06f), 0.42f));
+            Material accent = CreateEnemyMaterial(Color.Lerp(color, new Color(0.82f, 0.66f, 0.36f), 0.48f));
+
+            if (kind == WildFrontier.Creatures.MythicCreatureKind.Bibiolona)
+            {
+                GameObject horseBody = CreateBodyPart("Bibiolona Equine Torso", PrimitiveType.Capsule,
+                    visual, new Vector3(0f, 0.72f, 0.12f), new Vector3(0.78f, 0.34f, 1.05f), hide);
+                horseBody.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = i < 2 ? -0.42f : 0.42f;
+                    float z = i % 2 == 0 ? -0.48f : 0.52f;
+                    CreateBodyPart("Bibiolona Hoof " + i, PrimitiveType.Capsule, visual,
+                        new Vector3(x, 0.32f, z), new Vector3(0.17f, 0.42f, 0.17f), hide);
+                }
+                CreateBodyPart("Bibiolona Mane", PrimitiveType.Cone, visual,
+                    new Vector3(0f, 1.28f, 0.58f), new Vector3(0.22f, 0.62f, 0.22f), accent);
+                CreateBodyPart("Bibiolona Tail", PrimitiveType.Cylinder, visual,
+                    new Vector3(0f, 0.78f, -0.86f), new Vector3(0.08f, 0.48f, 0.08f), hide);
+            }
+            else if (kind == WildFrontier.Creatures.MythicCreatureKind.Kelibetratra ||
+                     kind == WildFrontier.Creatures.MythicCreatureKind.Kalanoro)
+            {
+                enemy.transform.localScale = Vector3.one * (kind == WildFrontier.Creatures.MythicCreatureKind.Kalanoro ? 0.78f : 0.88f);
+                CreateBodyPart("Creature Brow Ridge", PrimitiveType.Sphere, visual,
+                    new Vector3(0f, 1.78f, 0.18f), new Vector3(0.48f, 0.16f, 0.28f), hide);
+                CreateBodyPart("Creature Left Fang", PrimitiveType.Cone, visual,
+                    new Vector3(-0.16f, 1.62f, 0.23f), new Vector3(0.08f, 0.22f, 0.08f), accent);
+                CreateBodyPart("Creature Right Fang", PrimitiveType.Cone, visual,
+                    new Vector3(0.16f, 1.62f, 0.23f), new Vector3(0.08f, 0.22f, 0.08f), accent);
+            }
+            else if (kind == WildFrontier.Creatures.MythicCreatureKind.Rapeto)
+            {
+                enemy.transform.localScale = new Vector3(1.12f, 1.28f, 1.12f);
+                CreateBodyPart("Rapeto Shoulder Mantle", PrimitiveType.Sphere, visual,
+                    new Vector3(0f, 1.25f, -0.04f), new Vector3(1.05f, 0.48f, 0.58f), hide);
+                for (int i = 0; i < 3; i++)
+                    CreateBodyPart("Rapeto Stone Ridge " + i, PrimitiveType.Cone, visual,
+                        new Vector3((i - 1) * 0.34f, 1.48f, -0.22f),
+                        new Vector3(0.16f, 0.46f, 0.16f), accent);
+            }
+            else if (kind == WildFrontier.Creatures.MythicCreatureKind.Werewolf)
+            {
+                CreateBodyPart("Werewolf Muzzle", PrimitiveType.Cube, visual,
+                    new Vector3(0f, 1.82f, 0.27f), new Vector3(0.28f, 0.18f, 0.42f), hide);
+                for (int i = 0; i < 2; i++)
+                    CreateBodyPart("Werewolf Ear " + i, PrimitiveType.Cone, visual,
+                        new Vector3(i == 0 ? -0.2f : 0.2f, 2.02f, -0.02f),
+                        new Vector3(0.12f, 0.32f, 0.12f), hide);
+            }
+            else if (kind == WildFrontier.Creatures.MythicCreatureKind.ForestWraith)
+            {
+                CreateBodyPart("Wraith Hood", PrimitiveType.Sphere, visual,
+                    new Vector3(0f, 1.92f, -0.04f), new Vector3(0.55f, 0.4f, 0.48f), hide);
+                CreateBodyPart("Wraith Face", PrimitiveType.Sphere, visual,
+                    new Vector3(0f, 1.82f, 0.2f), new Vector3(0.12f, 0.22f, 0.06f), accent);
+                for (int i = 0; i < 3; i++)
+                    CreateBodyPart("Wraith Tattered Mantle " + i, PrimitiveType.Cube, visual,
+                        new Vector3((i - 1) * 0.28f, 0.55f, -0.22f),
+                        new Vector3(0.2f, 0.82f, 0.12f), hide);
+            }
+            else if (kind == WildFrontier.Creatures.MythicCreatureKind.Gargoyle)
+            {
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    GameObject wing = CreateBodyPart("Gargoyle Wing", PrimitiveType.Cube, visual,
+                        new Vector3(side * 0.62f, 1.28f, -0.12f),
+                        new Vector3(0.72f, 0.16f, 0.72f), hide);
+                    wing.transform.localRotation = Quaternion.Euler(0f, 0f, side * -28f);
+                    CreateBodyPart("Gargoyle Horn", PrimitiveType.Cone, visual,
+                        new Vector3(side * 0.22f, 2.03f, -0.04f),
+                        new Vector3(0.14f, 0.34f, 0.14f), accent);
+                }
+            }
         }
 
         private static void AttachProceduralMotion(GameObject actor, Transform visual)
