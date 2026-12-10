@@ -12,6 +12,7 @@ namespace WildFrontier.Creatures
         private Vector3 visualBasePosition;
         private Quaternion signatureBaseRotation;
         private Vector3 signatureBasePosition;
+        private Vector3 signatureBaseScale;
         private float phaseOffset;
 
         public void Initialize(MythicCreatureKind creatureKind, Transform visual)
@@ -32,6 +33,7 @@ namespace WildFrontier.Creatures
             if (signaturePart != null)
             {
                 signatureBasePosition = signaturePart.localPosition;
+                signatureBaseScale = signaturePart.localScale;
                 signatureBaseRotation = signaturePart.localRotation;
             }
             phaseOffset = Random.Range(0f, 6.28f);
@@ -58,7 +60,7 @@ namespace WildFrontier.Creatures
                         Quaternion.Euler(Mathf.Sin(t * 2.8f) * 12f, Mathf.Sin(t * 1.7f) * 18f, 0f);
                     break;
                 case MythicCreatureKind.Rapeto:
-                    signaturePart.localScale = Vector3.one * (1f + Mathf.Sin(t * 1.35f) * 0.025f);
+                    signaturePart.localScale = signatureBaseScale * (1f + Mathf.Sin(t * 1.35f) * 0.025f);
                     break;
                 case MythicCreatureKind.Kelibetratra:
                 case MythicCreatureKind.Kalanoro:
