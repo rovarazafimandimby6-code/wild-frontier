@@ -985,6 +985,9 @@ namespace WildFrontier.EditorTools
             identity.Configure(kind, origin, displayName, fieldNote, tacticalHint, threatRank);
 
             Transform visual = enemy.transform.childCount > 0 ? enemy.transform.GetChild(0) : enemy.transform;
+            WildFrontier.Creatures.MythicCreatureMotion motion =
+                enemy.AddComponent<WildFrontier.Creatures.MythicCreatureMotion>();
+            motion.Initialize(kind, visual);
             Material hide = CreateEnemyMaterial(Color.Lerp(color, new Color(0.08f, 0.07f, 0.06f), 0.42f));
             Material accent = CreateEnemyMaterial(Color.Lerp(color, new Color(0.82f, 0.66f, 0.36f), 0.48f));
 
