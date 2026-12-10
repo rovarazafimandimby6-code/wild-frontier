@@ -146,7 +146,7 @@ namespace WildFrontier.World
             weatherSunMultiplier = Mathf.Lerp(weatherSunMultiplier, targetWeatherSunMultiplier, blend);
             rainRate = Mathf.Lerp(rainRate, targetRainRate, blend);
 
-            RenderSettings.fogDensity = fogDensity;
+            RenderSettings.fogDensity = fogDensity + GetTwilightFactor() * 0.00022f;
             RenderSettings.fogColor = fogColor;
             if (wind != null)
                 wind.windMain = windStrength;
@@ -223,6 +223,16 @@ namespace WildFrontier.World
             }
         }
 
+        private float GetTwilightFactor()
+        {
+            float angle = dayClock * 360f;
+            float dawnDistance = Mathf.Abs(Mathf.DeltaAngle(angle, 180f));
+            float duskDistance = Mathf.Abs(Mathf.DeltaAngle(angle, 0f));
+            float dawn = 1f - Mathf.SmoothStep(0f, 34f, dawnDistance);
+            float dusk = 1f - Mathf.SmoothStep(0f, 34f, duskDistance);
+            return Mathf.Clamp01(Mathf.Max(dawn, dusk));
+        }
+
         private void ApplyDayNight(float delta)
         {
             float sunAngle = dayClock * 360f - 90f;
@@ -230,8 +240,10 @@ namespace WildFrontier.World
             float daylight = Mathf.Clamp01(Mathf.Sin(dayClock * Mathf.PI * 2f) * 1.35f + 0.18f);
             float flashMultiplier = 1f + lightningFlash * 7.5f;
             sun.intensity = Mathf.Lerp(0.10f, 1.12f, daylight) * weatherSunMultiplier * flashMultiplier;
-            sun.color = Color.Lerp(new Color(0.48f, 0.56f, 0.72f),
+            Color baseSunColor = Color.Lerp(new Color(0.48f, 0.56f, 0.72f),
                 new Color(1f, 0.91f, 0.76f), daylight);
+            Color horizonGold = new Color(1f, 0.58f, 0.32f);
+            sun.color = Color.Lerp(baseSunColor, horizonGold, GetTwilightFactor() * 0.58f);
             Color ambient = Color.Lerp(
                 new Color(0.12f, 0.16f, 0.22f),
                 new Color(0.39f, 0.42f, 0.36f), daylight);
