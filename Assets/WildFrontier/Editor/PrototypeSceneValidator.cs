@@ -214,6 +214,7 @@ namespace WildFrontier.EditorTools
             RequireSceneComponent<WildFrontier.InputSystem.MobileLookArea>(roots, "camera look area", ref errors);
             RequireSceneComponent<WildFrontier.InputSystem.PlayerAttackButton>(roots, "attack button", ref errors);
             RequireSceneComponent<WildFrontier.InputSystem.SprintHoldButton>(roots, "sprint button", ref errors);
+            RequireSceneComponent<WildFrontier.InputSystem.PlayerDodgeButton>(roots, "dodge button", ref errors);
 
             bool inBuildSettings = false;
             EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
